@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smooth Poincaré Audit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* VOICE work: an audit read by mathematicians and colleagues, calm and exact
+   IDEA a referee's verification certificate: what the machine certified vs what still needs humans
+   PICTURE a proof map: construction feeding two obstruction routes, each station stamped with its check status
+   COLOUR white ground, black ink, concrete planes, safety yellow only on the certified verdict
+   TYPE Hanken Grotesk 500 display + Hanken Grotesk text, mono only for code
+   LAYOUT finding and figures across the top, proof map full width beneath, then sections in one text column with tables */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#1a1a19);--ink:light-dark(#111111,#ededea);--mute:light-dark(#55554f,#a9a9a2);--plane:light-dark(#d8d8d4,#2c2c2a);--soft:light-dark(#efefec,#232322);--rule:light-dark(#111111,#ededea);--yel:#ffe600;--ok:light-dark(#1d6b3a,#7fd39a);--warn:light-dark(#8a5a00,#f0c060);--bad:light-dark(#a0262c,#ff8f8f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.text{max-width:780px}
+h1{font-weight:500;font-size:clamp(32px,4.6vw,50px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+h2{font-weight:700;font-size:24px;line-height:1.2;letter-spacing:-.01em;margin:0 0 14px;text-wrap:balance}
+h3{font-weight:700;font-size:17px;margin:22px 0 6px}
+p{margin:0 0 12px}
+a{color:inherit}
+.lede{font-size:19px;max-width:860px}
+.meta{color:var(--mute);font-size:14px;margin-top:14px}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.stamp{background:var(--yel);color:#111;padding:20px 22px}
+.stamp b{display:block;font-size:22px;line-height:1.2;margin-bottom:6px}
+.stamp span{font-size:15px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));margin-top:28px;border-top:1px solid var(--plane);border-left:1px solid var(--plane)}
+.figs div{background:var(--bg);padding:14px 16px;border-right:1px solid var(--plane);border-bottom:1px solid var(--plane)}
+.figs b{display:block;font-size:clamp(24px,3vw,32px);font-weight:500;letter-spacing:-.02em;white-space:nowrap}
+.figs span{color:var(--mute);font-size:14px}
+.map{background:var(--soft)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);gap:14px;align-items:stretch;margin-top:18px}
+.col{display:grid;gap:10px;align-content:start}
+.col h3{margin:0 0 2px;font-size:15px;color:var(--mute);font-weight:500}
+.st{background:var(--bg);border:1px solid var(--plane);padding:12px 14px;position:relative}
+.st b{display:block;font-size:15.5px;line-height:1.3}
+.st small{display:block;color:var(--mute);font-size:13.5px;line-height:1.4;margin-top:3px}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;margin-top:8px;border:1.5px solid currentColor;white-space:nowrap}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.st.cert{border:2px solid var(--rule)}
+.st.cert::after{content:"";position:absolute;right:-1px;top:-1px;width:14px;height:14px;background:var(--yel)}
+.arrow{display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px;gap:8px;margin:8px 0}
+.arrow::before,.arrow::after{content:"";flex:1;height:1px;background:var(--plane)}
+.verdict{margin-top:14px;padding:14px 16px;border:2px solid var(--rule);background:var(--bg);display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline}
+.verdict b{font-size:17px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:12px;font-size:14px;color:var(--mute)}
+nav.scroll{display:flex;gap:18px;overflow-x:auto;padding:12px max(5vw,16px);border-block:1px solid var(--plane);font-size:15px;white-space:nowrap;background:var(--bg)}
+nav.scroll a{flex:none;text-decoration:none;color:var(--mute)}
+nav.scroll a:hover{color:var(--ink);text-decoration:underline}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2}}
+section.band{border-bottom:1px solid var(--plane)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:10px 0 16px}
+th{text-align:left;font-weight:700;border-bottom:1.5px solid var(--rule);padding:8px 10px 6px 0;vertical-align:bottom}
+td{border-bottom:1px solid var(--plane);padding:8px 10px 8px 0;vertical-align:top}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px}
+code{overflow-wrap:anywhere;background:var(--soft);padding:0 3px}
+pre{background:var(--soft);padding:14px 16px;overflow-x:auto;line-height:1.5;margin:8px 0 6px}
+pre code{background:none;padding:0}
+.copy{font:inherit;font-size:14px;min-height:36px;padding:4px 12px;border:1px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+ol,ul{padding-left:1.3em;margin:0 0 12px}
+li{margin-bottom:6px}
+.note{color:var(--mute);font-size:14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:860px){.flow{grid-template-columns:minmax(0,1fr)}.top,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 6px 6px 0}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--plane)}.stack td{border:0;padding:2px 0}.stack td::before{content:attr(data-l);display:block;font-weight:700;font-size:12.5px;color:var(--mute)}.lede{font-size:17px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>OpenAI's Lean disproof of the smooth 4D Poincaré conjecture checks</h1>
+      <p class="lede">The formal theorem <code>¬ SmoothConjectureFor 4</code> builds without <code>sorry</code> on upstream Mathlib, uses only Lean's three standard axioms, and survives a from-scratch kernel replay. The six accompanying papers are a separate matter: their further claims are not formalized and not yet refereed.</p>
+    </div>
+    <div class="stamp"><b>Formally verified: an exotic S⁴ exists</b><span>A smooth 4-manifold homeomorphic but not diffeomorphic to the standard 4-sphere, stated in Mathlib's own terms.</span></div>
+  </div>
+  <div class="figs">
+    <div><b>2,545</b><span>modules in the proof's closure</span></div>
+    <div><b>417,326</b><span>lines of Lean, all kernel-checked</span></div>
+    <div><b>0</b><span>sorry, axiom or unsafe escapes</span></div>
+    <div><b>3</b><span>axioms: propext, choice, Quot.sound</span></div>
+    <div><b>19m 49s</b><span>leanchecker --fresh replay, passed</span></div>
+  </div>
+  <p class="meta">Audit of <a href="https://github.com/openai/math">openai/math</a> at commit <code>231fff3d</code> (4 Dec 2026), result family 381. Audited 5 Dec 2026 with Lean 4.34.1 and Mathlib <code>d13f23b7</code>.</p>
+</div></header>
+
+<nav class="scroll" aria-label="Sections">
+  <a href="#framing">Framing</a><a href="#map">Proof map</a><a href="#lean">Lean checks</a><a href="#release">The release</a><a href="#strategy">Strategy</a><a href="#formal-map">Formal library</a><a href="#risks">Risks</a><a href="#next">Next steps</a><a href="#reproduce">Reproduce</a>
+</nav>
+
+<section class="band" id="framing"><div class="wrap text">
+  <h2>This is a disproof, not a proof</h2>
+  <p>The release does not prove the four-dimensional Poincaré conjecture. It claims the smooth version is false.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Statement</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td>Topological 4D Poincaré: a homotopy S⁴ is homeomorphic to S⁴</td><td>Theorem of Freedman, 1982</td></tr>
+      <tr><td>Smooth 4D Poincaré: a homotopy S⁴ is diffeomorphic to S⁴</td><td>Open before this release. OpenAI claims it is false, by exhibiting an exotic S⁴.</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band map" id="map"><div class="wrap">
+  <h2>Only the headline is machine-certified; the papers' routes still need referees</h2>
+  <p class="text">Every exotic S⁴ needs a topological half (it is homeomorphic to S⁴) and a smooth half (an invariant separating it from S⁴). Each station below is marked with how it has been checked.</p>
+  <div class="flow">
+    <div class="col">
+      <h3>Construction and topology</h3>
+      <div class="st"><b>Seed surface</b><small>Del Pezzo M̄₀,₅, blown up and contracted. (K+D)² = 4, complete Kähler–Einstein metric of volume 8π².</small><span class="chip warn">Paper only</span></div>
+      <div class="st"><b>Core, bars, four T²×D² fillings</b><small>Eight faces glued in pairs; the four leftover T³ boundaries capped along chosen slopes.</small><span class="chip ok">Lean, own variant</span></div>
+      <div class="st cert"><b>π₁ = 1 and χ = 2, so a homotopy S⁴</b><small>Lean: holonomy relations and Euler characteristic through both surgeries.</small><span class="chip ok">Kernel-checked</span></div>
+      <div class="st cert"><b>Homeomorphic to S⁴</b><small>Freedman-type recognition proved in Lean (handle moves, Whitney discs, Bing shrinking), not assumed.</small><span class="chip ok">Kernel-checked</span></div>
+    </div>
+    <div class="col">
+      <h3>Route A: nonabelian monopoles (papers E, D)</h3>
+      <div class="st"><b>Equations at negative charge</b><small>Gauge group SU(2)⁴/±1. The index vanishes at q* = (−1,−1,−1,0). Negative charge rules out reducibles, avoiding the usual b⁺ = 0 vanishing.</small><span class="chip ok">Lean</span> <span class="chip ok">Paper checks out</span></div>
+      <div class="st cert"><b>Count 0 on the round S⁴</b><small>Positive scalar curvature, Weitzenböck and the moment bound leave no solutions.</small><span class="chip ok">Kernel-checked</span></div>
+      <div class="st cert"><b>Nonzero count on X</b><small>Lean: count = 2 through a marked gauge cut and count transfer. Paper: degree ≡ ±1 mod 3 by a six-sector cone count.</small><span class="chip ok">Lean: 2</span> <span class="chip warn">Paper: unrefereed</span></div>
+      <div class="st"><b>Invariance of the degree</b><small>Paper D: bubble faces cancel by parity on a stabilized compactification. Lean avoids this with an explicit continuation.</small><span class="chip bad">Highest paper risk</span></div>
+      <div class="st"><b>Yamabe invariant exactly −8√2π; infinitely many exotic S⁴</b><small>∫(R⁻)² > 128π² for every metric, plus a Kähler–Einstein degeneration.</small><span class="chip warn">Paper only</span></div>
+    </div>
+    <div class="col">
+      <h3>Route B: Khovanov skein lasagna (papers X, F)</h3>
+      <div class="st"><b>Knot-bar construction</b><small>Satellites K(p) of T(2,p), p ≥ 5. A homotopy S⁴ by van Kampen and χ = 2.</small><span class="chip ok">Elementary, checks out</span></div>
+      <div class="st"><b>Derived gluing theory</b><small>Homotopy-coherent gluing of Khovanov tangle invariants, a known hard problem, done in a few dense pages.</small><span class="chip bad">High risk</span></div>
+      <div class="st"><b>Poles give rational curves of characters</b><small>A new bridge that lets nontrivial piecewise characters survive in a simply connected manifold.</small><span class="chip bad">High risk</span></div>
+      <div class="st"><b>Detection: powers tʲ independent</b><small>The invariant is infinite-dimensional on X but one-dimensional on S⁴. Answers Kirby problem 4.18.</small><span class="chip warn">Paper only</span></div>
+    </div>
+  </div>
+  <div class="verdict"><b>Conclusion certified: X is homeomorphic to S⁴ but not diffeomorphic to it.</b><span class="note">Certified through Route A's construction and the Lean count of 2 against 0, not through the papers' own arguments.</span></div>
+  <div class="legend"><span class="ok">■ checked</span><span class="warn">■ stated in papers, not refereed</span><span class="bad">■ main risk</span><span>Thick border: part of the certified chain</span></div>
+</div></section>
+
+<section class="band" id="lean"><div class="wrap">
+  <div class="two">
+    <div>
+      <h2>The target statement faithfully says the conjecture fails</h2>
+      <p>This is the Comparator challenge, adapted from Mathlib's <code>Mathlib.Geometry.Manifold.PoincareConjecture</code>. Every notion in it is Mathlib's own.</p>
+      <pre><code>def SmoothConjectureFor (n : ℕ) : Prop :=
+  ∀ (M : Type u) [TopologicalSpace M] [T2Space M]
+    [ChartedSpace (ℝ^n) M] [IsManifold (𝓡 n) ∞ M],
+    M ≃ₕ 𝕊ⁿ → Nonempty (M ≃ₘ⟮𝓡 n, 𝓡 n⟯ 𝕊ⁿ)
+
+theorem smooth_dimension_four_false :
+    ¬ SmoothConjectureFor.{u} 4</code></pre>
+      <p>Weak hypotheses make the conjecture stronger and its negation easier. That leaves no loophole here: the witness is homeomorphic to S⁴, so it is compact, second countable and connected. It is a counterexample under every standard formulation.</p>
+      <pre><code>ExoticFourSphere X :=
+  IsManifold 𝓘(ℝ,ℝ⁴) ⊤ X ∧ Nonempty (X ≃ₜ Sphere4)
+  ∧ ¬ Nonempty (X ≃ₘ⟮𝓘,𝓘⟯ Sphere4)
+Sphere4 := Metric.sphere (0 : EuclideanSpace ℝ (Fin 5)) 1</code></pre>
+    </div>
+    <div>
+      <h2>Six independent checks all passed</h2>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Check</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Import closure of <code>OAI.Geometry.SmoothPoincare</code></td><td>2,545 modules, 417,326 lines. Mathlib is the only external dependency; the other 13 upstream git dependencies are unused.</td></tr>
+          <tr><td>Static scan of every file</td><td>No sorry, axiom, native_decide, implemented_by, extern, unsafe, ofReduceBool, skipKernelTC, addDecl, run_cmd or #eval. All 8 "admit" hits are in comments. The 6 <code>opaque</code> definitions have witnesses.</td></tr>
+          <tr><td>Clean build on upstream Mathlib <code>d13f23b7</code>, Lean 4.34.1</td><td>6,440 jobs succeeded with 0 warnings, in about 35 min on 4 cores</td></tr>
+          <tr><td>Challenge restated verbatim in a fresh namespace, then <code>#print axioms</code></td><td>propext, Classical.choice, Quot.sound. Definitionally equal to OAI's version by <code>rfl</code>.</td></tr>
+          <tr><td>Bridge definitions printed</td><td>Pure Mathlib: IsManifold, Homeomorph, Diffeomorph, Metric.sphere</td></tr>
+          <tr><td><code>leanchecker --fresh</code> kernel replay</td><td>Passed: every declaration in Lean core, Mathlib and OAI re-added from scratch</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note">News coverage quoted the PR description's "Lean and Comparator were not run". The checks above have now been run. The one exception is the Comparator sandbox itself, whose checks they reproduce.</p>
+      <h3>What the check does and does not certify</h3>
+      <ul>
+        <li>The trusted base is the Lean kernel, Mathlib's definitions, and the three standard axioms. It does not depend on OAI's 417k lines being right in spirit: they are only proof, and the kernel checked them.</li>
+        <li>It certifies the conclusion, not the papers. The Lean route counts 2 through a marked gauge cut, while paper E claims ≡ ±1 mod 3. The Yamabe value, infinitude, the monoid results, the knotted 2-sphere and the Khovanov route are all unformalized.</li>
+        <li>Mathematicians will still want a proof humans can read. That is a matter of understanding, not of whether the headline is true.</li>
+      </ul>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="release"><div class="wrap text">
+  <h2>Six manuscripts and one Lean library</h2>
+  <p>All six manuscripts are credited to "OpenAI" and were produced by an unnamed internal model. According to <code>lean/docs/381.md</code>, the formal proof follows E's torus-filling construction but argues differently from the papers.</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Tag</th><th>Title</th><th>Pages</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td>X</td><td>Exotic four-spheres detected by Khovanov homology</td><td class="n">177</td><td>Disproof via skein lasagna</td></tr>
+      <tr><td>F</td><td>Gluing, sweep operators and skein width in dimension four</td><td class="n">90</td><td>Foundations for X</td></tr>
+      <tr><td>E</td><td>The exact Yamabe invariant of an exotic four-sphere</td><td class="n">61</td><td>Disproof via monopoles; Lean follows its construction</td></tr>
+      <tr><td>D</td><td>Polynomial monopole degrees and infinitely many exotic four-spheres</td><td class="n">57</td><td>Invariance of the degree; infinitely many exotic S⁴</td></tr>
+      <tr><td>M</td><td>The connected-sum monoid of smooth homotopy four-spheres</td><td class="n">37</td><td>Free submonoid; monoid not finitely generated</td></tr>
+      <tr><td>K</td><td>A smoothly knotted two-sphere with infinite cyclic knot group</td><td class="n">43</td><td>Disproves smooth unknotting for 2-knots</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="strategy"><div class="wrap">
+  <h2>One construction, two independent obstructions</h2>
+  <div class="two">
+    <div>
+      <h3>Template</h3>
+      <p><b>(T)</b> X is smooth, closed and simply connected with χ = 2. So H₂ = 0, X is a homotopy S⁴ by Whitehead and Hurewicz, and it is homeomorphic to S⁴ by Freedman.<br><b>(S)</b> A smooth invariant I with I(X) ≠ I(S⁴).</p>
+      <h3>Construction</h3>
+      <ol>
+        <li>Start from the del Pezzo surface M̄₀,₅. Blow up the intersection of two boundary curves and contract their strict transforms. This gives an orbifold S with an 8-curve divisor D, (K_S+D)² = 4, and a complete metric with Ric = −g and volume 8π² on S∖D.</li>
+        <li>Truncate to a compact core N with χ = 2 and eight faces, each a circle bundle over a pair of pants.</li>
+        <li>Pair the faces with four bars. In X, two of them are knot bars built from K(p).</li>
+        <li>Cap the four leftover T³ boundaries with T²×D². In Lean this is a pants×pants block, an arc-torus surgery with slope μ+λ, and a p = 3 cap with slope 3τ+4c.</li>
+        <li>The meridians kill π₁. The paper argues through perfect and nilpotent group structure; Lean uses holonomy relations. Since χ = 2, X is a homotopy S⁴.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Route A: nonabelian monopoles</h3>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>Step</th><th>Content</th></tr></thead>
+        <tbody>
+          <tr><td>Equations</td><td>D_Aψ = 0 and F_A⁺ = μ(ψ). The matter is S⁺⊗(U_A⊗U_B⊗U_C⊗ℝ³_D), of quaternionic dimension 12 = dim G.</td></tr>
+          <tr><td>Index</td><td>d(q) = −12 − 4(q_A+q_B+q_C) − 24q_D, so d(q*) = 0.</td></tr>
+          <tr><td>No reducibles</td><td>ψ = 0 forces q ≥ 0, and a doublet splitting forces c₂ = 0 ≠ −1.</td></tr>
+          <tr><td>Moment bound</td><td>|μ(ψ)|² ≥ |ψ|⁴/24</td></tr>
+          <tr><td>S⁴ count</td><td>0. A diffeomorphism pulls back a round geometry, and continuation then gives count 0.</td></tr>
+          <tr><td>X count</td><td>2 in Lean, through a unique reference solution split by a central-involution winding and then transported to the p = 3 filling. ≡ ±1 mod 3 in the paper.</td></tr>
+          <tr><td>Extras</td><td>Y(X) = −8√2π, matching LeBrun's −4π√(2d) with d = 4, and never attained. Polynomiality in connected-sum multiplicities gives infinitely many exotic S⁴.</td></tr>
+        </tbody>
+      </table></div>
+      <h3>Route B: Khovanov skein lasagna</h3>
+      <p>A derived closed evaluation V(X) receives the Morrison–Walker–Wedrich module. Sweeping a Batson–Seed-coloured loop gives rank-2 trace identities, i.e. PGL₂-character data. A pole would force a rational curve of characters, which the positive genus of the D(n) character curve rules out. The annular heart is ≅ Rep_gr PGL₂[[u]]. The torus-pair classes map to tʲ and are independent. Consequences: X#S is exotic for every homotopy sphere S, every handle decomposition needs 1- and 3-handles, and the punctured X is an exotic ball that does not embed in S⁴.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="formal-map"><div class="wrap text">
+  <h2>The formal library proves its own topological recognition</h2>
+  <p>Layers 1–3 contain a formalized Freedman-type recognition step: handle slides, finger moves, Whitney moves through tower disk filling, and Bing shrinking. It is not taken as an axiom (<code>GeometricTopology/SphereRecognition/SmoothSphere.lean</code>).</p>
+  <div class="scroll"><table class="stack">
+    <thead><tr><th>Layer</th><th>Directories</th><th>Lines</th><th>Role</th></tr></thead>
+    <tbody>
+      <tr><td>0. Statement</td><td>Geometry/SmoothPoincare, Yamabe/ExoticSphere, FourSphere, RoundSphere</td><td class="n">~2k</td><td>Mathlib statement, universe lift, chart compatibility</td></tr>
+      <tr><td>1. Algebraic topology</td><td>AlgebraicTopology</td><td class="n">12.4k</td><td>Singular homology, χ, van Kampen, homotopy-sphere recognition</td></tr>
+      <tr><td>2. Geometric topology</td><td>GeometricTopology</td><td class="n">17.8k</td><td>Bing shrinking, decomposition spaces, invariance of domain, Schoenflies</td></tr>
+      <tr><td>3. Differential topology</td><td>DifferentialTopology</td><td class="n">58.0k</td><td>Morse theory, handles, Whitney and finger moves, Casson towers</td></tr>
+      <tr><td>4. Analysis core</td><td>Yamabe/Manifolds, Sobolev, Elliptic, Cohomology</td><td class="n">~82k</td><td>The project's own manifolds, bundles, Sobolev and elliptic theory</td></tr>
+      <tr><td>5. Gauge / Fredholm</td><td>Yamabe/Monopole, Uhlenbeck, Gauge, Degree, Fredholm, Index…</td><td class="n">~96k</td><td>The equations, compactness, index, orientations, absolute degree</td></tr>
+      <tr><td>6. Construction</td><td>Yamabe/Surgery</td><td class="n">53k</td><td>X(3,4,0), π₁ = 1, χ = 2</td></tr>
+      <tr><td>7. Count transfer</td><td>Yamabe/TorusCap, Localization, Continuation, CountTransfer, RoundObstruction</td><td class="n">~94k</td><td>Cap models, localization, continuation, round-sphere contradiction</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
+
+<section class="band" id="risks"><div class="wrap">
+  <h2>The papers' further claims carry real risk; Route B most</h2>
+  <div class="two">
+    <div>
+      <h3>Route A (E and D)</h3>
+      <p>On inspection, the topology, both index computations, the moment and Chern–Weil constants, and the equality-case holonomy bound all check out. The risk is concentrated in two places:</p>
+      <ul>
+        <li><b>D's invariance theorem.</b> Lower-charge strata have higher expected dimension, d(q* − k e_A) = 4k, so Uhlenbeck ends are not of high codimension. Invariance then rests on a parity cancellation of bubble faces in about 1,200 compressed lines. For comparison, Feehan–Leness needed hundreds of pages for PU(2) gluing alone.</li>
+        <li><b>E's multi-stage mod-3 count.</b> A single sign slip in the six-sector cone count would destroy the nonvanishing.</li>
+      </ul>
+      <p>The Lean proof bypasses both with its own continuation argument. That is why the formal result is stronger evidence than the papers themselves.</p>
+    </div>
+    <div>
+      <h3>Route B (X and F)</h3>
+      <ul>
+        <li>It depends on a new homotopy-coherent gluing theory for Khovanov tangle invariants in families, treated in a few dense pages.</li>
+        <li>The step from poles to rational curves of characters is conceptually surprising.</li>
+        <li>There are gaps in detail: the monodromy of lifts, and compatibility with lasagna relations.</li>
+        <li>There is no control computation showing the method returns the trivial answer on a standard S⁴ built the same way.</li>
+      </ul>
+      <h3>Context</h3>
+      <p>OpenAI withdrew three manuscripts within a day in October 2026. No named topologist had publicly assessed family 381 as of this audit. The batch makes many extraordinary claims at once.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" id="next"><div class="wrap text">
+  <h2>Next steps: second kernel, then human referees</h2>
+  <ol>
+    <li>Run the official Comparator with <code>landrun</code> sandboxing, plus <code>lean4export</code> and nanoda as a second, independent kernel.</li>
+    <li>Have experts read the Lean route for its mathematics, particularly <code>Fredholm.count</code> and <code>DegreeTwoEndpoint</code>, and extract a proof humans can read. Soundness is already settled by the kernel.</li>
+    <li>Referee D's bubble-face parity argument and X/F's gluing foundations.</li>
+  </ol>
+</div></section>
+
+<section class="band" id="reproduce"><div class="wrap text">
+  <h2>Reproduce in under an hour on four cores</h2>
+  <p>Builds only the closure against upstream Mathlib, restates the challenge, prints axioms, then replays the kernel. Needs about 25 GB of disk and 16 GB of RAM.</p>
+  <button class="copy" id="copy-cmd" type="button">Copy commands</button>
+  <pre><code id="cmd">git clone https://github.com/openai/math.git && git -C math checkout 231fff3d84657fd4e36282e32c099d048bbe6b68
+# minimal project: lakefile requiring mathlib @ d13f23b723b8a846827a245b89c10fc7d3f11612,
+# lean-toolchain leanprover/lean4:v4.34.1, plus the 2,545 closure files
+lake update && lake exe cache get
+lake build OAI.Geometry.SmoothPoincare
+lake build Check.Audit        # expects [propext, Classical.choice, Quot.sound]
+lake env leanchecker --fresh OAI.Geometry.SmoothPoincare</code></pre>
+  <p class="note">The full script, the audit files and the module list are in <code>audits/smooth-poincare-4d/</code> of the audit's working repository.</p>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  Sources: <a href="https://github.com/openai/math">openai/math</a>, the six family-381 manuscripts and <code>lean/docs/381.md</code> in that repository. The audit was carried out by building and checking the code directly. News coverage was used only for context on verification status.
+</div></footer>
+
+<script>
+{
+  const b=document.getElementById('copy-cmd');
+  b.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(document.getElementById('cmd').textContent);b.textContent='Copied'}
+    catch(e){b.textContent='Select the text to copy'}
+    setTimeout(()=>{b.textContent='Copy commands'},1800);
+  });
+}
+</script>
+</body>
+</html>
