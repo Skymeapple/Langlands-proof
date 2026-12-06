@@ -1,0 +1,22 @@
+Building ComparatorChallenges.SmoothPoincare
+[landrun:warn] 2026/12/05 22:25:26 kernel supports Landlock ABI v7, so these default restrictions are not enforced: pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10)
+⚠ [8924/8924] Built ComparatorChallenges.SmoothPoincare (15s)
+warning: ComparatorChallenges/SmoothPoincare.lean:42:8: declaration uses `sorry`
+Build completed successfully (8924 jobs).
+[landrun:warn] 2026/12/05 22:25:47 kernel supports Landlock ABI v7, so these default restrictions are not enforced: pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10)
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, OAI.Geometry.SmoothPoincare.smooth_dimension_four_false, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outPa
+Building OAI.Geometry.SmoothPoincare
+[... 2,546 build-progress lines omitted ...]
+✔ [6440/6440] Built OAI.Geometry.SmoothPoincare (7.6s)
+Build completed successfully (6440 jobs).
+[landrun:warn] 2026/12/05 23:06:34 kernel supports Landlock ABI v7, so these default restrictions are not enforced: pathname UNIX socket connections (ABI v9), UDP bind/connect/send (ABI v10)
+Exporting #[Quot, Quot.mk, Quot.lift, Quot.ind, OAI.Geometry.SmoothPoincare.smooth_dimension_four_false, propext, Quot.sound, Classical.choice, Nat.add, Nat.sub, Nat.mul, Nat.pow, Nat.gcd, Nat.div, Nat.mod, Nat.beq, Nat.ble, Nat.land, Nat.lor, Nat.xor, Nat.shiftLeft, Nat.shiftRight, String.ofList, Char.ofNat, List, eagerReduce, Nat, String, String.mk, Char, optParam, autoParam, semiOutParam, outPa
+Running Lean default kernel on solution.
+Lean default kernel accepts the solution
+Your solution is okay!
+
+real	58m51.526s
+user	155m3.634s
+sys	20m17.699s
+EXIT=0
+Sat Dec  5 23:24:13 UTC 2026
