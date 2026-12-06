@@ -92,6 +92,25 @@ statement is a faithful rendering of "the smooth 4D Poincaré conjecture is fals
 6. **Kernel replay**: `leanchecker --fresh OAI.Geometry.SmoothPoincare` re-runs the kernel on every declaration
    in the environment, Mathlib and OAI, from scratch. It **passed** (§2.4).
 
+7. **Official Comparator** (`leanprover/comparator` `d03acab`, its last release for Lean 4.34; `lean4export`
+   `076e8e57`; `landrun` `573aa72`, built from `main`).
+   - **Fresh project.** The challenge file came unmodified from the OpenAI checkout, and none of the OAI
+     modules were prebuilt. Mathlib came from the official cache, which the Comparator README allows.
+   - **Unprivileged user.** It ran as a dedicated user (uid 30033), not root.
+   - **What Comparator did:**
+     - built the challenge, then rebuilt all 2,545 solution modules inside the Landlock sandbox;
+     - exported both modules with `lean4export`;
+     - checked that the statements match exactly and that only permitted axioms are used;
+     - re-checked the exported solution with Lean's kernel.
+   - **Result: `Lean default kernel accepts the solution` / `Your solution is okay!`** in 58 min 52 s
+     (`comparator-run.log`).
+   - **Two caveats on the sandbox:**
+     - The kernel supports only Landlock ABI v7, so restrictions on pathname UNIX sockets and on UDP are not
+       enforced.
+     - The README's extra `systemd-run` socket guard could not be applied, because PID 1 in this container is
+       not systemd.
+   - **Not run:** nanoda, the optional second kernel. The challenge config sets `enable_nanoda: false`.
+
 ### 2.3 Verdict on the Lean code
 
 > **The Lean 4 proof checks.** Under Lean 4.34.1 + Mathlib `d13f23b7`, the theorem
@@ -99,9 +118,9 @@ statement is a faithful rendering of "the smooth 4D Poincaré conjecture is fals
 > and `Quot.sound`. The statement is a faithful Mathlib formalization of the negation of the smooth 4D
 > Poincaré conjecture.
 
-This contradicts a claim circulating in news coverage, which says "Lean and Comparator were not run" (a
-remark from the PR description). They have now been run here, apart from the Comparator sandbox itself,
-whose checks steps 3–6 reproduce.
+This answers a claim circulating in news coverage, which says "Lean and Comparator were not run" (a
+remark from OpenAI's PR description). Both have now been run here, including the official Comparator with
+its sandbox, and **Comparator accepted the solution** (step 7).
 
 Caveats:
 - **Trusted base.** Soundness rests on the Lean kernel, Mathlib's definitions of manifolds, diffeomorphisms,
@@ -239,7 +258,8 @@ way. Route B should be regarded as **unverified and higher-risk**.
    - Independent refereeing of the six papers, whose further claims are *not* formally certified. Route B
      is the least secure.
 3. **Recommended next checks:**
-   - Run the official Comparator, with `landrun` sandboxing and `lean4export` + nanoda as a second kernel.
+   - Done: the official Comparator passed (step 7). Still open: add nanoda as a second, independent kernel
+     through Comparator's `external_kernels`, on a host with Landlock ABI ≥ 10 and a systemd guard.
    - Have experts examine the A6 Lean route, specifically the definition of `Fredholm.count` and that the
      `DegreeTwoEndpoint` structure is a meaningful (non-degenerate) gauge-theoretic count. This is not for
      soundness, which the kernel already settles, but for mathematical insight.

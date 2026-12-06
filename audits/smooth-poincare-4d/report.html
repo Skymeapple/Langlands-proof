@@ -95,6 +95,7 @@ footer{color:var(--mute);font-size:14px}
     <div><b>0</b><span>sorry, axiom or unsafe escapes</span></div>
     <div><b>3</b><span>axioms: propext, choice, Quot.sound</span></div>
     <div><b>19m 49s</b><span>leanchecker --fresh replay, passed</span></div>
+    <div><b>Passed</b><span>official Comparator, sandboxed</span></div>
   </div>
   <p class="meta">Audit of <a href="https://github.com/openai/math">openai/math</a> at commit <code>231fff3d</code> (4 Dec 2026), result family 381. Audited 5 Dec 2026 with Lean 4.34.1 and Mathlib <code>d13f23b7</code>.</p>
 </div></header>
@@ -165,7 +166,7 @@ theorem smooth_dimension_four_false :
 Sphere4 := Metric.sphere (0 : EuclideanSpace ℝ (Fin 5)) 1</code></pre>
     </div>
     <div>
-      <h2>Six independent checks all passed</h2>
+      <h2>Seven independent checks all passed, including the official Comparator</h2>
       <div class="scroll"><table class="stack">
         <thead><tr><th>Check</th><th>Result</th></tr></thead>
         <tbody>
@@ -175,9 +176,10 @@ Sphere4 := Metric.sphere (0 : EuclideanSpace ℝ (Fin 5)) 1</code></pre>
           <tr><td>Challenge restated verbatim in a fresh namespace, then <code>#print axioms</code></td><td>propext, Classical.choice, Quot.sound. Definitionally equal to OAI's version by <code>rfl</code>.</td></tr>
           <tr><td>Bridge definitions printed</td><td>Pure Mathlib: IsManifold, Homeomorph, Diffeomorph, Metric.sphere</td></tr>
           <tr><td><code>leanchecker --fresh</code> kernel replay</td><td>Passed: every declaration in Lean core, Mathlib and OAI re-added from scratch</td></tr>
+          <tr><td>Official Comparator (landrun sandbox, unprivileged user, fresh rebuild of all 2,545 modules)</td><td>Passed: statements match, only permitted axioms, Lean kernel accepts the solution (58 min 52 s). Caveats: Landlock ABI v7 and no systemd guard; nanoda not run.</td></tr>
         </tbody>
       </table></div>
-      <p class="note">News coverage quoted the PR description's "Lean and Comparator were not run". The checks above have now been run. The one exception is the Comparator sandbox itself, whose checks they reproduce.</p>
+      <p class="note">News coverage quoted OpenAI's PR description: "Lean and Comparator were not run". Both have now been run, and Comparator accepted the solution.</p>
       <h3>What the check does and does not certify</h3>
       <ul>
         <li>The trusted base is the Lean kernel, Mathlib's definitions, and the three standard axioms. It does not depend on OAI's 417k lines being right in spirit: they are only proof, and the kernel checked them.</li>
@@ -284,9 +286,9 @@ Sphere4 := Metric.sphere (0 : EuclideanSpace ℝ (Fin 5)) 1</code></pre>
 </div></section>
 
 <section class="band" id="next"><div class="wrap text">
-  <h2>Next steps: second kernel, then human referees</h2>
+  <h2>Next steps: a second kernel, then human referees</h2>
   <ol>
-    <li>Run the official Comparator with <code>landrun</code> sandboxing, plus <code>lean4export</code> and nanoda as a second, independent kernel.</li>
+    <li>Official Comparator: done, passed. Still open: add nanoda as a second, independent kernel, on a host with newer Landlock and a systemd guard.</li>
     <li>Have experts read the Lean route for its mathematics, particularly <code>Fredholm.count</code> and <code>DegreeTwoEndpoint</code>, and extract a proof humans can read. Soundness is already settled by the kernel.</li>
     <li>Referee D's bubble-face parity argument and X/F's gluing foundations.</li>
   </ol>

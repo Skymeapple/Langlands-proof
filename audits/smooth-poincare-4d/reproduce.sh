@@ -57,3 +57,10 @@ lake build Check.Audit Check.Defs
 
 # 6. Independent kernel replay of the entire environment (Mathlib + OAI).
 lake env leanchecker --fresh OAI.Geometry.SmoothPoincare
+
+# 7. Official Comparator (run in a FRESH project as an unprivileged user; see REPORT.md §2.2 step 7).
+#    Tools: leanprover/comparator @ d03acab (last Lean 4.34 release; lean4export pinned via git to
+#    076e8e57, lakefile in check/comparator/), leanprover/lean4export @ 076e8e57, Zouuup/landrun @ main.
+#    With comparator, lean4export and landrun on PATH, from the fresh project root:
+#      lake env comparator ComparatorChallenges/SmoothPoincare.json
+#    Expected final lines: "Lean default kernel accepts the solution" / "Your solution is okay!"
