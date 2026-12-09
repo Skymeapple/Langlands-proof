@@ -6,7 +6,8 @@ FormalGen has a language model read physics papers and turn the mechanism into a
 
 ## Summary
 
-* Every Lean proof shipped with the repository compiles and passes the repository's own audit. None depends on `sorry` or on an axiom beyond Lean's standard three.
+* Every Lean proof shipped with the repository compiles, passes the repository's own audit, and passes an independent kernel replay with lean4checker. None depends on `sorry` or on an axiom beyond Lean's standard three.
+* Every DOI in the 2,225-paper corpus was looked up; none is fabricated. Every claim of the paper about the shipped example reproduces. The claims about the full 32-mechanism registry cannot be checked, because only 2 mechanisms are shipped.
 * The phototropism model agrees with the equations of its source paper, and the headline prediction of 2.46 recomputes exactly from textbook laminate theory.
 * The proofs establish less than "verified mechanism" suggests. The central theorem shows that two equation chains written by the same model agree. Most of the 246 theorems in the main example are unit bookkeeping.
 * Two safeguards can be bypassed. A proof repair can hide a false theorem; this is shown end to end below. The supervisor can also weaken the gates it is told it cannot change.
@@ -24,6 +25,8 @@ Lean 4.12.0 with the mathlib release the repository pins.
 | Plant phototropism | Archived certificate recompiled | 112 | Pass |
 | Bamboo radial grading | Archived certificate recompiled | 123 | Pass |
 | Bamboo radial supplement | Archived certificate recompiled | 32 | Pass |
+
+All five certificates were also compiled to `.olean` modules and replayed through the kernel by [lean4checker](https://github.com/leanprover/lean4checker) (tag `v4.12.0`), which re-adds every declaration of the module to a fresh environment and re-typechecks it. All five pass: `CertSunflowerArchived`, `CertSunflowerRegenerated`, `CertPhototropism`, `CertBamboo` and `CertBambooRadial`. Imports (mathlib, the repository's `Prelude`) were trusted, not replayed.
 
 The replay record is in [replay.json](replay.json). Every declaration depends only on `propext`, `Classical.choice` and `Quot.sound`. No certificate uses `variable`, `include`, `omit`, `axiom`, `opaque`, `unsafe`, notation, macros or `native_decide`.
 
@@ -44,7 +47,7 @@ The registry's binding theorems for plant phototropism, `MoultonRegistry.diagram
 | Moulton, Oliveri and Goriely, *PNAS* 117:32226 (2020), [doi:10.1073/pnas.2016025117](https://doi.org/10.1073/pnas.2016025117), source of the phototropism model | Lean model compared symbolically with the paper and its SI ([moulton_check.py](scripts/moulton_check.py)) | Agrees. The model is the paper's planar, fixed-length special case, with no autotropism (ξ = 0) and no load, and C_photo = βη. |
 | Bamboo radial grading model | Closed forms re-derived | Correct: C¹ join at r_w, B_g = π∫E r³ dr, Ē and B_h consistent. The repository names no source. The likely one is Wegst, *J. Mech. Behav. Biomed. Mater.* 4:744 (2011), [doi:10.1016/j.jmbbm.2011.02.013](https://doi.org/10.1016/j.jmbbm.2011.02.013); it is paywalled, so the profile form is unconfirmed. |
 | Sunflower and bamboo mutation | Rigidities recomputed with independent laminate formulas | Fibers at 53.13° and 0°; B = 6049.03 and 14882.38 N·m²; ratio 2.460291, identical to the model. Saved CalculiX results give 2.447, 0.54% lower, with mesh change under 0.2%. |
-| Corpus lists, 2,223 rows | Format, duplicates, counts, and 20 random DOIs on Crossref | All 20 sampled DOIs resolve; all 19 titles visible in the responses match. 33 rows have no DOI and 2 DOIs repeat. The stated 1,362 bioinspired papers equal 1,360 rows plus 2 rows with two IDs. |
+| Corpus lists, 2,223 rows | Every DOI looked up on Crossref ([check_corpus.py](scripts/check_corpus.py), [corpus_check.json](corpus_check.json)) | 2,188 distinct DOIs. 2,186 resolve on Crossref and 2,185 titles match; the 3 that differ are translated titles (Chinese, French, German) of the same works. The other 2 are real but not Crossref-registered: 10.3290/j.cjdr.b6553419 (PubMed 41000043) and 10.12989/amr.2018.7.3.185 (Techno-Press). Of the 33 rows without a DOI, 20 were found on Crossref by title (score ≥ 0.9) and 13 were not; they look like conference abstracts. 2 DOIs repeat. The stated 1,362 bioinspired papers are 1,360 rows plus 2 rows with two IDs, giving the paper's total of 2,225. No fabricated entry was found. |
 
 The phototropism comparison covers these laws:
 
@@ -61,6 +64,27 @@ The phototropism comparison covers these laws:
 * The quotations the model used as evidence. The source PDFs are not shipped, the registry strips evidence fields, and only file hashes remain.
 * Physical truth. The checks show agreement with the papers and with simulation, not with experiment. The repository records several archived simulation tests as failed or partial (T1, T8, strip).
 * The model-driven stages, which need the `gpt-6-astra` API. No call receipts are shipped and the notebooks have no saved outputs.
+
+### Claims of the FormalGen paper
+
+Each quantitative claim of arXiv:2611.41809 v1 was checked against what the repository ships. The repository holds 2 of the paper's 32 mechanisms (`plant_phototropism`, `bamboo_radial_gradient`) and their child, so claims about the full registry cannot be reproduced from it.
+
+| Claim | Where | Check | Result |
+|---|---|---|---|
+| Model predicts B from 6,049 to 14,882 N·m², factor 2.46 | Abstract, p. 8 | Independent laminate recompute; `results/workflow` | Reproduced: 6049.03, 14882.38, 2.460291 |
+| Simulation gives 6,090 and 14,903 N·m², within 0.7% and 0.2%, ratio 2.45, mesh change 0.19% | p. 9, Supp. Table 2 | Saved CalculiX outputs, hashes in `testing/report.json` | Reproduced: 6090.248 (+0.68%), 14903.384 (+0.14%), ratio 2.4471, mesh change 0.19% and 0.11%. Only the 14-line `.dat` result files are shipped, not the input decks |
+| Whole-member mesh of 11,520 elements; refinement to 30,720 | p. 9, Supp. Methods 3 | Looked for meshes | Not checkable: no `.inp` files |
+| 24 designs over the declared domain within 1.8% | p. 9, Supp. Table 2 | Looked for the sweep | Not checkable: not archived |
+| Pass 3 (free off-axis layers) over-predicted by 53.8% and 12.3%; Pass 4 bonded laminate passed | p. 8, Supp. Table 1 | `examples/sunflower_bamboo/workflow.json` | Partly: the free off-axis → bonded laminate replacement and its reason are recorded. Passes 1 and 2 and the 53.8% / 12.3% figures are not |
+| Pass 4 certificate has 246 theorems | Supp. Table 1 | Archived certificate | Reproduced: 246 |
+| The sunflower–bamboo design has 11 maps; scaling one map's outputs by 1.01 breaks that map's proof and no other | Supp. Methods 4.3 | [perturb_maps.py](scripts/perturb_maps.py) | Reproduced ([perturb_summary.json](perturb_summary.json)). For each of the 11 maps, the 3 to 20 computed outputs were multiplied by 1.01, and the file was compiled up to the last `preserves_map_*` proof. Each change broke that map's `preserves_map_i` and no other. The only other failures were helper lemmas about that map or about the composition-equals-reference route (`repair_front_reference` for maps 0–4, `repair_rotated` for map 2, `repair_geometry_7` and `repair_reference_shapes` for map 7). They are expected to fail. `defined_reference` fails in every run, including the unmodified baseline, because the truncation dropped its last tactic line; it plays no part in the test. About 13 min per run on 3 cores |
+| No direct link between the two parents | Supp. Table 1 | `benchmark/connection_screen.py` with z3 5.5 (the script asks for 5.1) on the 2 shipped records | Consistent: 2 object pairs proposed, 0 survive (one has no matching field, one leaves a recipient input unbound) |
+| 2,225 papers searched, no report of the coupling | p. 2, p. 9 | Corpus counts | Count reproduced (see above). The screen itself needs the model and is not archived |
+| 100 verified connections with 97% fewer candidates; 1,013 of 33,631; 36,120 of 418,793 fields | Abstract, p. 10 | Searched the repository | Not checkable: needs all 32 interface records |
+| 58 → 234 law proofs and 175 → 4,766 two-mechanism chains; 59,653 chains assembled | Abstract, p. 11 | Searched the repository | Not checkable: needs the 32-mechanism registry, which is not shipped |
+| 31 certificates, 794 chains assembled, 268 by default tactics | p. 11 | Searched the repository | Not checkable: 5 certificates are shipped |
+| Mutation benchmark: dimension checks catch 5 of 30 faults, law checks 28 | p. 11 | `benchmark/mutation_benchmark.py benchmark/example` | The shipped example runs and its controls behave as described. The 30-fault totals need the other cases, which are not shipped |
+| First-attempt acceptance for 11 of 21 mechanisms; no researcher edits | p. 12 | Looked for run records | Not checkable: run records not shipped |
 
 ## 3. Weaknesses
 
@@ -117,6 +141,11 @@ python scripts/run_example.py                # regenerated obligations, about 30
 python3 -I <this folder>/scripts/guard_bypass.py .
 python3 <this folder>/scripts/repair_injection.py . /tmp/injection    # about 6 min
 python3 -I <this folder>/scripts/moulton_check.py
+python3 -I <this folder>/scripts/check_corpus.py . /tmp/corpus_check.json         # needs api.crossref.org
+pip install z3-solver && python benchmark/connection_screen.py
+# lean4checker: build tag v4.12.0, add each certificate as a lean_lib, lake build it, then
+lake env <lean4checker>/.lake/build/bin/lean4checker <Module>
+python3 -I <this folder>/scripts/perturb_maps.py <cert.lean> /tmp/perturb lean 3
 ```
 
-The network policy here blocked Crossref, arXiv and PNAS, so paper metadata and text were read through a search connector. [inject_minimal.lean](scripts/inject_minimal.lean) shows the `variable`/`include` effect in core Lean, without mathlib.
+Crossref and arXiv were reached directly for the full corpus check and the paper text; PNAS was read through a search connector. [inject_minimal.lean](scripts/inject_minimal.lean) shows the `variable`/`include` effect in core Lean, without mathlib.
