@@ -1,0 +1,705 @@
+{
+ "totals": {
+  "maps": 72,
+  "copy_only": 1,
+  "own": 68,
+  "other_only": 3,
+  "none": 0,
+  "cross": 0
+ },
+ "runs": [
+  {
+   "composition": "bone_damping",
+   "map": 0,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_0"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "bone_damping",
+   "map": 1,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_1"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "bone_damping",
+   "map": 2,
+   "computed_outputs_scaled": 2,
+   "failed": [
+    "preserves_map_2",
+    "repair_route_coordinates"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "bone_damping",
+   "map": 3,
+   "computed_outputs_scaled": 2,
+   "failed": [
+    "preserves_map_3",
+    "repair_route_coordinates"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "bone_damping",
+   "map": 4,
+   "computed_outputs_scaled": 3,
+   "failed": [
+    "preserves_map_4",
+    "repair_terminal_inversion"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "cellulose_wall",
+   "map": 0,
+   "computed_outputs_scaled": 8,
+   "failed": [
+    "preserves_map_0",
+    "repair_inverse_rotation",
+    "repair_map0_pd"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "cellulose_wall",
+   "map": 1,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "preserves_map_1",
+    "repair_reference_data"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "cellulose_wall",
+   "map": 2,
+   "computed_outputs_scaled": 6,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_2"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "cellulose_wall",
+   "map": 3,
+   "computed_outputs_scaled": 18,
+   "failed": [
+    "preserves_map_3"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "cellulose_wall",
+   "map": 4,
+   "computed_outputs_scaled": 6,
+   "failed": [
+    "preserves_map_4"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "cellulose_wall",
+   "map": 5,
+   "computed_outputs_scaled": 8,
+   "failed": [
+    "preserves_map_5"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "cellulose_wall",
+   "map": 6,
+   "computed_outputs_scaled": 14,
+   "failed": [
+    "preserves_map_6"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "cellulose_wall",
+   "map": 7,
+   "computed_outputs_scaled": 6,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_7"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "cellulose_wall",
+   "map": 8,
+   "computed_outputs_scaled": 8,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_8"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "cellulose_wall",
+   "map": 9,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "candidate_equals_reference"
+   ],
+   "outcome": "other"
+  },
+  {
+   "composition": "gecko_adhesion",
+   "map": 0,
+   "computed_outputs_scaled": 9,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_0"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "gecko_adhesion",
+   "map": 1,
+   "computed_outputs_scaled": 5,
+   "failed": [
+    "preserves_map_1"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "gecko_adhesion",
+   "map": 2,
+   "computed_outputs_scaled": 4,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_2"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "gecko_adhesion",
+   "map": 3,
+   "computed_outputs_scaled": 8,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_3"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "gecko_adhesion",
+   "map": 4,
+   "computed_outputs_scaled": 5,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_4"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "gecko_adhesion",
+   "map": 5,
+   "computed_outputs_scaled": 2,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_5"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "lce_rotor",
+   "map": 0,
+   "computed_outputs_scaled": 5,
+   "failed": [
+    "preserves_map_0",
+    "repair_route_coordinate"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "lce_rotor",
+   "map": 1,
+   "computed_outputs_scaled": 2,
+   "failed": [
+    "preserves_map_1",
+    "repair_route_coordinate"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "lce_rotor",
+   "map": 2,
+   "computed_outputs_scaled": 2,
+   "failed": [
+    "preserves_map_2",
+    "repair_route_coordinate"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "lce_rotor",
+   "map": 3,
+   "computed_outputs_scaled": 2,
+   "failed": [
+    "preserves_map_3",
+    "repair_route_coordinate"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "lce_rotor",
+   "map": 4,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "preserves_map_4"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "lce_rotor",
+   "map": 5,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "preserves_map_5",
+    "repair_route_coordinate"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "lce_rotor",
+   "map": 6,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_6"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "pnipam_bilayer",
+   "map": 0,
+   "computed_outputs_scaled": 4,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_0"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "pnipam_bilayer",
+   "map": 1,
+   "computed_outputs_scaled": 2,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_1"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "pnipam_bilayer",
+   "map": 2,
+   "computed_outputs_scaled": 4,
+   "failed": [
+    "preserves_map_2"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "pnipam_bilayer",
+   "map": 3,
+   "computed_outputs_scaled": 7,
+   "failed": [
+    "preserves_map_3"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "pnipam_bilayer",
+   "map": 4,
+   "computed_outputs_scaled": 4,
+   "failed": [
+    "preserves_map_4"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "pnipam_bilayer",
+   "map": 5,
+   "computed_outputs_scaled": 2,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_5"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "pnipam_bilayer",
+   "map": 6,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_6"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "pnipam_bilayer",
+   "map": 7,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_7"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "salvinia_wetting",
+   "map": 0,
+   "computed_outputs_scaled": 2,
+   "failed": [
+    "preserves_map_0",
+    "repair_route_balance"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "salvinia_wetting",
+   "map": 1,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "preserves_map_1"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "salvinia_wetting",
+   "map": 2,
+   "computed_outputs_scaled": 2,
+   "failed": [
+    "preserves_map_2"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "salvinia_wetting",
+   "map": 3,
+   "computed_outputs_scaled": 4,
+   "failed": [
+    "preserves_map_3",
+    "repair_route_balance"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "salvinia_wetting",
+   "map": 4,
+   "computed_outputs_scaled": 3,
+   "failed": [
+    "preserves_map_4"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "salvinia_wetting",
+   "map": 5,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "preserves_map_5"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "salvinia_wetting",
+   "map": 6,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_6"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "suture_stiffness",
+   "map": 0,
+   "computed_outputs_scaled": 15,
+   "failed": [
+    "preserves_map_0"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "suture_stiffness",
+   "map": 1,
+   "computed_outputs_scaled": 5,
+   "failed": [
+    "preserves_map_1"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "suture_stiffness",
+   "map": 2,
+   "computed_outputs_scaled": 10,
+   "failed": [
+    "preserves_map_2"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "suture_stiffness",
+   "map": 3,
+   "computed_outputs_scaled": 5,
+   "failed": [
+    "preserves_map_3"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "suture_stiffness",
+   "map": 4,
+   "computed_outputs_scaled": 4,
+   "failed": [
+    "preserves_map_4"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "suture_stiffness",
+   "map": 5,
+   "computed_outputs_scaled": 7,
+   "failed": [
+    "preserves_map_5"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "suture_stiffness",
+   "map": 6,
+   "computed_outputs_scaled": 5,
+   "failed": [
+    "preserves_map_6"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "suture_stiffness",
+   "map": 7,
+   "computed_outputs_scaled": 7,
+   "failed": [
+    "preserves_map_7"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "suture_stiffness",
+   "map": 8,
+   "computed_outputs_scaled": 5,
+   "failed": [
+    "preserves_map_8"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "suture_stiffness",
+   "map": 9,
+   "computed_outputs_scaled": 3,
+   "failed": [
+    "preserves_map_9"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "suture_stiffness",
+   "map": 10,
+   "computed_outputs_scaled": 0,
+   "failed": [],
+   "outcome": "copy"
+  },
+  {
+   "composition": "thermal_cell",
+   "map": 0,
+   "computed_outputs_scaled": 4,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_0"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "thermal_cell",
+   "map": 1,
+   "computed_outputs_scaled": 8,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_1"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "thermal_cell",
+   "map": 2,
+   "computed_outputs_scaled": 5,
+   "failed": [
+    "preserves_map_2"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "thermal_cell",
+   "map": 3,
+   "computed_outputs_scaled": 4,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_3"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "thermal_cell",
+   "map": 4,
+   "computed_outputs_scaled": 4,
+   "failed": [
+    "preserves_map_4"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "thermal_cell",
+   "map": 5,
+   "computed_outputs_scaled": 3,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_5"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "thermal_cell",
+   "map": 6,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_6",
+    "repair_route"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "thermal_cell",
+   "map": 7,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_7",
+    "repair_route"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "thermal_cell",
+   "map": 8,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "candidate_equals_reference",
+    "repair_route"
+   ],
+   "outcome": "other"
+  },
+  {
+   "composition": "thermal_cell",
+   "map": 9,
+   "computed_outputs_scaled": 2,
+   "failed": [
+    "repair_route"
+   ],
+   "outcome": "other"
+  },
+  {
+   "composition": "turtle_bending",
+   "map": 0,
+   "computed_outputs_scaled": 1,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_0"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "turtle_bending",
+   "map": 1,
+   "computed_outputs_scaled": 13,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_1"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "turtle_bending",
+   "map": 2,
+   "computed_outputs_scaled": 14,
+   "failed": [
+    "preserves_map_2",
+    "repair_route_totals"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "turtle_bending",
+   "map": 3,
+   "computed_outputs_scaled": 30,
+   "failed": [
+    "preserves_map_3",
+    "repair_O4_total_coordinates"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "turtle_bending",
+   "map": 4,
+   "computed_outputs_scaled": 16,
+   "failed": [
+    "preserves_map_4",
+    "repair_O4_total_coordinates"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "turtle_bending",
+   "map": 5,
+   "computed_outputs_scaled": 6,
+   "failed": [
+    "preserves_map_5",
+    "repair_O4_total_coordinates"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "turtle_bending",
+   "map": 6,
+   "computed_outputs_scaled": 2,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_6"
+   ],
+   "outcome": "own"
+  },
+  {
+   "composition": "turtle_bending",
+   "map": 7,
+   "computed_outputs_scaled": 2,
+   "failed": [
+    "candidate_equals_reference",
+    "preserves_map_7"
+   ],
+   "outcome": "own"
+  }
+ ]
+}

@@ -7,6 +7,7 @@ FormalGen has a language model read physics papers and turn the mechanism into a
 ## Summary
 
 * Every Lean proof shipped with the repository compiles, passes the repository's own audit, and passes an independent kernel replay with lean4checker. None depends on `sorry` or on an axiom beyond Lean's standard three.
+* Lean proofs of 9 more mechanisms, deleted from the repository in December, were restored from git history. All 16 files (1,612 theorems) compile, pass the axiom audit and pass lean4checker. In total, all 21 FormalGen certificates that were ever published have been checked.
 * Every DOI in the 2,225-paper corpus was looked up; none is fabricated. Every claim of the paper about the shipped example reproduces. The claims about the full 32-mechanism registry cannot be checked, because only 2 mechanisms are shipped.
 * The phototropism model agrees with the equations of its source paper, and the headline prediction of 2.46 recomputes exactly from textbook laminate theory.
 * The proofs establish less than "verified mechanism" suggests. The central theorem shows that two equation chains written by the same model agree. Most of the 246 theorems in the main example are unit bookkeeping.
@@ -66,9 +67,18 @@ The phototropism comparison covers these laws:
 * Physical truth. The checks show agreement with the papers and with simulation, not with experiment. The repository records several archived simulation tests as failed or partial (T1, T8, strip).
 * The model-driven stages, which need the `gpt-6-astra` API. No call receipts are shipped and the notebooks have no saved outputs.
 
+### Certificates deleted from the repository
+
+The first public commit (`4e5fe71`, 2026-10-15) shipped 9 more mechanisms, which commit `f0ff19f` (2026-12-01) removed: bone_damping, cellulose_wall, gecko_adhesion, lce_rotor, pnipam_bilayer, salvinia_wetting, suture_stiffness, thermal_cell and turtle_bending. Their 16 Lean files (9 certificates and 7 reduction files) were restored from history and compiled against the same Lean 4.12 and mathlib pin ([check_old_certificates.py](scripts/check_old_certificates.py), [deleted_certificates.json](deleted_certificates.json)).
+
+* All 16 pass, and all 16 also pass a lean4checker kernel replay. They hold 1,612 theorems. Each theorem was given its own `#print axioms`, and none uses anything beyond the standard three axioms. There are no errors and no `sorry`.
+* There is no `variable`, `include`, `omit`, `axiom`, `opaque`, `unsafe`, macro, notation or `native_decide`.
+* With the 5 certificates in the current tree, 21 FormalGen certificates have now been checked. This is 12 of the paper's 32 mechanisms (counting the sunflower–bamboo child).
+* The single-map perturbation test (Supplementary Methods 4.3) was rerun on all 72 static maps of these 9 certificates ([perturb_deleted_summary.json](perturb_deleted_summary.json)). 71 maps have computed outputs; 1 (`suture_stiffness` map 10) only copies values. For 68 of the 71, scaling the outputs by 1.01 broke that map's own `preserves_map` proof. For the other 3 (`cellulose_wall` map 9, `thermal_cell` maps 8 and 9), the domain was still preserved, but `candidate_equals_reference` or a `repair_route` lemma failed. Every change was caught by some theorem, and no change broke another map's `preserves_map` proof. The paper reports 190 of 195 for its 24 static compositions, which is in line with this.
+
 ### Claims of the FormalGen paper
 
-Each quantitative claim of arXiv:2611.41809 v1 was checked against what the repository ships. The repository holds 2 of the paper's 32 mechanisms (`plant_phototropism`, `bamboo_radial_gradient`) and their child, so claims about the full registry cannot be reproduced from it.
+Each quantitative claim of arXiv:2611.41809 v1 was checked against what the repository ships. The current tree holds 2 of the paper's 32 mechanisms (`plant_phototropism`, `bamboo_radial_gradient`) and their child. Git history adds 9 more (see above). The other 20 mechanisms, the registry and the run records are not in any commit, so claims about the full registry cannot be reproduced.
 
 | Claim | Where | Check | Result |
 |---|---|---|---|
@@ -85,6 +95,7 @@ Each quantitative claim of arXiv:2611.41809 v1 was checked against what the repo
 | 58 → 234 law proofs and 175 → 4,766 two-mechanism chains; 59,653 chains assembled | Abstract, p. 11 | Searched the repository | Not checkable: needs the 32-mechanism registry, which is not shipped |
 | 31 certificates, 794 chains assembled, 268 by default tactics | p. 11 | Searched the repository | Not checkable: 5 certificates are shipped |
 | Mutation benchmark: dimension checks catch 5 of 30 faults, law checks 28 | p. 11 | `benchmark/mutation_benchmark.py benchmark/example` | The shipped example runs and its controls behave as described. The 30-fault totals need the other cases, which are not shipped |
+| Changing one law breaks its own proof in 190 of 195 static maps | Supp. Methods 4.3 | Rerun on the 72 maps of the 9 restored certificates | Consistent: own proof broken in 68 of 71, and the other 3 were caught by other theorems (see above). The full 195-map figure needs the other 15 static compositions |
 | First-attempt acceptance for 11 of 21 mechanisms; no researcher edits | p. 12 | Looked for run records | Not checkable: run records not shipped |
 
 ## 3. Weaknesses
@@ -150,7 +161,7 @@ Fix: recompile in the parent before accepting, and reject any edit that touches 
 What cannot be proved in Lean, and why:
 
 * **Physical truth.** Lean proves that the formulas follow from the stated laws. Whether flax/epoxy and bamboo obey those laws is an experimental question.
-* **The bamboo profile's source.** The quadratic C¹ profile is proved correct as stated, but its likely source (Wegst 2011) is paywalled, so its match to the literature is unconfirmed.
+* **The bamboo profile's source.** No source exists to prove it against. The repository labels the profile `local_quadratic_profile` and cites no paper for it. Wegst 2011 describes radial property gradients through a "gradient shape factor", and Sato et al., *PLOS One* 12:e0175029 (2017) fit a single quadratic V_f(r). Neither uses this two-piece C¹ form. It is a modelling choice: Lean proves it is well-formed (`phi_join_value`, `phi_join_slope`, `phi_mem_unit`) and that FormalGen integrates it correctly.
 * **The corpus and the simulations.** These are data, not theorems. They were checked against Crossref and the shipped solver outputs (section 2).
 * **The 32-mechanism statistics.** The registry, run records and the other 30 mechanisms are not shipped.
 
