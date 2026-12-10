@@ -10,6 +10,7 @@ FormalGen has a language model read physics papers and turn the mechanism into a
 * Every DOI in the 2,225-paper corpus was looked up; none is fabricated. Every claim of the paper about the shipped example reproduces. The claims about the full 32-mechanism registry cannot be checked, because only 2 mechanisms are shipped.
 * The phototropism model agrees with the equations of its source paper, and the headline prediction of 2.46 recomputes exactly from textbook laminate theory.
 * The proofs establish less than "verified mechanism" suggests. The central theorem shows that two equation chains written by the same model agree. Most of the 246 theorems in the main example are unit bookkeeping.
+* Every mathematical result behind the main example was proved again in Lean from first principles: 48 theorems, kernel-checked, with no `sorry` (section 4). This covers the laminate law, the graded-wall integrals, the polar-coordinate rigidity, the 2.46 ratio, the simulation gaps and the Moulton phototropism laws.
 * Two safeguards can be bypassed. A proof repair can hide a false theorem; this is shown end to end below. The supervisor can also weaken the gates it is told it cannot change.
 
 ## 1. Proofs
@@ -122,6 +123,37 @@ Fix: recompile in the parent before accepting, and reject any edit that touches 
 * `simulation.judge` divides by the predicted value and by the coarse-mesh readout, so a zero raises `ZeroDivisionError`.
 * The mutation benchmark detects every injected fault, but it has one case family and nine candidates, so its 4.5× enrichment figure is anecdotal.
 
+## 4. The paper's results proved in Lean
+
+[lean/](lean) is a separate Lean 4.12 + mathlib project that proves the mathematics behind the paper's main example from first principles. It imports nothing from FormalGen's generated certificates. It has 48 theorems about the paper, plus 2 more in `RepairInjection.lean` that demonstrate weakness 3.1. There is no `sorry`, no `native_decide`, and no axiom beyond `propext`, `Classical.choice` and `Quot.sound`. All 7 modules pass lean4checker.
+
+| Claim | Theorem | File |
+|---|---|---|
+| The 53° state is θ = arctan(4/3), and the rotated stiffnesses are FormalGen's `Qb_D` coefficients | `cos_arctan_four_thirds`, `sin_arctan_four_thirds`, `Qb_at_53`, `Qb_at_0` | [Laminate.lean](lean/PaperProofs/Laminate.lean) |
+| With no hoop resultant, the axial modulus is A₁₁ − A₁₂²/A₂₂ | `zero_hoop_resultant` | Laminate.lean |
+| With matched Poisson coupling, this is affine in the fiber fraction: FormalGen's `E_o = E_m + V_o(Q̄₁₁ − ν²Q̄₂₂ − E_m)` | `wall_modulus_matched` | Laminate.lean |
+| The design's G₁₂ = 2887.879… MPa is exactly the value that makes coupling match at 53°; it is chosen, not measured | `Q66_forces_matched_coupling`, `matched_coupling_both_states` | Laminate.lean |
+| Wall modulus is 10.75 GPa at 0° | `Eo_values` | Laminate.lean |
+| The radial profile runs from 0 to 1, has a C¹ join at r_w, and stays in [0, 1] | `phi_join_value`, `phi_join_slope`, `phi_mem_unit`, `continuous_phi` | [Profile.lean](lean/PaperProofs/Profile.lean) |
+| ∫E r dr and ∫E r³ dr equal FormalGen's `J1` and `J3` closed forms, as true interval integrals | `J1_closed_form`, `J3_closed_form` | Profile.lean |
+| `B_h = π(r_o² + r_i²)J₁/2` is the mean modulus times the annulus second moment | `Bh_eq_mean_modulus_times_I` | Profile.lean |
+| The bending rigidity ∫∫ E y² dA of a radially graded annulus is π∫E r³ dr (polar coordinates) | `sectionRigidity_eq` | [Section.lean](lean/PaperProofs/Section.lean) |
+| B goes from 6,049 to 14,882 N·m², and the ratio is exactly 55823263/22689695 ∈ (2.460291, 2.460292) | `BD_bounds`, `BA_bounds`, `rigidity_ratio`, `headline_2_46` | [DesignPoint.lean](lean/PaperProofs/DesignPoint.lean), [Main.lean](lean/PaperProofs/Main.lean) |
+| Cantilever stiffness is 35.44 and 87.20 N/mm | `cantilever_stiffness` | DesignPoint.lean |
+| The shipped CalculiX results are +0.68% and +0.14% above the model, and their ratio is 0.54% below | `simulation_agreement` | DesignPoint.lean |
+| Moulton et al.: affine growth across a centred section gives curvature û₂ = b and stretch γ | `affine_growth` | [Phototropism.lean](lean/PaperProofs/Phototropism.lean) |
+| Moulton et al.: the delayed, decaying signal solves ∂ₜq − U∂ₛq = −Qq with tip value ηe(t), so ∂ₜû₂ = C·e^(−Q(ℓ−s)/U)·e(t − (ℓ−s)/U) with C = βη | `signal_transport`, `signal_at_tip`, `curvature_rate` | Phototropism.lean |
+| Planar Kirchhoff frame: d₃′ = u₂d₁ and d₁′ = −u₂d₃ | `frame_d3`, `frame_d1` | Phototropism.lean |
+| Sliding fibers at ±a differ in length by 2aΘ, with Θ = ∫u₂ ds (FormalGen's `Delta_q = 2*a*Theta_A`) | `tip_rotation`, `fiber_length_difference` | Phototropism.lean |
+| Weakness 3.1: the injected theorem's real type is `False → 1 = 2`, and its axiom audit is empty | `RepairInjection.units_9` | [RepairInjection.lean](lean/PaperProofs/RepairInjection.lean) |
+
+What cannot be proved in Lean, and why:
+
+* **Physical truth.** Lean proves that the formulas follow from the stated laws. Whether flax/epoxy and bamboo obey those laws is an experimental question.
+* **The bamboo profile's source.** The quadratic C¹ profile is proved correct as stated, but its likely source (Wegst 2011) is paywalled, so its match to the literature is unconfirmed.
+* **The corpus and the simulations.** These are data, not theorems. They were checked against Crossref and the shipped solver outputs (section 2).
+* **The 32-mechanism statistics.** The registry, run records and the other 30 mechanisms are not shipped.
+
 ## Strengths
 
 * Input hashes tie each certificate to its candidate, reference and sources.
@@ -146,6 +178,7 @@ pip install z3-solver && python benchmark/connection_screen.py
 # lean4checker: build tag v4.12.0, add each certificate as a lean_lib, lake build it, then
 lake env <lean4checker>/.lake/build/bin/lean4checker <Module>
 python3 -I <this folder>/scripts/perturb_maps.py <cert.lean> /tmp/perturb lean 3
+cd <this folder>/lean && lake exe cache get && lake build    # section 4, about 5 min after the cache
 ```
 
 Crossref and arXiv were reached directly for the full corpus check and the paper text; PNAS was read through a search connector. [inject_minimal.lean](scripts/inject_minimal.lean) shows the `variable`/`include` effect in core Lean, without mathlib.
