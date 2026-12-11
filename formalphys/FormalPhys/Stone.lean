@@ -12,7 +12,7 @@ This is the "generator ⇒ group" direction of Stone's theorem (for bounded gene
 * `U` solves the **Schrödinger equation** `U'(t) = −i Ĥ U(t)`;
 * **energy conservation**: `U(t)* Ĥ U(t) = Ĥ`.
 
-The converse (every strongly continuous unitary group has a self-adjoint, possibly
+The bounded converse is `StoneConverse.lean`; the general converse (every strongly continuous unitary group has a self-adjoint, possibly
 unbounded generator) needs unbounded operators and is listed in `FRONTIERS.md`.
 -/
 

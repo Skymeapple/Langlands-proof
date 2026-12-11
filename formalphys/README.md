@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (609 named theorems)
+## What is proved (615 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -134,6 +134,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Poincaré representation (`Poincare.lean`) | `(U(a,Λ)ψ)(p) = e^{i⟨p,a⟩}ψ(Λ⁻¹p)` obeys the Poincaré group law `U(a₁,Λ₁)U(a₂,Λ₂) = U(a₁+Λ₁a₂, Λ₁Λ₂)` (`rep_mul`, `pair_move`, `linv_mul`), `U(0,1) = id` (`rep_one`), commuting translations (`translations`), pointwise unitarity (`pointwise_unitary`), and preserves each mass shell (`mass_shell`, `mass_shell_support`) |
 | Weak Dirichlet problem (`WeakDirichlet.lean`) | for continuous `f`, `u = Cx − ∫₀ˣ(x−y)f` satisfies `u(0) = u(1) = 0`, `u'' = −f` (`u_zero`, `u_one`, `u_strong`) and the weak formulation `∫u'v' = ∫fv` for every `C¹` test function (`weak_solution`); the energy argument `∫w'² = 0 ⇒ w = 0` (`energy_unique`) makes `C¹` weak solutions unique (`weak_unique`) |
 | Maxwell on curved spacetime (`MaxwellCurved.lean`) | the field-strength density `𝔉^{μν} = √−g g^{μα}g^{νβ}F_{αβ}` is antisymmetric and `C²` for any `C²` metric (`density_antisymm`, `density_smooth`), so the current defined by `∂_μ𝔉^{μν} = √−g J^ν` has vanishing covariant divergence (`curved_charge_conservation`, `covariant_divergence`); the flat limit is recovered (`flat_limit`) |
+| Stone's converse, bounded case (`StoneConverse.lean`) | in any complete normed `*`-algebra, a unitary group `V(s+t) = V(s)V(t)` differentiable at `0` satisfies `V' = VB` everywhere (`deriv_everywhere`), `B` commutes with `V` (`commutes`), `B* = −B` (`generator_skew`), `H = iB` is self-adjoint (`generator_selfAdjoint`) and `V(t) = exp(−itH)` (`stone_converse`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -161,10 +162,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1130 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1137 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 94 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 95 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
