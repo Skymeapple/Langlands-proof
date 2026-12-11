@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (667 named theorems)
+## What is proved (680 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -145,6 +145,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Lax–Milgram (`LaxMilgram.lean`) | on any real Hilbert space, a coercive bounded bilinear form gives exactly one weak solution of `B u v = ⟪f, v⟫` (`exists_unique_weak`) with `C‖u‖ ≤ ‖f‖` (`stability`); Galerkin orthogonality and Céa's quasi-optimality `C‖u − u_S‖ ≤ ‖B‖‖u − w‖` (`galerkin_orthogonality`, `cea`); for symmetric `B`, Dirichlet's principle `J v − J u = ½B(v−u)(v−u)` with a unique minimizer (`energy_identity`, `energy_minimum`) |
 | Three-loop RG (`RGThreeLoop.lean`) | for `β = −b₀a² + b₁a³ + b₂a⁴`, a redefinition `a' = a + ca²` keeps `b₀, b₁` and sends `b₂ ↦ b₂ − cb₁ + c²b₀` with an explicit `O(a⁵)` remainder (`scheme_change`, `scheme_invariant`); for `b₀, b₁ > 0` and `D = b₁² + 4b₀b₂ > 0` the Banks–Zaks point `a* = 2b₀/(b₁ + √D)` is a positive zero (`astar_pos`, `beta_astar`) with slope `a*²√D > 0` (`ir_attractive`), shifted from `b₀/b₁` by `−b₂a*²/b₁` (`three_loop_shift`, `two_loop_limit`) |
 | Weyl formula for all SU(3) irreps (`WeylSU3General.lean`) | for Dynkin labels `(p, q)`, `a_{(p+q+2, q+1, 0)} = (h_{p+q}h_q − h_{p+q+1}h_{q−1}) · a_ρ` in every commutative ring (`weyl_pq`, `weyl_q0`), via the identity in the domain `ℤ[X₀,X₁,X₂]` (`weyl_sq`, `weyl_mv`) and evaluation (`h₃_map`); the alternant is a determinant (`alt_det`); `dim (p, q) = (p+1)(q+1)(p+q+2)/2` (`dim_pq`) |
+| Wigner little groups (`LittleGroup.lean`) | a Lorentz matrix fixing the rest momentum `(1,0,0,0)` is `diag(1, R)` with `RᵀR = 1` (`rest_stabilizer`), and every orthogonal `R` embeds as such a matrix, multiplicatively (`embed_lorentz`, `embed_fixes`, `embed_mul`, `spatial_embed`): the massive little group is `O(3)`; for the light-like `(1,0,0,1)` the null rotations `S α β` are Lorentz, fix it and add (`null_lorentz`, `null_fixes`, `null_add`, `null_zero`), and `z`-rotations fix it and rotate `(α, β)` (`rotZ_fixes`, `rotZ_inv`, `rotZ_intertwine`, `rotZ_conj`): the massless little group contains `E(2) = ℝ² ⋊ SO(2)` |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -172,10 +173,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1222 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1242 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 105 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 106 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
