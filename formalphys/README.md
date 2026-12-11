@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (631 named theorems)
+## What is proved (635 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -139,6 +139,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Two-loop running (`RGTwoLoop.lean`) | for `β(g) = −g³(b₀ + b₁g²)`, `T(g) = 1/(2b₀g²) + (b₁/b₀²) log g − (b₁/2b₀²) log(b₀ + b₁g²)` has `T' = 1/β` (`invariant`), so `T(g(t)) − t` is constant along every solution, the two-loop `Λ` parameter (`two_loop_lambda`); one-loop limit (`one_loop_limit`); the coupling still decreases (`decreasing`) |
 | IEEE 754 bit patterns (`IEEEBits.lean`) | with biased exponent field `E` and fraction field `m` (subnormals at `E = 0`), incrementing the bit pattern adds exactly one ulp, across binades and the subnormal/normal boundary (`succ_step`, `gradual_underflow`), so positive floats are ordered like their bit patterns (`bits_order`); binary64's smallest subnormal `2^(−1074)`, smallest normal `2^(−1022)` and largest finite `(2⁵³−1)·2⁹⁷¹` (`binary64_extremes`) |
 | Weyl character formula for `Symⁿ(ℂ³)` (`WeylSU3.lean`) | for every `n`, the alternant identity `a_{λ+ρ} = hₙ·a_ρ` with `λ = (n,0,0)` (`weyl_symn`), the alternants as determinants (`alternant_det`, `denominator_det`), the SU(2) case `(y−z)h₂ = y^{m+1} − z^{m+1}` (`two_var`), and `hₙ(1,1,1) = (n+1)(n+2)/2` (`dim_symn`) |
+| Chiral edge modes (`ChiralEdge.lean`) | for `H = −iσ_x∂_x + k_yσ_y + m(x)σ_z` and any mass profile, `e^{−M}(1, i)` has energy `E = k_y` (`edge_state`), a one-way chiral band, and `e^{M}(1, −i)` has `E = −k_y` (`edge_state_opposite`); at the kink `m₀ tanh x` the mode is `(cosh x)^{−m₀} ≤ 2^{m₀}e^{−m₀\|x\|}`, exponentially localized (`kink_profile`, `kink_decay`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -166,10 +167,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1169 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1174 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 99 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 100 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 

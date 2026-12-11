@@ -96,4 +96,5 @@ import FormalPhys.SmoothDependence
 import FormalPhys.RGTwoLoop
 import FormalPhys.IEEEBits
 import FormalPhys.WeylSU3
+import FormalPhys.ChiralEdge
 import FormalPhys.Simulate
