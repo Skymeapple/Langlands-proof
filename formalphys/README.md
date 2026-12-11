@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (822 named theorems)
+## What is proved (831 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -164,6 +164,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | IEEE multiplication and division (`IEEEExceptions.lean`) | signed zeros, overflow to `±∞`, and the invalid / divide-by-zero / overflow / inexact flags; representable results are exact with no flags (`round_exact`), finite results are within `u/2` (`round_error`), the product sign is the XOR of the signs (`mul_sign`), and `1/(±0) = ±∞` (`one_div_signed_zero`) |
 | IEEE square root and FMA (`IEEESqrtFma.lean`) | `√(−0) = −0`, `√` of a negative is NaN with `invalid`, correctly rounded `√` (`sqrt_error`, `sqrt_exact`); FMA has a single rounding error `u/2` (`fma_error`) against `u` unfused (`unfused_error`), and recovers a product's rounding error exactly (`fma_exact_residual`) |
 | IEEE remainder and integer conversion (`IEEERemConv.lean`) | `\|x rem y\| ≤ \|y\|/2` (`rem_bound`); the remainder of grid points is a grid point and is returned exactly with no flags (`rem_exact`, `rem_ieee`); `∞ rem y` and `x rem 0` are invalid; conversion to integers rounds to nearest-even within `1/2` and flags out-of-range, NaN and `∞` inputs (`toInt_error`, `toInt_range`) |
+| Variable-coefficient `H¹` stability (`VariableSobolev.lean`) | for `u_t = (a u_x)_x` on a periodic grid: summation by parts (`sbp`), symmetry of `L = Dᵀ a D` (`L_symm`), the exact one-step energy identity (`energy_step`), and non-increase of the discrete `H¹` energy `Σ a (Du)²` under `2λ max a ≤ 1` (`energy_decay`, `energy_decay_iter`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -191,10 +192,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1559 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1575 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 124 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 125 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 

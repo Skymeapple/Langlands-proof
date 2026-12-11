@@ -121,4 +121,5 @@ import FormalPhys.SobolevH10
 import FormalPhys.IEEEExceptions
 import FormalPhys.IEEESqrtFma
 import FormalPhys.IEEERemConv
+import FormalPhys.VariableSobolev
 import FormalPhys.Simulate
