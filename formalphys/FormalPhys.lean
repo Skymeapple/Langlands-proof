@@ -79,4 +79,6 @@ import FormalPhys.Peierls
 import FormalPhys.CMB
 import FormalPhys.Focusing
 import FormalPhys.FloatRound
+import FormalPhys.Winding
+import FormalPhys.QWZChern
 import FormalPhys.Simulate

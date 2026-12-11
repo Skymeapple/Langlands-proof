@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (536 named theorems)
+## What is proved (548 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -122,6 +122,8 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | CMB acoustic peaks and Sachs–Wolfe (`CMB.lean`) | the tight-coupling oscillator `Θ'' + ω²Θ = −ω²Ψ` is solved by `(Θ₀+Ψ)cos ωη − Ψ` (`acoustic_solution`), uniquely, by energy conservation (`acoustic_unique`); `Θ+Ψ` is extremal at last scattering iff `ks = nπ` (`peak_condition`), so the peaks are harmonic `1:2:3` (`peak_ratios`); `ΔT/T = Ψ/3` for adiabatic modes (`sachs_wolfe`) |
 | Focusing theorem (`Focusing.lean`) | Raychaudhuri's equation with σ² ≥ 0, ω = 0 and the null/strong energy condition gives `θ' ≤ −θ²/c` (`raychaudhuri_bound`); then `1/θ` grows at least linearly (`inv_growth`), so a congruence with `θ(0) < 0` cannot stay regular past affine parameter `c/(−θ(0))` (`focusing`) — the analytic core of the Penrose–Hawking singularity theorems |
 | Floating-point rounding (`FloatRound.lean`) | in a `p`-bit binary format, round-to-nearest errs by at most half an ulp (`rnd_error`), hence by at most `u = 2^(-p)` relatively (`rnd_relative`), which derives the standard model `fl(x) = x(1+δ)`, `\|δ\| ≤ u` (`standard_model`) instead of assuming it; rounded values are representable (`rnd_repr`); Sterbenz's lemma: `x − y` is exact when `y/2 ≤ x ≤ 2y` (`sterbenz`) |
+| SSH winding number (`Winding.lean`) | the bulk invariant `W = (1/2πi)∫₀^{2π} h'/h dk` of `h(k) = v + w e^{ik}` is computed as a Cauchy integral (`integral_eq_circle`): `W = 1` for `\|v\| < \|w\|` (`winding_topological`), `W = 0` for `\|v\| > \|w\|` (`winding_trivial`), so it is quantized off the transition (`winding_quantized`) |
+| QWZ Chern numbers (`QWZChern.lean`) | the Chern number as the degree of `d̂ : T² → S²` counted at the north pole: `d_x = d_y = 0` exactly on `{0,π}²` (`zeros_iff`), all preimages regular (`jacobian`, `jac_regular`); `C = −1` for `0<m<2`, `+1` for `−2<m<0`, `0` for `\|m\|>2` (`chern_topological_pos`, `chern_topological_neg`, `chern_trivial`); the south-pole count agrees (`north_eq_south`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -149,10 +151,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 987 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1012 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 82 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 84 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
