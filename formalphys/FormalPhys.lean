@@ -56,4 +56,7 @@ import FormalPhys.Coherent
 import FormalPhys.LiouvilleFlow
 import FormalPhys.Multipole
 import FormalPhys.SpinOrbit
+import FormalPhys.GeodesicEq
+import FormalPhys.SU3
+import FormalPhys.Legendre
 import FormalPhys.Simulate
