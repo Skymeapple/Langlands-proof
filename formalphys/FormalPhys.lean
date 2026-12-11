@@ -99,4 +99,5 @@ import FormalPhys.WeylSU3
 import FormalPhys.ChiralEdge
 import FormalPhys.EntanglementRenyi
 import FormalPhys.HeatSobolev
+import FormalPhys.LaxMilgram
 import FormalPhys.Simulate

@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (645 named theorems)
+## What is proved (651 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -142,6 +142,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Chiral edge modes (`ChiralEdge.lean`) | for `H = −iσ_x∂_x + k_yσ_y + m(x)σ_z` and any mass profile, `e^{−M}(1, i)` has energy `E = k_y` (`edge_state`), a one-way chiral band, and `e^{M}(1, −i)` has `E = −k_y` (`edge_state_opposite`); at the kink `m₀ tanh x` the mode is `(cosh x)^{−m₀} ≤ 2^{m₀}e^{−m₀\|x\|}`, exponentially localized (`kink_profile`, `kink_decay`) |
 | Rényi entanglement (`EntanglementRenyi.lean`) | for any pure state `Ψ ∈ ℂᵐ⊗ℂⁿ`, `Tr(ΨΨ†)ᵏ = Tr(Ψ†Ψ)ᵏ` (`moments_equal`), so all integer Rényi entropies of the two halves agree (`renyi_equal`); `Tr ρ² = Σ\|ρᵢⱼ\|²` (`purity_hermitian`), `Tr ρ² ≥ (Tr ρ)²/m` (`purity_lower_bound`), hence `S₂ ≤ log m` (`renyi2_le_log`) |
 | FTCS in discrete Sobolev norms (`HeatSobolev.lean`) | the FTCS step commutes with differencing (`grad_step`, `gradk_step`), so every discrete `Ḣᵏ` seminorm and `Hᵏ` norm is non-increasing for `0 ≤ r ≤ 1/2` (`seminorm_decay`, `sobolev_decay`), for any number of steps (`sobolev_decay_iter`) |
+| Lax–Milgram (`LaxMilgram.lean`) | on any real Hilbert space, a coercive bounded bilinear form gives exactly one weak solution of `B u v = ⟪f, v⟫` (`exists_unique_weak`) with `C‖u‖ ≤ ‖f‖` (`stability`); Galerkin orthogonality and Céa's quasi-optimality `C‖u − u_S‖ ≤ ‖B‖‖u − w‖` (`galerkin_orthogonality`, `cea`); for symmetric `B`, Dirichlet's principle `J v − J u = ½B(v−u)(v−u)` with a unique minimizer (`energy_identity`, `energy_minimum`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -169,10 +170,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1188 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1198 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 102 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 103 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
