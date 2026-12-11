@@ -126,4 +126,5 @@ import FormalPhys.SpinUnitary
 import FormalPhys.RotationMeasure
 import FormalPhys.ModeNormalization
 import FormalPhys.ThomsonDrag
+import FormalPhys.RGYukawa
 import FormalPhys.Simulate

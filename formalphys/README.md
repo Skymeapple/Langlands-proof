@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (848 named theorems)
+## What is proved (854 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -169,6 +169,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Rotation invariance of `d³p/ω` (`RotationMeasure.lean`) | every linear automorphism with `\|det\| = 1` preserving `ω` preserves `∫ g d³p/ω`, with no integrability hypotheses (`linear_invariant`); the spinning operators are unitary under such maps (`rotation_unitary`); parity is an instance (`parity_invariant`) |
 | Mode normalization (`ModeNormalization.lean`) | for any `v'' + q v = 0`: Abel's identity, a constant Wronskian (`wronskian_deriv`, `wronskian_const`); the mode `(v₁ − i v₂)/√(2W)` satisfies `v v̄' − v̄ v' = i` (`normalized_mode`); Bogoliubov transforms rescale the form by `\|α\|² − \|β\|²` (`bogoliubov`, `bogoliubov_normalized`) |
 | Thomson drag (`ThomsonDrag.lean`) | photon–baryon momentum exchange with any time-dependent opacity: total momentum is conserved (`momentum_conserved`), the slip decays as `e^{−(1+1/R)Δτ}` (`slip_solution`), and when the optical depth diverges both fluids reach the common velocity `P/(1+R)` (`tight_coupling`) |
+| Gauge–Yukawa RG (`RGYukawa.lean`) | exact one-loop solution of the coupled system `G' = −cG²`, `Y' = Y(aY − bG)`: `G = G₀/(1+cG₀t)` and `Y = Y₀E/(1 − aY₀∫E)` with `E = (1+cG₀t)^{−b/c}` (`gauge_solution`, `yukawa_solution`); the infrared quasi-fixed-point bound, independent of the high-scale Yukawa (`quasi_fixed_point`, `quasi_fixed_limit`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -196,10 +197,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1599 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1606 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 129 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 130 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
