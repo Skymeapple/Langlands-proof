@@ -122,4 +122,5 @@ import FormalPhys.IEEEExceptions
 import FormalPhys.IEEESqrtFma
 import FormalPhys.IEEERemConv
 import FormalPhys.VariableSobolev
+import FormalPhys.SpinUnitary
 import FormalPhys.Simulate
