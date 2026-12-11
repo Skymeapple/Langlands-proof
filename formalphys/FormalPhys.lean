@@ -8,4 +8,5 @@ import FormalPhys.Bilayer
 import FormalPhys.Modern
 import FormalPhys.Frontier
 import FormalPhys.Fields
+import FormalPhys.Hilbert
 import FormalPhys.Simulate
