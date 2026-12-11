@@ -119,4 +119,5 @@ import FormalPhys.GaugeUnification
 import FormalPhys.ScalarUnitary
 import FormalPhys.SobolevH10
 import FormalPhys.IEEEExceptions
+import FormalPhys.IEEESqrtFma
 import FormalPhys.Simulate
