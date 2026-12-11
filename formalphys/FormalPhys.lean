@@ -14,4 +14,10 @@ import FormalPhys.Lagrangian
 import FormalPhys.Riemann
 import FormalPhys.Einstein
 import FormalPhys.Foundation
+import FormalPhys.Liouville
+import FormalPhys.QuantumInfo
+import FormalPhys.Ising
+import FormalPhys.Bloch
+import FormalPhys.Cosmology
+import FormalPhys.Convergence
 import FormalPhys.Simulate

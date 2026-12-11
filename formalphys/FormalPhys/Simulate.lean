@@ -104,4 +104,10 @@ def tgResidual (ν x y t : Float) : Float :=
 #eval [(0.3, 1.1, 0.5), (2.0, -0.7, 3.0), (5.5, 4.2, 10.0)].map
   fun (x, y, t) => tgResidual 0.1 x y t
 
+/- Convergence of forward Euler for y' = −y on [0, 1] (`euler_converges`): the error
+|(1 − 1/n)ⁿ − e⁻¹| for n = 10, 100, 1000, 10000 shrinks by about 10× per 10× steps
+(first order). -/
+#eval [10, 100, 1000, 10000].map fun (n : Nat) =>
+  Float.abs ((decayStep (1.0 / n.toFloat) 1.0)^[n] 1.0 - Float.exp (-1.0))
+
 end FormalPhys

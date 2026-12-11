@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (149 named theorems)
+## What is proved (180 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -57,6 +57,12 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Riemann curvature from the metric (`Riemann.lean`) | metric, inverse (`metric_inverse`), Christoffel symbols from the general index formula (`christoffel_011`, `christoffel_101`, `christoffel_110`, `christoffel_zero`), their radial derivative (`d_christoffel_011`), the Riemann tensor from its general formula (`riemann_0101`: `R⁰₁₀₁ = −g g''`), and the Gaussian curvature `R₀₁₀₁/det g = −g''/g` (`gaussian_curvature`); end-to-end, the unit sphere has curvature 1 (`unit_sphere_from_metric`) |
 | 4-D general relativity (`Einstein.lean`) | from the general index formulas (inverse-metric derivative, Christoffel symbols and their derivatives, Riemann, Ricci) applied to the Schwarzschild metric's values and first and second derivatives at an arbitrary point: all 16 Ricci components vanish for `f = 1−2M/r` (`schwarzschild_ricci_flat`), so `G_μν = 0`; Christoffel tables proved entry by entry (`dgi_eq`, `Γ_eq`, `dΓ_eq`, `ricci_eq`); the derivative values are checked by `HasDerivAt` (`lapse_derivs`, `g_rr_derivs`, `g_φφ_derivs`) |
 | Unified foundation (`Foundation.lean`) | one `Theory` structure (state space, time, flow with the composition law); conservation laws, symmetries, theory morphisms (a category, with pullback of conserved quantities), coupling (additive conserved quantities), and discrete criteria for conservation, dissipation and symmetry; instances: symplectic integration, periodic heat, numerical decay, free motion with Galilean symmetry, quantum phase evolution with probability conservation and U(1) symmetry |
+| Liouville (`Liouville.lean`) | symplectic Euler for **any** separable Hamiltonian `T(p)+V(q)` has Jacobian determinant exactly 1, so it preserves phase-space area (`symplectic_euler_preserves_area`, with all partials by `HasDerivAt`); explicit Euler inflates area by `1+h²ω²` (`explicit_euler_det`); linear Hamiltonian generators are trace-free (`hamiltonian_generator_traceless`) |
+| Quantum information (`QuantumInfo.lean`) | **no-cloning theorem**: no linear map `x ↦ x⊗x` on any nonzero vector space over a characteristic-0 field (`no_cloning`, `no_qubit_cloning`); unitarity version: clonable pairs have overlap 0 or 1 (`cloning_overlap`) |
+| Statistical mechanics: Ising (`Ising.lean`) | on any finite graph with any couplings: global spin flip is a symmetry at zero field (`energy_flip_zero`); **no spontaneous magnetization in finite volume** at any temperature (`no_spontaneous_magnetization`); magnetization odd and `Z` even in the field (`mag_odd`, `Z_even`); `Z > 0` |
+| Condensed matter: Bloch (`Bloch.lean`) | tight-binding Hamiltonian commutes with translation (`H_comm_T`); **Bloch's theorem**: Bloch waves are translation eigenstates (`bloch_translation`) with band `E(k) = −2t cos k` (`bloch_band`); bandwidth `≤ 2|t|` (`band_bounded`); momentum quantization `k = 2πm/N` on a ring (`ring_quantization`) |
+| Cosmology (`Cosmology.lean`) | flat FLRW universe with `P = wρ`, `a ∝ t^{2/(3(1+w))}`: Hubble rate (`power_law_hubble`), Friedmann equation (`friedmann`), continuity equation (`continuity`), acceleration equation (`acceleration`); matter and radiation decelerate (`matter_radiation_decelerate`); de Sitter has constant `H` and accelerates (`de_sitter`) |
+| Numerical convergence (`Convergence.lean`) | forward Euler with `n` steps converges to the exact solution `e^{−kT}y₀` as `n → ∞` (`euler_converges`); one-step error is second order (`euler_consistent`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
 | Category / simulation | `comp_assoc`, `id_comp`, `comp_id`, `run_comp`, `connectable_trans`; the array-based runner equals the mathematical iterate (`Grid.run_eq_iterate`) |
@@ -76,15 +82,16 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Lorentz boost β=3/5 of event (t,x)=(7,2), over ℚ | interval 45 → 45 | `lorentz_interval` |
 | Circular orbits r = 1, 4, 9, 25 (GM=1), over ℚ | (T/2π)²/r³ = 1, 1, 1, 1 | `kepler_third_law` |
 | Taylor–Green vortex, ν=0.1, 3 sample points (Float) | x-momentum residual 0.000000 at each point (round-off only) | `tg_momentum_x` |
+| Forward Euler for y'=−y on [0,1], n = 10, 100, 1000, 10000 steps | error 0.019201, 0.001847, 0.000184, 0.000018 (first order) | `euler_converges` |
 
 ## Verification status
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 352 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 392 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 17 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 23 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 

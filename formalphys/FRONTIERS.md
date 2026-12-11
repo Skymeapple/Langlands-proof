@@ -57,19 +57,19 @@ The columns are:
 
 | Area | In FormalPhys | Formalizable next | Open in physics / mathematics |
 |---|---|---|---|
-| Classical mechanics | Newtonian laws, oscillators, central forces, Noether energy, Hamiltonian conservation, Kepler | Liouville's theorem, symplectic form, Noether for general symmetries, Arnold–Liouville | KAM persistence is formalizable but very large; long-time stability of the solar system |
-| Numerical physics | Euler/symplectic energy laws, FTCS stability and instability, verified runners | Lax equivalence theorem, error bounds, IEEE round-off bounds | — |
+| Classical mechanics | Newtonian laws, oscillators, central forces, Noether energy, Hamiltonian conservation, Kepler, discrete Liouville theorem (area preservation for any separable Hamiltonian) | continuous Liouville for nonlinear flows, symplectic form, Noether for general symmetries, Arnold–Liouville | KAM persistence is formalizable but very large; long-time stability of the solar system |
+| Numerical physics | Euler/symplectic energy laws, FTCS stability and instability, verified runners, convergence of forward Euler to the exact solution | the general Lax equivalence theorem, error bounds, IEEE round-off bounds | — |
 | Continuum mechanics and fluids | beams, bilayer actuator, Poiseuille, Couette, Taylor–Green, Burgers (Cole–Hopf) | weak solutions of linear PDEs, energy inequality | **Navier–Stokes existence and smoothness (Millennium Prize)**; turbulence has no derived theory |
-| Thermodynamics and statistical mechanics | Carnot bounds, isothermal work and entropy, Boltzmann normalization, two-level system | Ising model on finite lattices, Peierls argument, Gibbs variational principle | the second law from microscopic dynamics (ergodicity); 3-D Ising critical exponents |
+| Thermodynamics and statistical mechanics | Carnot bounds, isothermal work and entropy, Boltzmann normalization, two-level system, Ising model on any finite graph (spin-flip symmetry, no spontaneous magnetization in finite volume) | exact 1-D Ising partition function, Peierls argument, Gibbs variational principle | the second law from microscopic dynamics (ergodicity); 3-D Ising critical exponents |
 | Electromagnetism | Coulomb sign, 1-D and 3-D vacuum plane waves, Poynting conservation | Maxwell in differential-form language, gauge invariance, multipole expansion | radiation reaction of point charges (Abraham–Lorentz pathologies) |
 | Special relativity | interval invariance, velocity addition, E²−p²=m², time dilation | the Lorentz group as a Mathlib group, relativistic collisions | — |
 | General relativity | Schwarzschild horizon, redshift, photon sphere; curvature from the metric (2-D); Schwarzschild solves the 4-D vacuum Einstein equations, with all 16 Ricci components computed from the general formulas (`Einstein.lean`) | Kerr and FLRW metrics, Friedmann equations, geodesic equation, Penrose singularity theorem | weak and strong cosmic censorship; Kerr nonlinear stability is only recently proved (very long) |
-| Quantum mechanics | Hilbert-space spectral facts, Robertson uncertainty, Born rule, unitarity, Pauli algebra, box and oscillator eigenstates | unbounded self-adjoint operators, Stone's theorem, hydrogen spectrum, no-cloning | the measurement problem, which is a question of interpretation, not a theorem |
-| Quantum information | (uses Hilbert-space layer) | no-cloning, teleportation identity, entropy inequalities | quantum advantage separations (complexity theory) |
+| Quantum mechanics | Hilbert-space spectral facts, Robertson uncertainty, Born rule, unitarity, Pauli algebra, box and oscillator eigenstates | unbounded self-adjoint operators, Stone's theorem, hydrogen spectrum | the measurement problem, which is a question of interpretation, not a theorem |
+| Quantum information | no-cloning theorem (linear and unitarity forms) | teleportation identity, entropy inequalities | quantum advantage separations (complexity theory) |
 | Quantum field theory | free Klein–Gordon mass shell, U(1) phase symmetry | free fields on Fock space, Wightman axioms, 2-D constructive models | **Yang–Mills existence and mass gap (Millennium Prize)**; construction of interacting 4-D QFT |
 | Standard Model | — | gauge-group bookkeeping, anomaly cancellation (algebraic) | the origin of its parameters; neutrino masses; matter–antimatter asymmetry |
-| Cosmology | — | FLRW and Friedmann equations, horizon distances | dark matter, dark energy, inflation (empirical questions) |
-| Condensed matter | — | Bloch's theorem, tight-binding spectra, the Chern number as an integer | mechanism of high-Tc superconductivity |
+| Cosmology | flat FLRW: Friedmann, continuity and acceleration equations for any `w > −1`; matter and radiation decelerate; de Sitter accelerates | horizon distances, curved FLRW, perturbations | dark matter, dark energy, inflation (empirical questions) |
+| Condensed matter | Bloch's theorem and the tight-binding band on a lattice; momentum quantization on a ring | the Chern number as an integer, 2-D lattices | mechanism of high-Tc superconductivity |
 | Quantum gravity | — | — (no complete theory to formalize) | a consistent, tested theory of quantum gravity |
 
 ## 4. How a new area joins the framework
