@@ -164,4 +164,5 @@ import FormalPhys.LorentzContinuity
 import FormalPhys.DenseContinuity
 import FormalPhys.EnergyCompletion
 import FormalPhys.UnboundedCayley
+import FormalPhys.DeficiencyRange
 import FormalPhys.Simulate

@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (1084 named theorems)
+## What is proved (1086 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -207,6 +207,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Strong continuity from a dense set (`DenseContinuity.lean`) | the `ε/3` argument: for any family of isometries, convergence `U(s)φ → φ` (or `→ Vφ`) on a dense set implies it for every state (`tendsto_of_dense`, `tendsto_of_dense_at`); a one-parameter isometry group continuous at `0` on a dense set is **strongly continuous everywhere** (`continuous_of_dense`). With the density of compactly supported continuous functions in `L²` (Mathlib) this extends `LorentzContinuity.lean` to all of `L²` |
 | Weak solutions in the energy completion (`EnergyCompletion.lean`) | for any real pre-Hilbert space of test functions with the energy inner product (any domain, any dimension), a bounded load extends to the completion (`load`, `load_coe`) and **there is exactly one `u` in the completion with `⟨u, v⟩ = ℓ(v)` for all test functions `v`** (`weak_solution`, `weak_solution_of_bound`), with `‖u‖ ≤ C` (`energy_bound`); with the Poincaré inequality this is the `H¹₀` weak Dirichlet problem |
 | Unbounded symmetric operators (`UnboundedCayley.lean`) | for any unbounded symmetric operator (`LinearPMap`) on a complex inner product space: `⟨Tx, x⟩` is real, **`‖(T ± i)x‖² = ‖Tx‖² + ‖x‖²`** on the domain, so `T ± i` is injective and the **Cayley transform is isometric**, `‖(T − i)x‖ = ‖(T + i)x‖` (`norm_add_I_sq`, `injective_add_I`, `cayley_isometric`); eigenvalues are real and eigenvectors of distinct eigenvalues orthogonal |
+| Closed range of `T ± i` (`DeficiencyRange.lean`) | for a closed symmetric operator on a Hilbert space, `‖x − x'‖ ≤ ‖(T ± i)(x − x')‖` and **`ran(T ± i)` is closed** (`norm_sub_le`, `range_closed`), so the deficiency spaces `ran(T ± i)^⊥` are well defined and the Cayley transform is a partial isometry between closed subspaces |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -234,10 +235,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1933 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1936 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 167 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 168 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
