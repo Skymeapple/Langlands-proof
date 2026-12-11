@@ -116,4 +116,5 @@ import FormalPhys.InducedRep
 import FormalPhys.LorentzMeasure3
 import FormalPhys.BerryFlux
 import FormalPhys.GaugeUnification
+import FormalPhys.ScalarUnitary
 import FormalPhys.Simulate
