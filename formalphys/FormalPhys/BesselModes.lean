@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Inflationary modes for every index `ν ≥ 0`, by Frobenius series
+# Inflationary modes for every admissible index (all `ν ≥ 0`), by Frobenius series
 
 `HankelModes.lean` solves the Mukhanov–Sasaki equation
 `v'' + (k² − (ν² − 1/4)/τ²) v = 0` in closed form for half-integer `ν`. For general `ν` the
@@ -34,13 +34,28 @@ def c : ℕ → ℝ
 
 variable {ν}
 
-theorem c_bound (hν : 0 ≤ ν) (j : ℕ) : |c ν j| ≤ 1 / j.factorial := by
+/-- Admissible indices: `|j + 1 + ν| ≥ 1/4` for every `j`, so no denominator vanishes. This
+holds for every `ν ≥ 0` (`adm_of_nonneg`) and for `−ν` whenever `ν` stays `1/4` away from the
+positive integers (`adm_neg`), which gives the second solution `τ^{1/2−ν} u_{−ν}`. -/
+def Adm (ν : ℝ) : Prop := ∀ j : ℕ, 1 ≤ 4 * |(j : ℝ) + 1 + ν|
+
+theorem adm_of_nonneg (hν : 0 ≤ ν) : Adm ν := fun j => by
+  rw [abs_of_pos (by positivity)]; have : (0 : ℝ) ≤ j := Nat.cast_nonneg j; linarith
+
+lemma adm_ne (hν : Adm ν) (j : ℕ) : (j : ℝ) + 1 + ν ≠ 0 := fun h => by
+  have := hν j; rw [h, abs_zero] at this; norm_num at this
+
+theorem c_bound (hν : Adm ν) (j : ℕ) : |c ν j| ≤ 1 / j.factorial := by
   induction j with
   | zero => simp [c]
   | succ j ih =>
-    have hpos : (0 : ℝ) < 4 * (j + 1) * (j + 1 + ν) := by positivity
-    have hge : ((j : ℝ) + 1) ≤ 4 * (j + 1) * (j + 1 + ν) := by nlinarith
-    rw [c, abs_div, abs_neg, abs_of_pos hpos, Nat.factorial_succ]
+    have hj : (0 : ℝ) < j + 1 := by positivity
+    have hpos : (0 : ℝ) < |4 * (j + 1) * (j + 1 + ν)| :=
+      abs_pos.2 (mul_ne_zero (by positivity) (adm_ne hν j))
+    have hge : ((j : ℝ) + 1) ≤ |4 * (j + 1) * (j + 1 + ν)| := by
+      rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_pos hj]
+      nlinarith [hν j]
+    rw [c, abs_div, abs_neg, Nat.factorial_succ]
     push_cast
     rw [div_le_div_iff hpos (by positivity)]
     have hf : (0 : ℝ) < j.factorial := by exact_mod_cast Nat.factorial_pos j
@@ -48,7 +63,7 @@ theorem c_bound (hν : 0 ≤ ν) (j : ℕ) : |c ν j| ≤ 1 / j.factorial := by
       rwa [le_div_iff₀ hf] at ih
     calc |c ν j| * (((j : ℝ) + 1) * j.factorial) = (|c ν j| * j.factorial) * (j + 1) := by ring
       _ ≤ 1 * (j + 1) := mul_le_mul_of_nonneg_right h1 (by positivity)
-      _ ≤ 1 * (4 * (j + 1) * (j + 1 + ν)) := by linarith
+      _ ≤ 1 * |4 * (j + 1) * (j + 1 + ν)| := by linarith
 
 /-- The terms of `u`, `u₁ = u'`, `u₂ = u''`. -/
 def f0 (j : ℕ) (z : ℝ) : ℝ := c ν j * z ^ j
@@ -83,7 +98,7 @@ lemma pow_bound2 (j : ℕ) {a : ℝ} (ha : 1 ≤ a) :
 lemma summable_exp_series (b : ℝ) : Summable fun j : ℕ => b ^ j / j.factorial :=
   Real.summable_pow_div_factorial b
 
-lemma f1_le (hν : 0 ≤ ν) (j : ℕ) {y R : ℝ} (hR : 1 ≤ R) (hy : |y| ≤ R) :
+lemma f1_le (hν : Adm ν) (j : ℕ) {y R : ℝ} (hR : 1 ≤ R) (hy : |y| ≤ R) :
     ‖f1 (ν := ν) j y‖ ≤ (2 * R) ^ j / j.factorial := by
   rw [Real.norm_eq_abs, f1, abs_mul, abs_mul, abs_pow, Nat.abs_cast]
   have hc := c_bound hν j
@@ -94,7 +109,7 @@ lemma f1_le (hν : 0 ≤ ν) (j : ℕ) {y R : ℝ} (hR : 1 ≤ R) (hy : |y| ≤ 
         mul_le_mul hc h (by positivity) (by positivity)
     _ = (2 * R) ^ j / j.factorial := by ring
 
-lemma f2_le (hν : 0 ≤ ν) (j : ℕ) {y R : ℝ} (hR : 1 ≤ R) (hy : |y| ≤ R) :
+lemma f2_le (hν : Adm ν) (j : ℕ) {y R : ℝ} (hR : 1 ≤ R) (hy : |y| ≤ R) :
     ‖f2 (ν := ν) j y‖ ≤ (4 * R) ^ j / j.factorial := by
   rw [Real.norm_eq_abs, f2, abs_mul, abs_mul, abs_mul, abs_pow, Nat.abs_cast, Nat.abs_cast]
   have hc := c_bound hν j
@@ -105,20 +120,20 @@ lemma f2_le (hν : 0 ≤ ν) (j : ℕ) {y R : ℝ} (hR : 1 ≤ R) (hy : |y| ≤ 
         ≤ (1 / j.factorial) * (4 * R) ^ j := mul_le_mul hc h (by positivity) (by positivity)
     _ = (4 * R) ^ j / j.factorial := by ring
 
-lemma f0_le (hν : 0 ≤ ν) (j : ℕ) (y : ℝ) : ‖f0 (ν := ν) j y‖ ≤ |y| ^ j / j.factorial := by
+lemma f0_le (hν : Adm ν) (j : ℕ) (y : ℝ) : ‖f0 (ν := ν) j y‖ ≤ |y| ^ j / j.factorial := by
   rw [Real.norm_eq_abs, f0, abs_mul, abs_pow]
   calc |c ν j| * |y| ^ j ≤ (1 / j.factorial) * |y| ^ j :=
         mul_le_mul_of_nonneg_right (c_bound hν j) (by positivity)
     _ = |y| ^ j / j.factorial := by ring
 
-theorem summable_f0 (hν : 0 ≤ ν) (z : ℝ) : Summable fun j => f0 (ν := ν) j z :=
+theorem summable_f0 (hν : Adm ν) (z : ℝ) : Summable fun j => f0 (ν := ν) j z :=
   Summable.of_norm_bounded _ (summable_exp_series |z|) fun j => f0_le hν j z
 
-theorem summable_f1 (hν : 0 ≤ ν) (z : ℝ) : Summable fun j => f1 (ν := ν) j z :=
+theorem summable_f1 (hν : Adm ν) (z : ℝ) : Summable fun j => f1 (ν := ν) j z :=
   Summable.of_norm_bounded _ (summable_exp_series (2 * (|z| + 1)))
     fun j => f1_le hν j (by linarith [abs_nonneg z]) (by linarith)
 
-theorem summable_f2 (hν : 0 ≤ ν) (z : ℝ) : Summable fun j => f2 (ν := ν) j z :=
+theorem summable_f2 (hν : Adm ν) (z : ℝ) : Summable fun j => f2 (ν := ν) j z :=
   Summable.of_norm_bounded _ (summable_exp_series (4 * (|z| + 1)))
     fun j => f2_le hν j (by linarith [abs_nonneg z]) (by linarith)
 
@@ -129,7 +144,7 @@ lemma hasDerivAt_f1 (j : ℕ) (y : ℝ) : HasDerivAt (f1 (ν := ν) j) (f2 (ν :
   ((hasDerivAt_pow (j - 1) y).const_mul (j : ℝ)).const_mul (c ν j)
 
 /-- `u' = u₁`. -/
-theorem hasDerivAt_u (hν : 0 ≤ ν) (z : ℝ) : HasDerivAt (u ν) (u₁ ν z) z := by
+theorem hasDerivAt_u (hν : Adm ν) (z : ℝ) : HasDerivAt (u ν) (u₁ ν z) z := by
   set R := |z| + 1 with hRdef
   have hR : 1 ≤ R := by rw [hRdef]; linarith [abs_nonneg z]
   refine hasDerivAt_tsum_of_isPreconnected (summable_exp_series (2 * R)) isOpen_ball
@@ -139,7 +154,7 @@ theorem hasDerivAt_u (hν : 0 ≤ ν) (z : ℝ) : HasDerivAt (u ν) (u₁ ν z) 
   · rw [mem_ball, dist_zero_right, Real.norm_eq_abs, hRdef]; linarith
 
 /-- `u₁' = u₂`. -/
-theorem hasDerivAt_u₁ (hν : 0 ≤ ν) (z : ℝ) : HasDerivAt (u₁ ν) (u₂ ν z) z := by
+theorem hasDerivAt_u₁ (hν : Adm ν) (z : ℝ) : HasDerivAt (u₁ ν) (u₂ ν z) z := by
   set R := |z| + 1 with hRdef
   have hR : 1 ≤ R := by rw [hRdef]; linarith [abs_nonneg z]
   refine hasDerivAt_tsum_of_isPreconnected (summable_exp_series (4 * R)) isOpen_ball
@@ -149,7 +164,7 @@ theorem hasDerivAt_u₁ (hν : 0 ≤ ν) (z : ℝ) : HasDerivAt (u₁ ν) (u₂ 
   · rw [mem_ball, dist_zero_right, Real.norm_eq_abs, hRdef]; linarith
 
 /-- **Kummer-type equation** `z u'' + (ν + 1) u' + u/4 = 0`. -/
-theorem kummer (hν : 0 ≤ ν) (z : ℝ) : z * u₂ ν z + (ν + 1) * u₁ ν z + u ν z / 4 = 0 := by
+theorem kummer (hν : Adm ν) (z : ℝ) : z * u₂ ν z + (ν + 1) * u₁ ν z + u ν z / 4 = 0 := by
   set g : ℕ → ℝ := fun j => c ν j * (j * (j + ν)) * z ^ (j - 1)
   have hterm : ∀ j, z * f2 (ν := ν) j z + (ν + 1) * f1 (ν := ν) j z = g j := by
     intro j
@@ -171,7 +186,8 @@ theorem kummer (hν : 0 ≤ ν) (z : ℝ) : z * u₂ ν z + (ν + 1) * u₁ ν z
   have e3 : ∀ j, g (j + 1) = -(f0 (ν := ν) j z) / 4 := by
     intro j
     simp only [g, f0, c, Nat.add_sub_cancel]
-    have hpos : (4 : ℝ) * (j + 1) * (j + 1 + ν) ≠ 0 := by positivity
+    have hpos : (4 : ℝ) * (j + 1) * (j + 1 + ν) ≠ 0 :=
+      mul_ne_zero (by positivity) (adm_ne hν j)
     push_cast
     field_simp
     ring
@@ -181,9 +197,23 @@ theorem kummer (hν : 0 ≤ ν) (z : ℝ) : z * u₂ ν z + (ν + 1) * u₁ ν z
 /-- The mode function `v(τ) = τ^{ν+1/2} u(k²τ²)`. -/
 def v (n k τ : ℝ) : ℝ := τ ^ (n + 1 / 2) * u n (k ^ 2 * τ ^ 2)
 
+/-- The first derivative of the mode on `τ > 0`. -/
+theorem hasDerivAt_v (hν : Adm ν) (k s : ℝ) (hs : 0 < s) : HasDerivAt (v ν k)
+    ((ν + 1 / 2) * s ^ (ν + 1 / 2 - 1) * u ν (k ^ 2 * s ^ 2)
+      + 2 * k ^ 2 * s ^ (ν + 1 / 2 + 1) * u₁ ν (k ^ 2 * s ^ 2)) s := by
+  have ha : HasDerivAt (fun s : ℝ => s ^ (ν + 1 / 2)) ((ν + 1 / 2) * s ^ (ν + 1 / 2 - 1)) s :=
+    Real.hasDerivAt_rpow_const (Or.inl hs.ne')
+  have hin : HasDerivAt (fun s : ℝ => k ^ 2 * s ^ 2) (k ^ 2 * (2 * s)) s := by
+    simpa using (hasDerivAt_pow 2 s).const_mul (k ^ 2)
+  have hb := (hasDerivAt_u hν (k ^ 2 * s ^ 2)).comp s hin
+  convert ha.mul hb using 1
+  rw [Real.rpow_add_one hs.ne']
+  simp only [Function.comp]
+  ring
+
 /-- **The Mukhanov–Sasaki equation for every `ν ≥ 0`:**
 `v'' + (k² − (ν² − 1/4)/τ²) v = 0` for `τ > 0`. -/
-theorem mode_equation (hν : 0 ≤ ν) (k τ : ℝ) (hτ : 0 < τ) :
+theorem mode_equation (hν : Adm ν) (k τ : ℝ) (hτ : 0 < τ) :
     ∃ v' v'' : ℝ, HasDerivAt (v ν k) v' τ ∧
       (∀ᶠ s in 𝓝 τ, HasDerivAt (v ν k) (deriv (v ν k) s) s) ∧
       HasDerivAt (deriv (v ν k)) v'' τ ∧
