@@ -92,4 +92,5 @@ import FormalPhys.Poincare
 import FormalPhys.WeakDirichlet
 import FormalPhys.MaxwellCurved
 import FormalPhys.StoneConverse
+import FormalPhys.SmoothDependence
 import FormalPhys.Simulate
