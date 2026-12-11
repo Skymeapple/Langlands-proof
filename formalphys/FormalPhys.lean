@@ -113,4 +113,5 @@ import FormalPhys.BoltzmannHierarchy
 import FormalPhys.BesselModes
 import FormalPhys.VonNeumannEntropy
 import FormalPhys.InducedRep
+import FormalPhys.LorentzMeasure3
 import FormalPhys.Simulate
