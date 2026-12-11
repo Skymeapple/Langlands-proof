@@ -150,4 +150,5 @@ import FormalPhys.PenroseTopology
 import FormalPhys.HiggsRG
 import FormalPhys.BesselSecond
 import FormalPhys.Cayley
+import FormalPhys.ReductionOfOrder
 import FormalPhys.Simulate
