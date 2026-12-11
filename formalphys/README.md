@@ -24,12 +24,14 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (107 named theorems)
+## What is proved (113 named theorems)
 
 | Domain | Theorems |
 |---|---|
 | Units | `newton_dims`, `kinetic_dims`, `work_dims`, `pV_dims`, `qV_dims` |
 | Mechanics | `free_fall`; harmonic oscillator solves `x'' = -ω²x` (`osc_solves`) with conserved energy (`osc_energy`); `spring_energy_conserved`; damped energy decays at rate `-c v²` (`damped_energy_rate`); `angular_momentum_conserved` (central force) |
+| Analytical mechanics, general (`Lagrangian.lean`) | Noether: for **any** differentiable time-independent Lagrangian `L(q,v)`, the energy `v ∂L/∂v − L` is conserved along Euler–Lagrange solutions (`noether_energy`); **any** Hamiltonian is conserved under Hamilton's equations (`hamiltonian_conserved`); the oscillator Lagrangian meets the hypotheses (`oscillator_lagrangian_deriv`) |
+| Electromagnetism, 3-D | a plane wave satisfies Gauss, Faraday and Ampère in vacuum (`maxwell_profile`, `maxwell_vacuum_plane_wave`) and Poynting energy conservation `∂ₜu + ∂_z S = 0` (`poynting_conservation`) |
 | Numerical integrators | explicit Euler energy grows by exactly `(1+h²ω²)ⁿ` (`euler_energy_iter`); symplectic Euler exactly conserves the modified energy `v²+ω²x²−hω²xv` (`symplectic_invariant_iter`), so the true energy stays bounded for all time when `hω<2` (`symplectic_bounded`); forward Euler decay is stable for `0 ≤ hk ≤ 2` (`decay_stable`) and diverges as `(1−hk)ⁿ` with `|1−hk|>1` for `hk > 2` (`decay_unstable`) |
 | Heat / diffusion | exact Fourier mode `e^{−κa²t} sin ax` (`heat_mode`); the FTCS scheme satisfies a discrete maximum principle for `r ≤ 1/2` (`heat_max_principle_iter`), conserves total heat exactly on a periodic grid `ZMod n` (`heat_conserved_iter`), and is unstable for `r > 1/2`, where the checkerboard mode grows by `|1−4r|ⁿ` (`heat_checkerboard`, `heat_unstable`) |
 | Waves | d'Alembert: `f(x−ct)+g(x+ct)` solves the wave equation (`dalembert`) |
@@ -74,10 +76,10 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 223 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 229 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 13 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 14 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
