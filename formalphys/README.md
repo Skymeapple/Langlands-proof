@@ -1,0 +1,94 @@
+# FormalPhys: a Lean 4 physics library in FormalGen's architecture
+
+FormalPhys reuses the design of [lamm-mit/formalgen](https://github.com/lamm-mit/formalgen):
+
+- typed objects;
+- laws that carry a proof they preserve the object's admissible domain;
+- composition of laws;
+- certificates audited with `#print axioms`.
+
+This library applies that design to physics. It also fixes the weakness found in the audit (`../formalgen-audit/README.md`).
+
+Every result here is a theorem checked by the Lean kernel, and the simulators are the same functions the theorems are about.
+
+## Architecture (FormalGen → FormalPhys)
+
+| FormalGen concept | FormalPhys | File |
+|---|---|---|
+| typed variable / physical quantity | `Q d`: a real number indexed by a dimension `d : Dim ≅ ℤ⁷` (L M T I Θ N J). The type checker rejects `length + time` and `length + 1` (`#check_failure`). | `Units.lean` |
+| mechanism object with a domain | `Obj` (carrier + `valid` predicate) | `Mechanism.lean` |
+| map + domain-preservation proof | `Law A B` (map + `preserves`) | `Mechanism.lean` |
+| composition of maps | `Law.comp`; `Obj`/`Law` form a Mathlib `Category` | `Mechanism.lean` |
+| composite mechanism (sunflower/bilayer) | thermal expansion → section balance → tip deflection, composed into `actuator` and certified admissible | `Bilayer.lean` |
+| certificate + axiom audit | `Audit.lean` checks the axioms of every theorem in every module automatically | `Audit.lean` |
+
+**Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
+
+## What is proved (51 named theorems)
+
+| Domain | Theorems |
+|---|---|
+| Units | `newton_dims`, `kinetic_dims`, `work_dims`, `pV_dims`, `qV_dims` |
+| Mechanics | `free_fall`; harmonic oscillator solves `x'' = -ω²x` (`osc_solves`) with conserved energy (`osc_energy`); `spring_energy_conserved`; damped energy decays at rate `-c v²` (`damped_energy_rate`); `angular_momentum_conserved` (central force) |
+| Numerical integrators | explicit Euler energy grows by exactly `(1+h²ω²)ⁿ` (`euler_energy_iter`); symplectic Euler exactly conserves the modified energy `v²+ω²x²−hω²xv` (`symplectic_invariant_iter`), so the true energy stays bounded for all time when `hω<2` (`symplectic_bounded`); forward Euler decay is stable for `0 ≤ hk ≤ 2` (`decay_stable`) and diverges as `(1−hk)ⁿ` with `|1−hk|>1` for `hk > 2` (`decay_unstable`) |
+| Heat / diffusion | exact Fourier mode `e^{−κa²t} sin ax` (`heat_mode`); the FTCS scheme satisfies a discrete maximum principle for `r ≤ 1/2` (`heat_max_principle_iter`), conserves total heat exactly on a periodic grid `ZMod n` (`heat_conserved_iter`), and is unstable for `r > 1/2`, where the checkerboard mode grows by `|1−4r|ⁿ` (`heat_checkerboard`, `heat_unstable`) |
+| Waves | d'Alembert: `f(x−ct)+g(x+ct)` solves the wave equation (`dalembert`) |
+| Structures | cantilever beam: `w(0)=0`, `w' = Px(2L−x)/(2EI)` (so `w'(0)=0`), `EI w''=P(L−x)`, tip deflection `PL³/(3EI)` (`cantilever_solution`) |
+| Circuits | `q₀e^{−t/RC}` solves `R q' + q/C = 0` (`rc_discharge`); RLC energy decays at rate `−R i²` (`rlc_energy`) |
+| Thermodynamics | isothermal work `∫nRT/V dV = nRT log(V₂/V₁)` (`isothermal_work`); Carnot efficiency `1−T_c/T_h` lies in `[0,1)` and is `0` iff `T_c=T_h` (`carnot_bounds`); isothermal expansion strictly increases entropy, `nR log(V₂/V₁) > 0` (`isothermal_entropy`) |
+| Composite (bilayer) | section force and moment computed by integration (`sectionForce_eq`, `sectionMoment_eq`); equilibrium ⇔ `κ = 3(ε₂−ε₁)/(4t)` (`bilayer_equilibrium`); the composed actuator gives `δ = 3(α₂−α₁)ΔTℓ²/(8t)` (`actuator_formula`) and is admissible (`actuator_admissible`); matches Timoshenko for equal layers (`timoshenko_equal_layers`) |
+| Category / simulation | `comp_assoc`, `id_comp`, `comp_id`, `run_comp`, `connectable_trans`; the array-based runner equals the mathematical iterate (`Grid.run_eq_iterate`) |
+
+## Verified simulation
+
+`Simulate.lean` runs the same `eulerStep`, `symplecticStep` and `heatStep` the theorems are about. They are generic over `[Add][Sub][Mul]`, so they run over `Float` and `ℚ`. The output below is from `lake env lean FormalPhys/Simulate.lean`:
+
+| Experiment | Result | Proved prediction |
+|---|---|---|
+| Explicit Euler, ω=1, h=0.1, 1000 steps, E₀=1 | E = 20959.155638 | `(1+h²)^1000 = 1.01^1000 = 20959.16` |
+| Symplectic Euler, same parameters | final E = 1.042642; min/max over the trajectory 0.952381 / 1.052631 | bound `Ẽ₀/(1−hω/2) = 1/0.95 = 1.0526316` |
+| Symplectic Euler over ℚ, 200 steps | modified energy is exactly invariant: `true` | `symplectic_invariant_iter` |
+| Heat FTCS, r=0.4, 500 steps | min 0.031223, max 0.031277, total 1.000000 | max principle + conservation |
+| Heat FTCS, r=0.6, 500 steps | values grow to about ±3.6·10⁷¹ | `heat_unstable` (r > 1/2) |
+
+## Verification status
+
+- `lake build`: all modules build.
+- No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 163 FormalPhys theorems; non-standard axioms: 0`.
+  - The count includes generated `ext`/`simp` lemmas.
+  - Only `propext`, `Classical.choice` and `Quot.sound` are used.
+- `lean4checker` re-checks each of the 8 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+
+Build (Lean 4.12.0, Mathlib v4.12.0):
+
+```
+cd formalphys
+lake exe cache get && lake build
+lake env lean FormalPhys/Audit.lean      # axiom audit
+lake env lean FormalPhys/Simulate.lean   # run the simulations
+```
+
+## Scope (honest statement)
+
+The goal says "a comprehensive simulation of all physical phenomena". That is not a finite task, and this library doesn't claim it.
+
+What FormalPhys provides:
+
+- a sound, extensible architecture: dimension-typed quantities, a category of admissible laws, certified composites, automatic axiom audit, and verified runners;
+- proved, executable instances across classical mechanics, numerical integration, diffusion, waves, beams, circuits and equilibrium thermodynamics.
+
+Out of scope:
+
+- quantum mechanics, relativity, turbulence and other nonlinear PDEs;
+- general error and convergence theorems for discretisations (beyond the stability results above);
+- floating-point round-off. Theorems are over ℝ (and ℚ); the `Float` runs are evidence, not proofs about IEEE arithmetic.
+
+To add a domain:
+
+1. Define its state as an `Obj` with a validity predicate.
+2. Write its update as a `Law` with a preservation proof, using generic `[Add][Sub][Mul]` step functions.
+3. Prove the conservation, stability or exact-solution theorem over ℝ.
+4. Add a `#eval` to `Simulate.lean`.
+
+`Audit.lean` picks up the new theorems automatically.
