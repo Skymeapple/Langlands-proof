@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (90 named theorems)
+## What is proved (107 named theorems)
 
 | Domain | Theorems |
 |---|---|
@@ -48,6 +48,8 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 | Einstein equations, reduced (`Fields.lean`) | for a static spherically symmetric metric, the vacuum field equations reduce to `(r f)' = 1`; Schwarzschild solves it (`schwarzschild_vacuum`), and every solution on `r>0` is `1−2M/r` (`reduced_vacuum_unique`, a Birkhoff-type uniqueness; the reduction itself is stated, not derived from curvature) |
 | Quantum operators on ℂ² | Pauli matrices square to 1 (`pauli_sq`), satisfy `[σx,σy] = 2iσz` (`pauli_commutator`) and are Hermitian (`pauli_hermitian`) |
 | Quantum mechanics on any Hilbert space (`Hilbert.lean`, infinite-dimensional included) | observables have real eigenvalues (`observable_eigenvalue_real`) and orthogonal eigenvectors (`observable_eigenvectors_orthogonal`); expectation values are real (`expectation_real`); Robertson–Heisenberg uncertainty `|⟨[A,B]⟩| ≤ 2‖Aψ‖‖Bψ‖` (`robertson_uncertainty`), applicable to centred observables (`centred_symmetric`, `centred_commutator`); unitary evolution preserves amplitudes and norm (`unitary_preserves`); Born rule: probabilities sum to `‖ψ‖²` (`born_rule`) |
+| Navier–Stokes exact solutions (`Fluids.lean`) | plane Poiseuille flow (no-slip, `μu''=−G`, `poiseuille`); Couette flow (`couette`); the Taylor–Green vortex is incompressible (`tg_incompressible`) and satisfies the x-momentum equation (`tg_momentum_x`), with every partial derivative proved (`tg_u_t`, `tg_u_x`, `tg_u_xx`, `tg_u_y`, `tg_u_yy`, `tg_v_y`, `tg_p_x`) |
+| Surface curvature | for `ds²=dr²+g²dθ²`, `K=−g''/g` (taken as the definition `gaussK`): sphere `K=1/R²` (`sphere_curvature`), plane `K=0` (`plane_curvature`), hyperbolic plane `K=−1` (`hyperbolic_curvature`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
 | Category / simulation | `comp_assoc`, `id_comp`, `comp_id`, `run_comp`, `connectable_trans`; the array-based runner equals the mathematical iterate (`Grid.run_eq_iterate`) |
@@ -66,15 +68,16 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 | 20 successive 0.9c boosts, over ℚ | w < 1, with 1 − w ≈ 2⁻⁸³ | `velocity_addition_subluminal` |
 | Lorentz boost β=3/5 of event (t,x)=(7,2), over ℚ | interval 45 → 45 | `lorentz_interval` |
 | Circular orbits r = 1, 4, 9, 25 (GM=1), over ℚ | (T/2π)²/r³ = 1, 1, 1, 1 | `kepler_third_law` |
+| Taylor–Green vortex, ν=0.1, 3 sample points (Float) | x-momentum residual 0.000000 at each point (round-off only) | `tg_momentum_x` |
 
 ## Verification status
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 204 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 223 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 12 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 13 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
@@ -96,8 +99,8 @@ What FormalPhys provides:
 
 Out of scope:
 
-- quantum mechanics and relativity beyond the basic results above (bounded algebraic operator theory on arbitrary Hilbert spaces, but no unbounded operators, spectral theorem for them, or Stone's theorem; the Einstein equations only in the reduced static spherical form, with no general curvature tensor; free fields only, no interacting or quantized QFT);
-- turbulence and general nonlinear PDEs (covered: nonlinear ODEs and the exactly linearisable viscous Burgers equation; no existence/regularity theory, e.g. Navier–Stokes);
+- quantum mechanics and relativity beyond the basic results above (bounded algebraic operator theory on arbitrary Hilbert spaces, but no unbounded operators, spectral theorem for them, or Stone's theorem; the Einstein equations only in the reduced static spherical form; curvature only for 2-D rotationally symmetric metrics via `K = −g''/g`, with no general Riemann tensor; free fields only, no interacting or quantized QFT);
+- turbulence and general nonlinear PDEs (covered: nonlinear ODEs and the exactly linearisable viscous Burgers equation; no existence/regularity theory, e.g. Navier–Stokes; only exact classical solutions are verified);
 - general error and convergence theorems for discretisations (beyond the stability results above);
 - floating-point round-off. Theorems are over ℝ (and ℚ); the `Float` runs are evidence, not proofs about IEEE arithmetic.
 

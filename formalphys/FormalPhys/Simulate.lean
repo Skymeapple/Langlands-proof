@@ -90,4 +90,18 @@ an event is preserved exactly, as `lorentz_interval` proves. -/
 T²/r³ (with T/(2π) = r/v) is the same at every radius, as `kepler_third_law` proves. -/
 #eval [1, 4, 9, 25].map fun (r : ℚ) => let v := 1 / r.sqrt; (r / v) ^ 2 / r ^ 3
 
+/- Taylor–Green vortex (ρ = 1, ν = 0.1): the Navier–Stokes x-momentum residual, using the
+partial derivatives proved in `Fluids.lean`, at sample points (expected: round-off only). -/
+def tgResidual (ν x y t : Float) : Float :=
+  let F := Float.exp (-2 * ν * t)
+  let u := Float.sin x * Float.cos y * F
+  let v := -(Float.cos x * Float.sin y) * F
+  let ut := -2 * ν * u
+  let ux := Float.cos x * Float.cos y * F
+  let uy := -(Float.sin x * Float.sin y) * F
+  let px := -(1 / 2) * Float.sin (2 * x) * F ^ 2
+  (ut + u * ux + v * uy) - (-px + ν * (-u - u))
+#eval [(0.3, 1.1, 0.5), (2.0, -0.7, 3.0), (5.5, 4.2, 10.0)].map
+  fun (x, y, t) => tgResidual 0.1 x y t
+
 end FormalPhys
