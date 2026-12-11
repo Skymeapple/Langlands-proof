@@ -88,4 +88,5 @@ import FormalPhys.RGTwo
 import FormalPhys.HankelModes
 import FormalPhys.ActionAngle
 import FormalPhys.FockSpace
+import FormalPhys.Poincare
 import FormalPhys.Simulate

@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (589 named theorems)
+## What is proved (598 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -131,6 +131,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Half-integer Hankel modes (`HankelModes.lean`) | for every `n`, `w = e^{−ix} Σ_{j≤n} c_j x^{−j}` with `c_{j+1} = i(j(j+1) − n(n+1))c_j/(2(j+1))` solves `w'' + (1 − n(n+1)/x²)w = 0`, i.e. the mode equation with `ν = n + 1/2` (`mode_equation`, via the telescoping `key_sum`); the series terminates (`c_succ_n`); `ν = 1/2` and `ν = 3/2` give `e^{−ix}` and `e^{−ix}(1 − i/x)` (`mode_half`, `mode_three_halves`) |
 | Action–angle variables (`ActionAngle.lean`) | `q = √(2I/ω) sin θ`, `p = √(2Iω) cos θ` is canonical, Jacobian `1` (`canonical`); `H = ωI` (`hamiltonian`); the flow is `θ₀ + ωt` at fixed `I` (`linear_flow`) with period `2π/ω` (`period`); the actions of uncoupled oscillators are in involution (`actions_involution`, `action_partials`): the invariant tori of the Arnold–Liouville picture |
 | Infinite-mode Fock space (`FockSpace.lean`) | amplitudes on occupation configurations `ℕ →₀ ℕ` of countably many modes, with `(a_kψ)(n) = √(n_k+1) ψ(n+e_k)` and `(a_k†ψ)(n) = √n_k ψ(n−e_k)`: `[a_j, a_k†] = δ_jk` (`ccr`), `[a_j, a_k] = 0` (`ann_comm`), `a_kΩ = 0` (`vacuum_annihilated`), `a_k†a_k = n_k` (`number`), and `a_k†` is the `ℓ²`-adjoint of `a_k` (`adjoint`) |
+| Poincaré representation (`Poincare.lean`) | `(U(a,Λ)ψ)(p) = e^{i⟨p,a⟩}ψ(Λ⁻¹p)` obeys the Poincaré group law `U(a₁,Λ₁)U(a₂,Λ₂) = U(a₁+Λ₁a₂, Λ₁Λ₂)` (`rep_mul`, `pair_move`, `linv_mul`), `U(0,1) = id` (`rep_one`), commuting translations (`translations`), pointwise unitarity (`pointwise_unitary`), and preserves each mass shell (`mass_shell`, `mass_shell_support`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -158,10 +159,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1102 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1114 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 91 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 92 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
