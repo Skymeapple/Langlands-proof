@@ -60,4 +60,5 @@ import FormalPhys.GeodesicEq
 import FormalPhys.SU3
 import FormalPhys.Legendre
 import FormalPhys.LiouvilleDet
+import FormalPhys.SU3Reps
 import FormalPhys.Simulate
