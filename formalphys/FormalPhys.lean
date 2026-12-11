@@ -152,4 +152,5 @@ import FormalPhys.BesselSecond
 import FormalPhys.Cayley
 import FormalPhys.ReductionOfOrder
 import FormalPhys.MaxwellFree
+import FormalPhys.LinearFlow
 import FormalPhys.Simulate
