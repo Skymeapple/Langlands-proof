@@ -37,4 +37,10 @@ import FormalPhys.CCR
 import FormalPhys.HeatEnergy
 import FormalPhys.RoundOff
 import FormalPhys.Horizon
+import FormalPhys.Bell
+import FormalPhys.Dirac
+import FormalPhys.CurvedFLRW
+import FormalPhys.SSH
+import FormalPhys.KeplerLRL
+import FormalPhys.Coulomb
 import FormalPhys.Simulate

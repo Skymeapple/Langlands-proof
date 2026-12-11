@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (233 named theorems)
+## What is proved (302 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -72,6 +72,20 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Gibbs variational principle (`Gibbs.lean`) | Gibbs' inequality (relative entropy ≥ 0, `gibbs_inequality`); every distribution has free energy `≥ −β⁻¹ log Z` (`variational`), attained by the Boltzmann distribution (`gibbs_minimizes`) |
 | Quantum teleportation (`Teleportation.lean`) | for all four Bell outcomes, Bob's corrected state is the input state (`teleport`), each outcome with probability 1/4 (`outcome_probability`) |
 | Schwarzschild geodesics (`Geodesics.lean`) | effective potential and its derivatives by `HasDerivAt` (`V_deriv`, `V1_deriv`); circular orbits (`circular_orbit`); **ISCO at r = 6M** with `V' = V'' = 0` (`isco`); ISCO energy `E² = 8/9` (`isco_energy`) |
+| 3+1-D Lorentz group (`Lorentz4.lean`) | `Λᵀ η Λ = η` closed under products and inverses `η Λᵀ η` (`isLorentz_mul`, `lorentz_inverse`, `isLorentz_inv`); boosts and rotations are Lorentz (`boostX_lorentz`, `rotZ_lorentz`); invariant mass preserved (`invariant_preserved`); fixed-target `s = 2m² + 2mE` and production thresholds (`fixed_target_s`, `threshold`); antiproton production needs `E ≥ 7m` (`antiproton_threshold`) |
+| Noether for rotations (`NoetherRotation.lean`) | finite rotational invariance of **any** differentiable Lagrangian implies infinitesimal invariance (`infinitesimal_invariance`), hence conservation of angular momentum along Euler–Lagrange solutions (`angular_momentum_conserved`) |
+| Shannon entropy (`Shannon.lean`) | subadditivity `H(A,B) ≤ H(A) + H(B)` (mutual information ≥ 0) for any joint distribution (`subadditivity`) |
+| Lattice Chern number (`LatticeChern.lean`) | Fukui–Hatsugai: for **any** link phases on an `L×L` torus the curls sum to zero (`curl_sum_zero`) and the principal-branch field strengths sum to `2π·n`, `n ∈ ℤ` (`chern_integer`) |
+| Canonical commutation relations (`CCR.lean`) | no finite-dimensional matrices satisfy `AB − BA = 1` (`no_finite_ccr`); ladder operators on Fock space satisfy `[a, a†] = 1` (`ccr`), with vacuum (`vacuum`) and number eigenstates (`number_eigen`) |
+| Heat-equation energy method (`HeatEnergy.lean`) | summation by parts `Σ uΔu = −Σ(∇u)²` (`sum_by_parts`); `Σ(Δu)² ≤ 4Σ(∇u)²` (`lap_sq_le`); ℓ² energy stability of FTCS for `0 ≤ r ≤ 1/2` (`energy_decay`) |
+| Floating-point round-off (`RoundOff.lean`) | in the model `fl(a+b) = (a+b)(1+δ)`, `|δ| ≤ u`, recursive summation obeys `|ŝₙ − Σx| ≤ ((1+u)ⁿ − 1)Σ|x|` (`summation_error`) |
+| Particle horizon (`Horizon.lean`) | `∫₀ᵗ t'^{−p} dt'` computed (`comoving_horizon`); `d(t) = t/(1−p)` (`particle_horizon`): `3t` in the matter era, `2t` in the radiation era (`matter_era`, `radiation_era`) — the horizon problem |
+| Bell's theorem (`Bell.lean`) | CHSH `|S| ≤ 2` for **every** local hidden-variable model (`chsh_local`); the singlet correlation `−cos(α−β)` computed from the matrices (`singlet_correlation`); quantum value `2√2 > 2` (`chsh_quantum`, `quantum_exceeds_local`) |
+| Dirac algebra (`Dirac.lean`) | the gamma matrices satisfy the Clifford algebra `{γ^μ,γ^ν} = 2η^{μν}` (`clifford`, all 16 pairs); from it alone `(Σ c_μγ^μ)² = (Σ η c²)1` (`sq_sum`), so `p̸² = p²` (`slash_sq`) and Dirac solutions lie on the mass shell (`mass_shell`) |
+| Curved FLRW (`CurvedFLRW.lean`) | closed cycloid universe solves `(a')² = 2Aa − a²`, reaches `a = 2A` and recollapses at `t = 2πA` (`closed_friedmann`, `closed_max_is_max`, `big_crunch`); flat and open (`a = A(cosh η − 1)`, expanding forever) solutions (`flat_friedmann`, `open_friedmann`, `open_expands`) |
+| SSH chain (`SSH.lean`) | chiral symmetry `σ_z H σ_z = −H` (`chiral`); bands `±|h(k)|` (`H_sq`, `normSq_h`); gap `≥ (|v|−|w|)²` (`gap_bound`); the gap closes iff `|v| = |w|` (`gap_closes_iff`) |
+| Laplace–Runge–Lenz (`KeplerLRL.lean`) | along every Kepler trajectory the LRL vector is conserved (`lrl_x_conserved`, `lrl_y_conserved`), as is angular momentum (`L_conserved`) |
+| Coulomb potential (`Coulomb.lean`) | `Δ(1/r) = 0` away from the origin, with second partials as iterated `deriv`s (`coulomb_harmonic`, from `second_partial`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
 | Category / simulation | `comp_assoc`, `id_comp`, `comp_id`, `run_comp`, `connectable_trans`; the array-based runner equals the mathematical iterate (`Grid.run_eq_iterate`) |
@@ -98,10 +112,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 483 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 594 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 32 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 46 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
