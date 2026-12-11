@@ -156,4 +156,5 @@ import FormalPhys.LinearFlow
 import FormalPhys.ChargeConservation
 import FormalPhys.CirclePeterWeyl
 import FormalPhys.PureSSA
+import FormalPhys.InducedUnitary
 import FormalPhys.Simulate
