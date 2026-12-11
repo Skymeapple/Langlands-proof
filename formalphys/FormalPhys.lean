@@ -29,4 +29,12 @@ import FormalPhys.LorentzGroup
 import FormalPhys.Gibbs
 import FormalPhys.Teleportation
 import FormalPhys.Geodesics
+import FormalPhys.Lorentz4
+import FormalPhys.NoetherRotation
+import FormalPhys.Shannon
+import FormalPhys.LatticeChern
+import FormalPhys.CCR
+import FormalPhys.HeatEnergy
+import FormalPhys.RoundOff
+import FormalPhys.Horizon
 import FormalPhys.Simulate
