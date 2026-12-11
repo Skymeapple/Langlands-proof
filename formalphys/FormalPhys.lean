@@ -77,4 +77,5 @@ import FormalPhys.StrongSubadditivity
 import FormalPhys.Unbounded
 import FormalPhys.Peierls
 import FormalPhys.CMB
+import FormalPhys.Focusing
 import FormalPhys.Simulate
