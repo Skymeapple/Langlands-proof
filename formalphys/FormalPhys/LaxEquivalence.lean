@@ -1,91 +1,86 @@
 import Mathlib
-import FormalPhys.Convergence
 
 /-!
-# Lax equivalence principle: consistency + stability ⇒ convergence
+# The Lax equivalence theorem (operator-norm form)
 
-A one-step linear scheme multiplies the solution by an amplification factor `G` per step;
-the exact flow multiplies by `e^{λh}`. If the scheme is
+A linear one-step scheme on a Banach space `X` advances the state by a bounded operator `S`.
 
-* **stable**: `|G| ≤ e^{Ch}`, with `|e^{λh}| ≤ e^{Ch}` (i.e. `λ ≤ C`), and
-* **consistent**: `|G − e^{λh}| ≤ K h²`,
-
-then after `n` steps the global error is at most `n K h² e^{Ch(n−1)}`, i.e.
-`≤ K T h e^{CT}` at time `T = nh`: first-order convergence. The key is the telescoping
-estimate `|aⁿ − bⁿ| ≤ n Mⁿ⁻¹ |a − b|`.
-
-Instance: forward Euler for `y' = −ky` has global error at most `k²T²/n`.
+* **Error identity.** If `u` is the exact solution sampled at the time steps, with local
+  defects `dⱼ = u(j+1) − S u(j)`, then
+  `u(N) − Sᴺ u(0) = Σ_{j<N} S^{N−1−j} dⱼ` (`error_identity`).
+* **Stability + consistency ⇒ convergence.** If `‖Sⁿ‖ ≤ K` for `n ≤ N` (stability), the global
+  error is at most `N K δ` (`error_bound`). So when the total truncation error `N δ → 0` along a
+  refinement, the scheme converges (`convergence`).
+* **Convergence ⇒ stability.** If the scheme converges for every initial datum, the operators
+  are uniformly bounded (`stability_of_convergence`), by the uniform boundedness principle
+  (Banach–Steinhaus).
 -/
+
+namespace FormalPhys.LaxEquivalence
 
 open Filter Topology
 
-namespace FormalPhys
+variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- Telescoping estimate: `|aⁿ − bⁿ| ≤ n Mⁿ⁻¹ |a − b|` when `|a|, |b| ≤ M`. -/
-theorem pow_sub_pow_le (a b M : ℝ) (ha : |a| ≤ M) (hb : |b| ≤ M) (n : ℕ) :
-    |a ^ n - b ^ n| ≤ n * M ^ (n - 1) * |a - b| := by
-  have hM : 0 ≤ M := (abs_nonneg a).trans ha
-  rw [← geom_sum₂_mul, abs_mul]
-  refine mul_le_mul_of_nonneg_right ?_ (abs_nonneg _)
-  calc |∑ i ∈ Finset.range n, a ^ i * b ^ (n - 1 - i)|
-      ≤ ∑ i ∈ Finset.range n, |a ^ i * b ^ (n - 1 - i)| := Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _i ∈ Finset.range n, M ^ (n - 1) := by
-        refine Finset.sum_le_sum (fun i hi => ?_)
-        rw [abs_mul, abs_pow, abs_pow]
-        have hi' : i + (n - 1 - i) = n - 1 := by
-          have := Finset.mem_range.mp hi; omega
-        calc |a| ^ i * |b| ^ (n - 1 - i) ≤ M ^ i * M ^ (n - 1 - i) :=
-              mul_le_mul (pow_le_pow_left (abs_nonneg _) ha _)
-                (pow_le_pow_left (abs_nonneg _) hb _) (by positivity) (by positivity)
-          _ = M ^ (n - 1) := by rw [← pow_add, hi']
-    _ = n * M ^ (n - 1) := by simp
+theorem pow_succ_apply (S : X →L[ℝ] X) (n : ℕ) (x : X) : (S ^ (n + 1)) x = S ((S ^ n) x) := by
+  rw [pow_succ', ContinuousLinearMap.mul_apply]
 
-/-- **Lax-type convergence bound** for a scalar one-step scheme. -/
-theorem lax_bound (G lam C K h : ℝ) (n : ℕ) (hh : 0 ≤ h)
-    (stab : |G| ≤ Real.exp (C * h)) (hlam : lam ≤ C)
-    (cons : |G - Real.exp (lam * h)| ≤ K * h ^ 2) :
-    |G ^ n - Real.exp (lam * (n * h))| ≤ n * K * h ^ 2 * Real.exp (C * h * (n - 1 : ℕ)) := by
-  have he : |Real.exp (lam * h)| ≤ Real.exp (C * h) := by
-    rw [abs_of_pos (Real.exp_pos _)]
-    exact Real.exp_le_exp.mpr (mul_le_mul_of_nonneg_right hlam hh)
-  have key := pow_sub_pow_le G (Real.exp (lam * h)) (Real.exp (C * h)) stab he n
-  rw [← Real.exp_nat_mul, ← Real.exp_nat_mul] at key
-  have e1 : lam * (n * h) = n * (lam * h) := by ring
-  rw [e1]
-  calc |G ^ n - Real.exp (n * (lam * h))|
-      ≤ n * Real.exp ((n - 1 : ℕ) * (C * h)) * |G - Real.exp (lam * h)| := key
-    _ ≤ n * Real.exp ((n - 1 : ℕ) * (C * h)) * (K * h ^ 2) :=
-        mul_le_mul_of_nonneg_left cons (by positivity)
-    _ = n * K * h ^ 2 * Real.exp (C * h * (n - 1 : ℕ)) := by ring_nf
+/-- **Error identity (discrete Duhamel formula).** -/
+theorem error_identity (S : X →L[ℝ] X) (u : ℕ → X) (N : ℕ) :
+    u N - (S ^ N) (u 0) = ∑ j in Finset.range N, (S ^ (N - 1 - j)) (u (j + 1) - S (u j)) := by
+  induction N with
+  | zero => simp
+  | succ N ih =>
+    rw [Finset.sum_range_succ, show N + 1 - 1 - N = 0 by omega, pow_zero,
+      ContinuousLinearMap.one_apply]
+    have : ∑ j in Finset.range N, (S ^ (N + 1 - 1 - j)) (u (j + 1) - S (u j)) =
+        S (u N - (S ^ N) (u 0)) := by
+      rw [ih, map_sum]
+      refine Finset.sum_congr rfl fun j hj => ?_
+      have hj' : j < N := Finset.mem_range.mp hj
+      rw [show N + 1 - 1 - j = (N - 1 - j) + 1 by omega, pow_succ_apply]
+    rw [this, map_sub, ← pow_succ_apply]
+    abel
 
-/-- **Forward Euler global error**: for `y' = −ky` on `[0, T]` with `n` steps
-(`0 ≤ kT/n ≤ 1`), `|(1 − kT/n)ⁿ − e^{−kT}| ≤ k²T²/n`. -/
-theorem euler_global_error (k T : ℝ) (n : ℕ) (hn : 0 < n) (hT : 0 ≤ T)
-    (h0 : 0 ≤ k * (T / n)) (h1 : k * (T / n) ≤ 1) :
-    |(1 - k * (T / n)) ^ n - Real.exp (-k * T)| ≤ k ^ 2 * T ^ 2 / n := by
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  rcases eq_or_lt_of_le hT with hT0 | hTp
-  · subst hT0; simp
-  have hh : 0 ≤ T / n := div_nonneg hT hn'.le
-  have stab : |1 - k * (T / n)| ≤ Real.exp (0 * (T / n)) := by
-    rw [zero_mul, Real.exp_zero]; rw [abs_le]; constructor <;> linarith
-  have cons : |(1 - k * (T / n)) - Real.exp (-k * (T / n))| ≤ k ^ 2 * (T / n) ^ 2 := by
-    have := euler_consistent k (T / n) (by rw [abs_le]; constructor <;> linarith)
-    rw [abs_sub_comm]
-    calc |Real.exp (-k * (T / n)) - (1 - k * (T / n))|
-        = |Real.exp (-(k * (T / n))) - (1 - k * (T / n))| := by ring_nf
-      _ ≤ (k * (T / n)) ^ 2 := this
-      _ = k ^ 2 * (T / n) ^ 2 := by ring
-  have hlam : -k ≤ 0 := by
-    have : 0 ≤ k := by
-      by_contra hk; push_neg at hk
-      have : k * (T / n) < 0 := mul_neg_of_neg_of_pos hk (div_pos hTp hn')
-      linarith
-    linarith
-  have := lax_bound (1 - k * (T / n)) (-k) 0 (k ^ 2) (T / n) n hh stab hlam cons
-  have e2 : -k * (n * (T / n)) = -k * T := by field_simp
-  rw [e2, zero_mul, zero_mul, Real.exp_zero, mul_one] at this
-  calc _ ≤ n * k ^ 2 * (T / n) ^ 2 := this
-    _ = k ^ 2 * T ^ 2 / n := by field_simp; ring
+/-- **Stability and consistency bound the global error:** `‖u(N) − Sᴺu(0)‖ ≤ N K δ`. -/
+theorem error_bound (S : X →L[ℝ] X) (u : ℕ → X) (N : ℕ) (K δ : ℝ)
+    (hS : ∀ n < N, ‖S ^ n‖ ≤ K) (hd : ∀ j < N, ‖u (j + 1) - S (u j)‖ ≤ δ) :
+    ‖u N - (S ^ N) (u 0)‖ ≤ N * K * δ := by
+  rw [error_identity]
+  calc ‖∑ j in Finset.range N, (S ^ (N - 1 - j)) (u (j + 1) - S (u j))‖
+      ≤ ∑ j in Finset.range N, ‖(S ^ (N - 1 - j)) (u (j + 1) - S (u j))‖ := norm_sum_le _ _
+    _ ≤ ∑ _j in Finset.range N, K * δ := by
+        refine Finset.sum_le_sum fun j hj => ?_
+        have hj' : j < N := Finset.mem_range.mp hj
+        calc ‖(S ^ (N - 1 - j)) (u (j + 1) - S (u j))‖
+            ≤ ‖S ^ (N - 1 - j)‖ * ‖u (j + 1) - S (u j)‖ := ContinuousLinearMap.le_opNorm _ _
+          _ ≤ K * δ := mul_le_mul (hS (N - 1 - j) (by omega)) (hd j hj') (norm_nonneg _)
+              ((norm_nonneg _).trans (hS (N - 1 - j) (by omega)))
+    _ = N * K * δ := by simp; ring
 
-end FormalPhys
+/-- **Lax: stability + consistency ⇒ convergence.** Along a refinement `k → ∞` with schemes
+`S k`, step counts `N k`, uniformly stable (`‖(S k)ⁿ‖ ≤ K`) and with total truncation error
+`N k · δ k → 0`, the computed solution converges to the exact one. -/
+theorem convergence (S : ℕ → X →L[ℝ] X) (N : ℕ → ℕ) (u : ℕ → ℕ → X) (K : ℝ) (δ : ℕ → ℝ)
+    (hS : ∀ k, ∀ n < N k, ‖S k ^ n‖ ≤ K)
+    (hd : ∀ k, ∀ j < N k, ‖u k (j + 1) - S k (u k j)‖ ≤ δ k)
+    (hcons : Tendsto (fun k => (N k : ℝ) * δ k) atTop (𝓝 0)) :
+    Tendsto (fun k => ‖u k (N k) - (S k ^ N k) (u k 0)‖) atTop (𝓝 0) := by
+  have hlim : Tendsto (fun k => K * ((N k : ℝ) * δ k)) atTop (𝓝 0) := by
+    simpa using hcons.const_mul K
+  refine squeeze_zero (fun _ => norm_nonneg _) (fun k => ?_) hlim
+  have := error_bound (S k) (u k) (N k) K (δ k) (hS k) (hd k)
+  linarith [show (N k : ℝ) * K * δ k = K * ((N k : ℝ) * δ k) by ring]
+
+/-- **Lax: convergence ⇒ stability.** If the scheme converges for every initial datum, the
+operators `(S k)^{N k}` are uniformly bounded (uniform boundedness principle). -/
+theorem stability_of_convergence [CompleteSpace X] (T : ℕ → X →L[ℝ] X)
+    (hconv : ∀ x, ∃ y, Tendsto (fun k => T k x) atTop (𝓝 y)) :
+    ∃ C, ∀ k, ‖T k‖ ≤ C := by
+  apply banach_steinhaus
+  intro x
+  obtain ⟨y, hy⟩ := hconv x
+  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.mp (Metric.isBounded_range_of_tendsto _ hy)
+  exact ⟨C, fun k => hC _ ⟨k, rfl⟩⟩
+
+end FormalPhys.LaxEquivalence

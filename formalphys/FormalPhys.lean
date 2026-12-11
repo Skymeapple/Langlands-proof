@@ -64,4 +64,5 @@ import FormalPhys.SU3Reps
 import FormalPhys.HeatPDE
 import FormalPhys.DiracHydrogen
 import FormalPhys.Yukawa
+import FormalPhys.LaxEquivalence
 import FormalPhys.Simulate
