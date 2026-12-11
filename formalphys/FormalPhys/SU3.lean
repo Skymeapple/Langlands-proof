@@ -9,7 +9,10 @@ The eight Gell-Mann matrices `λₐ` (`3 × 3`, Hermitian, traceless) with gener
 * tracelessness and the normalization `tr(TₐT_b) = ½ δ_ab` on the diagonal;
 * representative structure constants: `[T₁, T₂] = i T₃`, `[T₄, T₅] = i(T₃/2 + (√3/2) T₈)`;
 * the **quadratic Casimir** `Σₐ TₐTₐ = (4/3)·1 = C_F`, the colour factor of
-  quark–gluon couplings (e.g. in the QCD running coupling and the quark self-energy).
+  quark–gluon couplings (e.g. in the QCD running coupling and the quark self-energy);
+* the **Fierz identity** `Σₐ TₐXTₐ = ½tr(X) − X/6`, and from it the **adjoint Casimir**
+  `C_A = 3` (`Σₐ[Tₐ,[Tₐ,X]] = 3X` on traceless `X`), the gluon colour factor that drives
+  asymptotic freedom (`β₀ = 11C_A/3 − …`).
 -/
 
 open Matrix Complex BigOperators
@@ -64,5 +67,34 @@ set_option maxHeartbeats 2000000 in
 /-- **Quadratic Casimir** `C_F = 4/3`. -/
 theorem casimir : ∑ a, T a * T a = (4/3 : ℂ) • (1 : Matrix (Fin 3) (Fin 3) ℂ) := by
   rw [Fin.sum_univ_eight]; su3_tac
+
+end FormalPhys.SU3
+
+namespace FormalPhys.SU3
+
+set_option maxHeartbeats 4000000 in
+/-- **Fierz identity**: `Σₐ Tₐ X Tₐ = ½ tr(X)·1 − X/6` for every `3 × 3` matrix `X`. -/
+theorem fierz (X : Matrix (Fin 3) (Fin 3) ℂ) :
+    ∑ a, T a * X * T a = (1/2 : ℂ) • (X.trace • 1) - (1/6 : ℂ) • X := by
+  rw [Fin.sum_univ_eight]
+  ext i j
+  simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, Matrix.mul_apply,
+    Fin.sum_univ_three, Matrix.one_apply, Matrix.trace, Matrix.diag, smul_eq_mul]
+  fin_cases i <;> fin_cases j <;>
+    simp [T, Matrix.vecHead, Matrix.vecTail] <;>
+    (try ring_nf) <;> (try simp only [I_sq, s3_sq, s3_sq']) <;> (try ring_nf)
+
+/-- **Adjoint Casimir** `C_A = 3`: on every traceless `X` (the adjoint representation, i.e.
+the gluons), `Σₐ [Tₐ, [Tₐ, X]] = 3X`. -/
+theorem adjoint_casimir (X : Matrix (Fin 3) (Fin 3) ℂ) (hX : X.trace = 0) :
+    ∑ a, (T a * (T a * X - X * T a) - (T a * X - X * T a) * T a) = (3 : ℂ) • X := by
+  have expand : ∀ a, T a * (T a * X - X * T a) - (T a * X - X * T a) * T a =
+      T a * T a * X - (2 : ℂ) • (T a * X * T a) + X * (T a * T a) := by
+    intro a; simp only [mul_sub, sub_mul, two_smul, Matrix.mul_assoc]; abel
+  simp only [expand, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.smul_sum,
+    ← Finset.sum_mul, ← Finset.mul_sum, casimir, fierz, hX]
+  ext i j
+  simp [Matrix.smul_apply, Matrix.sub_apply, Matrix.add_apply]
+  ring
 
 end FormalPhys.SU3
