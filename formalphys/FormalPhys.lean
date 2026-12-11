@@ -97,4 +97,5 @@ import FormalPhys.RGTwoLoop
 import FormalPhys.IEEEBits
 import FormalPhys.WeylSU3
 import FormalPhys.ChiralEdge
+import FormalPhys.EntanglementRenyi
 import FormalPhys.Simulate
