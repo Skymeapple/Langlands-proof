@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (979 named theorems)
+## What is proved (986 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -190,6 +190,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Shortest decimal printing (`DecimalShortest.lean`) | specification of Ryū/Grisu-style output: if `hi − lo ≥ u > 0`, some multiple `n·u` lies in `[lo, hi]` (`exists_multiple`); fitting exponents are downward closed (`fits_mono`) and bounded for `0 < lo` (`not_fits_of_large`), so for every positive rounding interval **a greatest exponent `k` with a multiple of `10^k` in `[lo, hi]` exists** (`shortest_exists`): the shortest output is well defined; when `10^k > hi − lo` its digit string is unique (`shortest_unique_digits`) |
 | Poincaré inequality on the square (`PoincareSquare.lean`) | interval Cauchy–Schwarz by the discriminant (`cauchy_schwarz`); `u(x)² ≤ ∫₀¹ u'²` and `∫₀¹ u² ≤ ∫₀¹ u'²` for `u(0) = 0` (`sq_le`, `poincare_1d`); for `C¹` functions on `[0,1]²` vanishing on an edge, `∫∫ u² ≤ ∫∫ (∂ₓu)² ≤ ∫∫ \|∇u\|²` (`poincare_square`, `poincare_gradient`) and the coercivity `∫∫ (u² + \|∇u\|²) ≤ 2∫∫ \|∇u\|²` (`coercive`) needed by Lax–Milgram in 2-D; zero gradient forces `u ≡ 0` (`vanish_of_grad_zero`) |
 | Penrose: topological half (`PenroseTopology.lean`) | the boundary of the future of a trapped surface is the continuous image of `S × [0, L]`, hence compact (`boundary_compact`); a continuous open map from a nonempty compact space into a connected Hausdorff space is onto (`surjective_of_connected`), so the target is compact (`compact_of_compact_open`); hence a compact achronal boundary projecting openly and injectively into a non-compact connected Cauchy surface such as `ℝ³` (`euclidean_not_compact`) is impossible (`penrose`); invariance of domain is taken as the openness hypothesis |
+| Higgs quartic running (`HiggsRG.lean`) | one-loop `λ' = κ(24λ² + 12λy² − 6y⁴)`, `y' = (9/2)κy³`: without the top, `λ₀/(1 − 24κλ₀t)` solves the flow (`landau_pole`) and diverges at `t* = 1/(24κλ₀)` (`landau_diverges`, the triviality bound); at `λ = 0` the top loop drives `λ` negative (`top_destabilizes`, vacuum metastability); the ratio `r = λ/y²` obeys `r' = κy²(24r² + 3r − 6)` (`ratio_flow`) with the infrared-attractive fixed point `r* = (−3 + √585)/48 > 0` (`fixed_ratio`, `rstar_pos`, `fixed_ratio_attractive`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -217,10 +218,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1779 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1794 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 150 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 151 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 

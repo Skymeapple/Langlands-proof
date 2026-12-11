@@ -147,4 +147,5 @@ import FormalPhys.PeierlsIsoperimetric
 import FormalPhys.DecimalShortest
 import FormalPhys.PoincareSquare
 import FormalPhys.PenroseTopology
+import FormalPhys.HiggsRG
 import FormalPhys.Simulate
