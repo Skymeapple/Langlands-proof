@@ -7,4 +7,5 @@ import FormalPhys.Continuum
 import FormalPhys.Bilayer
 import FormalPhys.Modern
 import FormalPhys.Frontier
+import FormalPhys.Fields
 import FormalPhys.Simulate
