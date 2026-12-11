@@ -133,4 +133,5 @@ import FormalPhys.MasslessMeasure
 import FormalPhys.DecimalRoundTrip
 import FormalPhys.VariableSobolevAll
 import FormalPhys.NonlinearTVD
+import FormalPhys.SmoothFlow1D
 import FormalPhys.Simulate
