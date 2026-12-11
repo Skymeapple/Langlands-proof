@@ -165,4 +165,5 @@ import FormalPhys.DenseContinuity
 import FormalPhys.EnergyCompletion
 import FormalPhys.UnboundedCayley
 import FormalPhys.DeficiencyRange
+import FormalPhys.SelfAdjointCriterion
 import FormalPhys.Simulate
