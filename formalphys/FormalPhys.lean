@@ -108,4 +108,5 @@ import FormalPhys.SmoothDependenceND
 import FormalPhys.SmearedFields
 import FormalPhys.IEEERound
 import FormalPhys.VariableScheme
+import FormalPhys.DiracGeneral
 import FormalPhys.Simulate

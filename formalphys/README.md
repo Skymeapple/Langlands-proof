@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (719 named theorems)
+## What is proved (725 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -151,6 +151,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Smeared quantum fields (`SmearedFields.lean`) | on the infinite-mode Fock space, creators commute (`cre_comm`); for test functions on a finite mode set, `a(f) = Σ conj(f k) a_k`, `a†(g) = Σ g k a_k†` satisfy `[a(f), a†(g)] = ⟨f, g⟩` (`smeared_ccr`) and `[a(f), a(g)] = [a†(f), a†(g)] = 0` (`smeared_ann_comm`, `smeared_cre_comm`); `[φ(f), φ(g)] = ⟨f,g⟩ − ⟨g,f⟩ = 2i Im⟨f,g⟩` (`field_commutator`, `commutator_imaginary`), so fields with disjoint supports commute (`locality`) |
 | IEEE rounding and special values (`IEEERound.lean`) | round-to-nearest-ties-to-even `rne` is within `1/2` (`rne_error`), a nearest integer (`rne_nearest`), even at ties (`rne_tie`), exact on integers (`rne_int`) and monotone (`rne_mono`); the scaled rounding `fl u` has error `≤ u/2`, is exact on the grid and monotone (`fl_error`, `fl_exact`, `fl_mono`); IEEE addition on finite values, `±∞` and `NaN` propagates `NaN`, gives `∞ − ∞ = NaN`, lets infinities absorb, rounds finite sums correctly and is commutative (`add_nan_left`, `add_nan_right`, `inf_sub_inf`, `add_inf`, `add_fin`, `add_comm`) |
 | Variable-coefficient and nonlinear diffusion schemes (`VariableScheme.lean`) | the conservative scheme for `u_t = (a u_x)_x` with `0 ≤ a ≤ A`, `2rA ≤ 1` is a convex three-point average (`convex_form`, `weights_nonneg`), so it preserves order and bounds (`monotone_step`, `bounds_preserved`) and is max-norm stable for one step and for all steps with time-dependent coefficients (`max_principle`, `max_principle_iter`), including nonlinear diffusion `(D(u)u_x)_x` (`nonlinear_max_principle`); the window sum changes only by boundary fluxes (`conservation`) |
+| Dirac–Coulomb states for every `n_r` (`DiracGeneral.lean`) | for `a > 0`, `a² < κ²` and every `N = n_r ≥ 1`, coefficients `(A_j, B_j)` solved level by level (`coef`, `det_pos`, `level_zero`, `level_succ`) terminate exactly at the Sommerfeld energy `E = m(γ+N)/√((γ+N)² + a²)` (`termination`), and `G, F = r^γ e^{−λr} × (degree-`N` polynomials)` solve both radial Dirac equations (`radial_dirac`, via `telescope`, `residual_sum`), with `A₀ = a ≠ 0` (`A_zero`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -178,10 +179,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1306 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1334 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 111 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 112 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
