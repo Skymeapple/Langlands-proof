@@ -76,4 +76,14 @@ conservation). -/
 leaves [0, 1], as `heat_unstable` predicts. -/
 #eval stats ((Grid.step (heatF 0.6))^[500] (Grid.ofFn hot)).get
 
+/- Relativistic velocity addition over ℚ (c = 1): boosting by 0.9c twenty times
+stays strictly below light speed, as `velocity_addition_subluminal` proves. -/
+def relAdd (u v : ℚ) : ℚ := (u + v) / (1 + u * v)
+#eval let w := (relAdd (9/10))^[20] 0; (decide (w < 1), decide (1 - w < 1/10^20), (1 - w).num, (1 - w).den.log2)
+
+/- Lorentz boost over ℚ with β = 3/5, γ = 5/4 (γ²(1−β²) = 1): the interval t² − x² of
+an event is preserved exactly, as `lorentz_interval` proves. -/
+#eval let (g, b, t, x) := ((5/4 : ℚ), (3/5 : ℚ), (7 : ℚ), (2 : ℚ));
+  ((g * (t - b * x))^2 - (g * (x - b * t))^2, t^2 - x^2)
+
 end FormalPhys

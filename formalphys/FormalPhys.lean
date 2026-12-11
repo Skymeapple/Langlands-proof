@@ -5,4 +5,5 @@ import FormalPhys.Integrators
 import FormalPhys.Heat
 import FormalPhys.Continuum
 import FormalPhys.Bilayer
+import FormalPhys.Modern
 import FormalPhys.Simulate

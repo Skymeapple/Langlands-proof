@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (51 named theorems)
+## What is proved (61 named theorems)
 
 | Domain | Theorems |
 |---|---|
@@ -37,6 +37,10 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 | Circuits | `q₀e^{−t/RC}` solves `R q' + q/C = 0` (`rc_discharge`); RLC energy decays at rate `−R i²` (`rlc_energy`) |
 | Thermodynamics | isothermal work `∫nRT/V dV = nRT log(V₂/V₁)` (`isothermal_work`); Carnot efficiency `1−T_c/T_h` lies in `[0,1)` and is `0` iff `T_c=T_h` (`carnot_bounds`); isothermal expansion strictly increases entropy, `nR log(V₂/V₁) > 0` (`isothermal_entropy`) |
 | Composite (bilayer) | section force and moment computed by integration (`sectionForce_eq`, `sectionMoment_eq`); equilibrium ⇔ `κ = 3(ε₂−ε₁)/(4t)` (`bilayer_equilibrium`); the composed actuator gives `δ = 3(α₂−α₁)ΔTℓ²/(8t)` (`actuator_formula`) and is admissible (`actuator_admissible`); matches Timoshenko for equal layers (`timoshenko_equal_layers`) |
+| Special relativity (`Modern.lean`, c=1) | a Lorentz boost preserves `t²−x²` (`lorentz_interval`); velocity addition of sub-light speeds stays below light speed (`velocity_addition_subluminal`); `E²−p²=m²` (`energy_momentum`); time dilation `τ ≤ γτ` (`time_dilation`) |
+| Quantum mechanics (ħ=m=1) | particle in a box: `sin(nπx/L)` vanishes at both walls and has `−ψ''=(nπ/L)²ψ` (`box_eigenstate`); harmonic-oscillator ground state `e^{−x²/2}` has energy ½ (`qho_ground_state`); `e^{−iEt}ψ₀` solves `iψ'=Eψ` and preserves `|ψ|` (`stationary_state`) |
+| Nonlinear dynamics | logistic solution solves `x'=rx(1−x)` (`logistic_solution`); Lotka–Volterra first integral is conserved (`lotka_volterra_invariant`) |
+| Electromagnetism | 1-D vacuum plane wave satisfies Faraday/Ampère (`em_plane_wave`); Coulomb force sign (`coulomb_sign`) |
 | Category / simulation | `comp_assoc`, `id_comp`, `comp_id`, `run_comp`, `connectable_trans`; the array-based runner equals the mathematical iterate (`Grid.run_eq_iterate`) |
 
 ## Verified simulation
@@ -50,15 +54,17 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 | Symplectic Euler over ℚ, 200 steps | modified energy is exactly invariant: `true` | `symplectic_invariant_iter` |
 | Heat FTCS, r=0.4, 500 steps | min 0.031223, max 0.031277, total 1.000000 | max principle + conservation |
 | Heat FTCS, r=0.6, 500 steps | values grow to about ±3.6·10⁷¹ | `heat_unstable` (r > 1/2) |
+| 20 successive 0.9c boosts, over ℚ | w < 1, with 1 − w ≈ 2⁻⁸³ | `velocity_addition_subluminal` |
+| Lorentz boost β=3/5 of event (t,x)=(7,2), over ℚ | interval 45 → 45 | `lorentz_interval` |
 
 ## Verification status
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 163 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 174 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 8 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 9 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
@@ -76,11 +82,12 @@ The goal says "a comprehensive simulation of all physical phenomena". That is no
 What FormalPhys provides:
 
 - a sound, extensible architecture: dimension-typed quantities, a category of admissible laws, certified composites, automatic axiom audit, and verified runners;
-- proved, executable instances across classical mechanics, numerical integration, diffusion, waves, beams, circuits and equilibrium thermodynamics.
+- proved, executable instances across classical mechanics, numerical integration, diffusion, waves, beams, circuits, equilibrium thermodynamics, special relativity, basic quantum mechanics, nonlinear population dynamics and electromagnetism.
 
 Out of scope:
 
-- quantum mechanics, relativity, turbulence and other nonlinear PDEs;
+- quantum mechanics and relativity beyond the basic results above (no Hilbert-space operator theory, no general relativity, no QFT);
+- turbulence and general nonlinear PDEs (only ODE-level nonlinear dynamics is covered);
 - general error and convergence theorems for discretisations (beyond the stability results above);
 - floating-point round-off. Theorems are over ℝ (and ℚ); the `Float` runs are evidence, not proofs about IEEE arithmetic.
 
