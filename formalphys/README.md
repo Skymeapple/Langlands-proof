@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (1092 named theorems)
+## What is proved (1098 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -210,6 +210,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Closed range of `T ± i` (`DeficiencyRange.lean`) | for a closed symmetric operator on a Hilbert space, `‖x − x'‖ ≤ ‖(T ± i)(x − x')‖` and **`ran(T ± i)` is closed** (`norm_sub_le`, `range_closed`), so the deficiency spaces `ran(T ± i)^⊥` are well defined and the Cayley transform is a partial isometry between closed subspaces |
 | Von Neumann's self-adjointness criterion (`SelfAdjointCriterion.lean`) | for a symmetric operator with `ran(T + i) = ran(T − i) = H`, every `y` with `⟨Tz, y⟩ = ⟨z, w⟩` for all `z` in the domain lies in the domain with **`Ty = w`**, i.e. **`T* = T`** (`self_adjoint`) |
 | Hierarchy with time-dependent opacity (`OpacityHierarchy.lean`) | for any opacity history `κ(η)` with optical depth `τ' = κ`, **`Θ_ℓ = e^{−τ(η)} j_ℓ(kη)` solves the whole damped photon hierarchy** (`opacity_hierarchy`, `opacity_monopole`), solutions superpose (`superposition`), and the visibility function `g = κe^{−τ}` is non-negative with **`∫_{η₀}^{η} g = e^{−τ(η₀)} − e^{−τ(η)}`** (`visibility_nonneg`, `visibility_integral`) |
+| Evenness of the Peierls boundary (`PeierlsEven.lean`) | for every finite `S ⊂ ℤ²` and every dual vertex, **the number of boundary edges of `S` at that vertex is even** (`dual_degree_even`, from `even_changes` around a plaquette) and at most `4`, vanishing away from the boundary of `S`: the input for decomposing `∂S` into closed contours |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -237,10 +238,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1943 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1951 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 170 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 171 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
