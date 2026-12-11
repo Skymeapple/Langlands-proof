@@ -59,4 +59,5 @@ import FormalPhys.SpinOrbit
 import FormalPhys.GeodesicEq
 import FormalPhys.SU3
 import FormalPhys.Legendre
+import FormalPhys.LiouvilleDet
 import FormalPhys.Simulate
