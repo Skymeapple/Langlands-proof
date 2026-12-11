@@ -104,4 +104,5 @@ import FormalPhys.RGThreeLoop
 import FormalPhys.WeylSU3General
 import FormalPhys.LittleGroup
 import FormalPhys.LorentzMeasure
+import FormalPhys.SmoothDependenceND
 import FormalPhys.Simulate
