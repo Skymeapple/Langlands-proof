@@ -168,4 +168,5 @@ import FormalPhys.DeficiencyRange
 import FormalPhys.SelfAdjointCriterion
 import FormalPhys.OpacityHierarchy
 import FormalPhys.PeierlsEven
+import FormalPhys.EvenGraphCycle
 import FormalPhys.Simulate
