@@ -24,6 +24,7 @@ import FormalPhys.IsingChain
 import FormalPhys.Hydrogen
 import FormalPhys.Kerr
 import FormalPhys.LaxEquivalence
+import FormalPhys.Inflation
 import FormalPhys.Anomalies
 import FormalPhys.LorentzGroup
 import FormalPhys.Gibbs
@@ -65,4 +66,5 @@ import FormalPhys.HeatPDE
 import FormalPhys.DiracHydrogen
 import FormalPhys.Yukawa
 import FormalPhys.LaxEquivalence
+import FormalPhys.Inflation
 import FormalPhys.Simulate
