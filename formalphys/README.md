@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (921 named theorems)
+## What is proved (926 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -182,6 +182,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Stone's theorem, norm-continuous case (`StoneContinuous.lean`) | in any complete normed algebra a norm-continuous one-parameter group is differentiable, by averaging: `V(t)F(ε) = F(t+ε) − F(t)` with `F = ∫₀ V` and `ε⁻¹F(ε)` invertible (`shift`, `exists_unit`, `differentiable_at_zero`); so every norm-continuous unitary group is `exp(−itH)` with `H` bounded and self-adjoint (`stone_continuous`) |
 | Kerr and the Ernst equation (`ErnstKerr.lean`) | the Kerr potential `ξ = px + iqy`, `p² + q² = 1`, solves the Ernst equation, the stationary axisymmetric reduction of the vacuum Einstein equations, with all derivatives computed (`kerr_ernst`, `flux_x`, `flux_y`); Boyer–Lindquist parameters (`boyer_lindquist`) and the Schwarzschild limit (`schwarzschild`) |
 | Commuting integrals, commuting flows (`LiouvilleQuadratic.lean`) | for quadratic Hamiltonians on a constant Poisson space: `{F,G} ≡ 0` iff `SJT = TJS` (`involution_iff`, via `quad_zero_iff`), so the generators commute (`generators_commute`), the flows commute and form an `ℝ²` action (`flows_commute`, `joint_flow`), and each integral is conserved by the other's flow (`conserved`) |
+| Free two-point function (`FreeTwoPoint.lean`) | the smeared Wightman function `W(f,g) = ∫ f̄ g d³p/ω` is positive (`positivity`), Hermitian (`hermiticity`) and Lorentz covariant under `z`-boosts for complex test functions, massive and massless (`covariance`, `covariance_massless`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -209,10 +210,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1691 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1696 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 142 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 143 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
