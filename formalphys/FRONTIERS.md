@@ -1,0 +1,80 @@
+# FormalPhys: unified framework and frontier map
+
+## 1. What "constructing all of physics" can and cannot mean
+
+A Lean proof establishes that a conclusion follows from a model's definitions and assumptions. It cannot establish:
+
+- **that a model describes nature.** That is settled by experiment, not proof.
+- **open mathematical problems.** Examples are Navier–Stokes regularity and the Yang–Mills mass gap. No proof is known; a formal system cannot supply one.
+- **theories that don't exist yet.** No mathematically complete theory of quantum gravity has been formulated.
+
+So the achievable target is a single, checked foundation that existing theories plug into, together with an honest map of each frontier.
+
+## 2. The unifying layer (`FormalPhys/Foundation.lean`)
+
+All theories in the library share one structure, `Theory T`:
+
+- a state space `S`;
+- a time monoid `T`: `ℕ` for numerical schemes and simulators, `ℝ` for continuous laws;
+- a flow `φ` with `φ 0 = id` and `φ (t+u) = φ t ∘ φ u`.
+
+Proved once, for every theory:
+
+| Concept | Theorem(s) |
+|---|---|
+| Conservation laws, closed under functions, pairs, sums | `Conserved`, `conserved_comp`, `conserved_pair`, `conserved_add` |
+| Symmetries, closed under composition; time evolution itself is a symmetry | `Symmetry`, `symmetry_comp`, `flow_symmetry` |
+| Symmetries transport conservation laws and map orbits to orbits | `conserved_of_symmetry`, `symmetry_orbit` |
+| Morphisms between theories (exact simulation, change of variables), forming a category | `Hom`, `Hom.id`, `Hom.comp`, `Hom.comp_assoc` |
+| Conservation laws pull back along morphisms | `Hom.pullback` |
+| Coupling: product theory; conserved quantities add (total energy) | `prod`, `fst`, `snd`, `prod_conserved_add` |
+| Discrete theories: one-step invariance ⇒ conservation; one-step decrease ⇒ Lyapunov; one-step commutation ⇒ symmetry | `ofStep`, `ofStep_conserved`, `ofStep_lyapunov`, `ofStep_symmetry` |
+
+These domains are instances of the one structure:
+
+| Domain | Instance and theorem |
+|---|---|
+| Symplectic integration | modified energy conserved, `symplectic_theory_conserves`; parity symmetry, `symplectic_parity` |
+| Heat diffusion (periodic) | total heat conserved, `heat_theory_conserves`; translation symmetry, `heat_translation` |
+| Numerical decay | `|y|` is a Lyapunov function, `decay_theory_dissipates` |
+| Free motion (continuous time) | momentum conserved; translation symmetry; Galilean boost law (`free_*`) |
+| Quantum evolution (continuous time) | probability conserved, `quantum_probability_conserved`; U(1) phase symmetry, `quantum_phase_symmetry` |
+| Coupled system | two oscillators conserve total modified energy, `two_oscillators_conserve` |
+
+The other modules feed this layer:
+
+- **Theorem-level results:** `Lagrangian.lean` (Noether energy for any Lagrangian, conservation of any Hamiltonian), `Hilbert.lean` (spectral facts, uncertainty, Born rule), `Riemann.lean`/`Einstein.lean` (curvature from the metric), and the domain modules.
+- **Dimensional consistency:** `Units.lean` (dimension-typed quantities).
+- **Mechanism composition:** `Mechanism.lean` (FormalGen's category of laws).
+
+## 3. Frontier map
+
+The columns are:
+
+- **In FormalPhys**: what is proved here.
+- **Formalizable next**: bounded work that is mathematically settled, with reference proofs to follow.
+- **Open in physics or mathematics**: not provable by anyone today.
+
+| Area | In FormalPhys | Formalizable next | Open in physics / mathematics |
+|---|---|---|---|
+| Classical mechanics | Newtonian laws, oscillators, central forces, Noether energy, Hamiltonian conservation, Kepler | Liouville's theorem, symplectic form, Noether for general symmetries, Arnold–Liouville | KAM persistence is formalizable but very large; long-time stability of the solar system |
+| Numerical physics | Euler/symplectic energy laws, FTCS stability and instability, verified runners | Lax equivalence theorem, error bounds, IEEE round-off bounds | — |
+| Continuum mechanics and fluids | beams, bilayer actuator, Poiseuille, Couette, Taylor–Green, Burgers (Cole–Hopf) | weak solutions of linear PDEs, energy inequality | **Navier–Stokes existence and smoothness (Millennium Prize)**; turbulence has no derived theory |
+| Thermodynamics and statistical mechanics | Carnot bounds, isothermal work and entropy, Boltzmann normalization, two-level system | Ising model on finite lattices, Peierls argument, Gibbs variational principle | the second law from microscopic dynamics (ergodicity); 3-D Ising critical exponents |
+| Electromagnetism | Coulomb sign, 1-D and 3-D vacuum plane waves, Poynting conservation | Maxwell in differential-form language, gauge invariance, multipole expansion | radiation reaction of point charges (Abraham–Lorentz pathologies) |
+| Special relativity | interval invariance, velocity addition, E²−p²=m², time dilation | the Lorentz group as a Mathlib group, relativistic collisions | — |
+| General relativity | Schwarzschild horizon, redshift, photon sphere; curvature from the metric (2-D); 4-D Ricci-flatness of Schwarzschild in progress (`Einstein.lean`) | Kerr and FLRW metrics, Friedmann equations, geodesic equation, Penrose singularity theorem | weak and strong cosmic censorship; Kerr nonlinear stability is only recently proved (very long) |
+| Quantum mechanics | Hilbert-space spectral facts, Robertson uncertainty, Born rule, unitarity, Pauli algebra, box and oscillator eigenstates | unbounded self-adjoint operators, Stone's theorem, hydrogen spectrum, no-cloning | the measurement problem, which is a question of interpretation, not a theorem |
+| Quantum information | (uses Hilbert-space layer) | no-cloning, teleportation identity, entropy inequalities | quantum advantage separations (complexity theory) |
+| Quantum field theory | free Klein–Gordon mass shell, U(1) phase symmetry | free fields on Fock space, Wightman axioms, 2-D constructive models | **Yang–Mills existence and mass gap (Millennium Prize)**; construction of interacting 4-D QFT |
+| Standard Model | — | gauge-group bookkeeping, anomaly cancellation (algebraic) | the origin of its parameters; neutrino masses; matter–antimatter asymmetry |
+| Cosmology | — | FLRW and Friedmann equations, horizon distances | dark matter, dark energy, inflation (empirical questions) |
+| Condensed matter | — | Bloch's theorem, tight-binding spectra, the Chern number as an integer | mechanism of high-Tc superconductivity |
+| Quantum gravity | — | — (no complete theory to formalize) | a consistent, tested theory of quantum gravity |
+
+## 4. How a new area joins the framework
+
+1. Define its states and dynamics, and give a `Theory` (discrete via `ofStep`, or continuous with a proved flow law).
+2. Prove its conservation laws, symmetries and Lyapunov functions. The general theorems then apply automatically: pullback, coupling, transport by symmetry.
+3. Connect it to existing theories with `Hom`s (e.g. a scheme that exactly simulates a continuous law).
+4. Add simulations that run the same step functions; `Audit.lean` checks the axioms of every new theorem automatically.
