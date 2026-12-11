@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (414 named theorems)
+## What is proved (435 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -104,6 +104,8 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Liouville's formula (`LiouvilleDet.lean`) | along `Φ' = A Φ`, `d/dt det Φ = tr A · det Φ` (`hasDerivAt_det`, via the multilinear derivative of `det`); a traceless variational matrix `A(t)` (e.g. `Df` of a Hamiltonian flow) preserves phase-space volume exactly (`volume_preserved`); `det Φ(t) = e^{t tr A} det Φ(0)` (`det_eq_exp`) |
 | SU(3) tensor representations (`SU3Reps.lean`) | index Fierz identity `Σₐ(Tₐ)ᵢⱼ(Tₐ)ₖₗ = ½δᵢₗδⱼₖ − ⅙δᵢⱼδₖₗ` (`fierz_index`); Casimir on `3⊗3` is `7/3 + P` (`C2_apply`): sextet `10/3` (`sextet`), antitriplet `4/3` (`antitriplet`); on `3⊗3⊗3` it is `3 + P₁₂ + P₁₃ + P₂₃` (`C3_apply`): decuplet `6` (`decuplet`), and the totally antisymmetric baryon colour wavefunction is a singlet, `C = 0` (`singlet`) |
 | Continuous heat and wave equations (`HeatPDE.lean`) | for any classical solution of `u_t = u_xx` on `[0,L]` with Dirichlet ends, `E = ∫u²` satisfies `E' = −2∫u_x²` (`energy_identity`, by differentiation under the integral and integration by parts) and is non-increasing (`energy_antitone`); for `u_tt = u_xx` with fixed ends the energy `½∫(u_t² + u_x²)` is conserved (`WavePDE.energy_conserved`, `energy_const`) |
+| Relativistic hydrogen (`DiracHydrogen.lean`) | `G = r^γ e^{−mZαr}`, `F = −Zα/(1+γ)·G` solve the Dirac–Coulomb radial equations for `κ = −1` with `E = m√(1−(Zα)²)` (`radial_dirac`); `0 < E < m` (`bound_state`); `E ≤ m(1 − (Zα)²/2 − (Zα)⁴/8)`, i.e. rest mass, Rydberg binding, then a relativistic correction that lowers the level (`energy_bound`) |
+| Yukawa structure and CKM (`Yukawa.lean`) | `Q uᶜ H` is hypercharge-invariant iff `Y(H) = 1/2` (`higgs_hypercharge`), and this one doublet also makes the down-type and lepton Yukawas invariant (`yukawas_invariant`) with a neutral vacuum component (`higgs_charges`); `m = yv/√2` and the Higgs couples to fermions in proportion to their mass (`mass_and_coupling`); the standard CKM matrix `R₂₃U₁₃(δ)R₁₂` is unitary for every angle and CP phase (`V_unitary`); Kobayashi–Maskawa counting `(n−1)² = n(n−1)/2 + (n−1)(n−2)/2` (`km_count`), one CP phase for three generations (`km_values`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `|⟨CHSH⟩| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -131,10 +133,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 793 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 822 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 65 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 67 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
