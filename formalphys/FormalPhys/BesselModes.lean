@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# Inflationary modes for every admissible index (all `ν ≥ 0`), by Frobenius series
+# Inflationary modes for every index that is not a negative integer, by Frobenius series
 
 `HankelModes.lean` solves the Mukhanov–Sasaki equation
 `v'' + (k² − (ν² − 1/4)/τ²) v = 0` in closed form for half-integer `ν`. For general `ν` the
@@ -9,7 +9,7 @@ solutions are Bessel functions. Mathlib has no Bessel functions, so they are bui
 their power series.
 
 * `c`: the coefficients `c₀ = 1`, `c_{j+1} = −c_j / (4(j+1)(j+1+ν))`, with
-  `|c_j| ≤ 1/j!` for `ν ≥ 0` (`c_bound`).
+  `|c_j| ≤ M_ν/j!` whenever `ν` is not a negative integer (`c_bound`).
 * `u`, `u₁`, `u₂`: the entire series `u(z) = Σ c_j z^j` and its termwise derivatives,
   which converge for every `z` (`summable_f0`, `summable_f1`, `summable_f2`).
 * `hasDerivAt_u`, `hasDerivAt_u₁`: termwise differentiation (`u' = u₁`, `u₁' = u₂`), via
@@ -34,36 +34,50 @@ def c : ℕ → ℝ
 
 variable {ν}
 
-/-- Admissible indices: `|j + 1 + ν| ≥ 1/4` for every `j`, so no denominator vanishes. This
-holds for every `ν ≥ 0` (`adm_of_nonneg`) and for `−ν` whenever `ν` stays `1/4` away from the
-positive integers (`adm_neg`), which gives the second solution `τ^{1/2−ν} u_{−ν}`. -/
-def Adm (ν : ℝ) : Prop := ∀ j : ℕ, 1 ≤ 4 * |(j : ℝ) + 1 + ν|
+/-- Admissible indices: `ν` is not a negative integer, so no denominator `j + 1 + ν`
+vanishes. This holds for every `ν ≥ 0` (`adm_of_nonneg`) and for `−ν` whenever `ν` is not a
+positive integer, which gives the second solution `τ^{1/2−ν} u_{−ν}`. -/
+def Adm (ν : ℝ) : Prop := ∀ j : ℕ, (j : ℝ) + 1 + ν ≠ 0
 
-theorem adm_of_nonneg (hν : 0 ≤ ν) : Adm ν := fun j => by
-  rw [abs_of_pos (by positivity)]; have : (0 : ℝ) ≤ j := Nat.cast_nonneg j; linarith
+theorem adm_of_nonneg (hν : 0 ≤ ν) : Adm ν := fun j => by positivity
 
-lemma adm_ne (hν : Adm ν) (j : ℕ) : (j : ℝ) + 1 + ν ≠ 0 := fun h => by
-  have := hν j; rw [h, abs_zero] at this; norm_num at this
+lemma adm_ne (hν : Adm ν) (j : ℕ) : (j : ℝ) + 1 + ν ≠ 0 := hν j
 
-theorem c_bound (hν : Adm ν) (j : ℕ) : |c ν j| ≤ 1 / j.factorial := by
+variable (ν) in
+/-- The cutoff beyond which the coefficients decay like `1/j!`. -/
+def N : ℕ := ⌈|ν|⌉₊
+
+variable (ν) in
+/-- The constant in `|c_j| ≤ M/j!`. -/
+def M : ℝ := ∑ j ∈ Finset.range (N ν + 1), |c ν j| * j.factorial
+
+lemma M_nonneg : 0 ≤ M ν := Finset.sum_nonneg fun j _ => by positivity
+
+theorem c_bound' (hν : Adm ν) (j : ℕ) : |c ν j| * j.factorial ≤ M ν := by
   induction j with
-  | zero => simp [c]
+  | zero =>
+    exact Finset.single_le_sum (f := fun j => |c ν j| * (j.factorial : ℝ))
+      (fun j _ => by positivity) (by simp)
   | succ j ih =>
-    have hj : (0 : ℝ) < j + 1 := by positivity
-    have hpos : (0 : ℝ) < |4 * (j + 1) * (j + 1 + ν)| :=
-      abs_pos.2 (mul_ne_zero (by positivity) (adm_ne hν j))
-    have hge : ((j : ℝ) + 1) ≤ |4 * (j + 1) * (j + 1 + ν)| := by
-      rw [abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), abs_of_pos hj]
-      nlinarith [hν j]
-    rw [c, abs_div, abs_neg, Nat.factorial_succ]
-    push_cast
-    rw [div_le_div_iff hpos (by positivity)]
-    have hf : (0 : ℝ) < j.factorial := by exact_mod_cast Nat.factorial_pos j
-    have h1 : |c ν j| * j.factorial ≤ 1 := by
-      rwa [le_div_iff₀ hf] at ih
-    calc |c ν j| * (((j : ℝ) + 1) * j.factorial) = (|c ν j| * j.factorial) * (j + 1) := by ring
-      _ ≤ 1 * (j + 1) := mul_le_mul_of_nonneg_right h1 (by positivity)
-      _ ≤ 1 * |4 * (j + 1) * (j + 1 + ν)| := by linarith
+    by_cases hj : j + 1 ≤ N ν
+    · exact Finset.single_le_sum (f := fun j => |c ν j| * (j.factorial : ℝ))
+        (fun j _ => by positivity) (Finset.mem_range.2 (by omega))
+    · have hN : (N ν : ℝ) ≤ j := by exact_mod_cast (by omega : N ν ≤ j)
+      have hνN : |ν| ≤ N ν := Nat.le_ceil _
+      have hbig : 1 ≤ (j : ℝ) + 1 + ν := by
+        have := neg_abs_le ν; linarith
+      have hpos : (0 : ℝ) < 4 * (j + 1) * (j + 1 + ν) := by positivity
+      rw [c, abs_div, abs_neg, abs_of_pos hpos, Nat.factorial_succ]
+      push_cast
+      have hf : (0 : ℝ) ≤ |c ν j| * j.factorial := by positivity
+      calc |c ν j| / (4 * (j + 1) * (j + 1 + ν)) * ((j + 1) * j.factorial)
+          = (|c ν j| * j.factorial) / (4 * (j + 1 + ν)) := by field_simp; ring
+        _ ≤ (|c ν j| * j.factorial) / 1 :=
+            div_le_div_of_nonneg_left hf one_pos (by linarith)
+        _ ≤ M ν := by rw [div_one]; exact ih
+
+theorem c_bound (hν : Adm ν) (j : ℕ) : |c ν j| ≤ M ν / j.factorial := by
+  rw [le_div_iff₀ (by exact_mod_cast Nat.factorial_pos j)]; exact c_bound' hν j
 
 /-- The terms of `u`, `u₁ = u'`, `u₂ = u''`. -/
 def f0 (j : ℕ) (z : ℝ) : ℝ := c ν j * z ^ j
@@ -99,42 +113,44 @@ lemma summable_exp_series (b : ℝ) : Summable fun j : ℕ => b ^ j / j.factoria
   Real.summable_pow_div_factorial b
 
 lemma f1_le (hν : Adm ν) (j : ℕ) {y R : ℝ} (hR : 1 ≤ R) (hy : |y| ≤ R) :
-    ‖f1 (ν := ν) j y‖ ≤ (2 * R) ^ j / j.factorial := by
+    ‖f1 (ν := ν) j y‖ ≤ M ν * ((2 * R) ^ j / j.factorial) := by
   rw [Real.norm_eq_abs, f1, abs_mul, abs_mul, abs_pow, Nat.abs_cast]
   have hc := c_bound hν j
   have h : (j : ℝ) * |y| ^ (j - 1) ≤ (2 * R) ^ j :=
     le_trans (mul_le_mul_of_nonneg_left (pow_le_pow_left (abs_nonneg _) hy _) (by positivity))
       (pow_bound1 j hR)
-  calc |c ν j| * ((j : ℝ) * |y| ^ (j - 1)) ≤ (1 / j.factorial) * (2 * R) ^ j :=
-        mul_le_mul hc h (by positivity) (by positivity)
-    _ = (2 * R) ^ j / j.factorial := by ring
+  calc |c ν j| * ((j : ℝ) * |y| ^ (j - 1)) ≤ (M ν / j.factorial) * (2 * R) ^ j :=
+        mul_le_mul hc h (by positivity) (div_nonneg M_nonneg (by positivity))
+    _ = M ν * ((2 * R) ^ j / j.factorial) := by ring
 
 lemma f2_le (hν : Adm ν) (j : ℕ) {y R : ℝ} (hR : 1 ≤ R) (hy : |y| ≤ R) :
-    ‖f2 (ν := ν) j y‖ ≤ (4 * R) ^ j / j.factorial := by
+    ‖f2 (ν := ν) j y‖ ≤ M ν * ((4 * R) ^ j / j.factorial) := by
   rw [Real.norm_eq_abs, f2, abs_mul, abs_mul, abs_mul, abs_pow, Nat.abs_cast, Nat.abs_cast]
   have hc := c_bound hν j
   have h : (j : ℝ) * (((j - 1 : ℕ) : ℝ) * |y| ^ (j - 1 - 1)) ≤ (4 * R) ^ j :=
     le_trans (mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left
       (pow_le_pow_left (abs_nonneg _) hy _) (by positivity)) (by positivity)) (pow_bound2 j hR)
   calc |c ν j| * ((j : ℝ) * (((j - 1 : ℕ) : ℝ) * |y| ^ (j - 1 - 1)))
-        ≤ (1 / j.factorial) * (4 * R) ^ j := mul_le_mul hc h (by positivity) (by positivity)
-    _ = (4 * R) ^ j / j.factorial := by ring
+        ≤ (M ν / j.factorial) * (4 * R) ^ j :=
+          mul_le_mul hc h (by positivity) (div_nonneg M_nonneg (by positivity))
+    _ = M ν * ((4 * R) ^ j / j.factorial) := by ring
 
-lemma f0_le (hν : Adm ν) (j : ℕ) (y : ℝ) : ‖f0 (ν := ν) j y‖ ≤ |y| ^ j / j.factorial := by
+lemma f0_le (hν : Adm ν) (j : ℕ) (y : ℝ) :
+    ‖f0 (ν := ν) j y‖ ≤ M ν * (|y| ^ j / j.factorial) := by
   rw [Real.norm_eq_abs, f0, abs_mul, abs_pow]
-  calc |c ν j| * |y| ^ j ≤ (1 / j.factorial) * |y| ^ j :=
+  calc |c ν j| * |y| ^ j ≤ (M ν / j.factorial) * |y| ^ j :=
         mul_le_mul_of_nonneg_right (c_bound hν j) (by positivity)
-    _ = |y| ^ j / j.factorial := by ring
+    _ = M ν * (|y| ^ j / j.factorial) := by ring
 
 theorem summable_f0 (hν : Adm ν) (z : ℝ) : Summable fun j => f0 (ν := ν) j z :=
-  Summable.of_norm_bounded _ (summable_exp_series |z|) fun j => f0_le hν j z
+  Summable.of_norm_bounded _ ((summable_exp_series |z|).mul_left (M ν)) fun j => f0_le hν j z
 
 theorem summable_f1 (hν : Adm ν) (z : ℝ) : Summable fun j => f1 (ν := ν) j z :=
-  Summable.of_norm_bounded _ (summable_exp_series (2 * (|z| + 1)))
+  Summable.of_norm_bounded _ ((summable_exp_series (2 * (|z| + 1))).mul_left (M ν))
     fun j => f1_le hν j (by linarith [abs_nonneg z]) (by linarith)
 
 theorem summable_f2 (hν : Adm ν) (z : ℝ) : Summable fun j => f2 (ν := ν) j z :=
-  Summable.of_norm_bounded _ (summable_exp_series (4 * (|z| + 1)))
+  Summable.of_norm_bounded _ ((summable_exp_series (4 * (|z| + 1))).mul_left (M ν))
     fun j => f2_le hν j (by linarith [abs_nonneg z]) (by linarith)
 
 lemma hasDerivAt_f0 (j : ℕ) (y : ℝ) : HasDerivAt (f0 (ν := ν) j) (f1 (ν := ν) j y) y :=
@@ -147,7 +163,7 @@ lemma hasDerivAt_f1 (j : ℕ) (y : ℝ) : HasDerivAt (f1 (ν := ν) j) (f2 (ν :
 theorem hasDerivAt_u (hν : Adm ν) (z : ℝ) : HasDerivAt (u ν) (u₁ ν z) z := by
   set R := |z| + 1 with hRdef
   have hR : 1 ≤ R := by rw [hRdef]; linarith [abs_nonneg z]
-  refine hasDerivAt_tsum_of_isPreconnected (summable_exp_series (2 * R)) isOpen_ball
+  refine hasDerivAt_tsum_of_isPreconnected ((summable_exp_series (2 * R)).mul_left (M ν)) isOpen_ball
     (convex_ball (0 : ℝ) R).isPreconnected (fun j y _ => hasDerivAt_f0 j y)
     (fun j y hy => f1_le hν j hR ?_) (mem_ball_self (by linarith)) (summable_f0 hν 0) ?_
   · rw [mem_ball, dist_zero_right, Real.norm_eq_abs] at hy; exact hy.le
@@ -157,7 +173,7 @@ theorem hasDerivAt_u (hν : Adm ν) (z : ℝ) : HasDerivAt (u ν) (u₁ ν z) z 
 theorem hasDerivAt_u₁ (hν : Adm ν) (z : ℝ) : HasDerivAt (u₁ ν) (u₂ ν z) z := by
   set R := |z| + 1 with hRdef
   have hR : 1 ≤ R := by rw [hRdef]; linarith [abs_nonneg z]
-  refine hasDerivAt_tsum_of_isPreconnected (summable_exp_series (4 * R)) isOpen_ball
+  refine hasDerivAt_tsum_of_isPreconnected ((summable_exp_series (4 * R)).mul_left (M ν)) isOpen_ball
     (convex_ball (0 : ℝ) R).isPreconnected (fun j y _ => hasDerivAt_f1 j y)
     (fun j y hy => f2_le hν j hR ?_) (mem_ball_self (by linarith)) (summable_f1 hν 0) ?_
   · rw [mem_ball, dist_zero_right, Real.norm_eq_abs] at hy; exact hy.le

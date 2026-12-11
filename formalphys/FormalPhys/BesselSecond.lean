@@ -6,8 +6,9 @@ import FormalPhys.ModeNormalization
 
 `BesselModes.lean` builds the regular Frobenius mode `v_ν(τ) = τ^{ν+1/2} u_ν(k²τ²)` for
 every admissible index. The mode equation depends only on `ν²`, so `v_{−ν}` is a second
-solution whenever `−ν` is admissible. That holds for `ν ∈ [5/4, 7/4]` (`adm_neg`), the
-window around the scale-invariant `ν = 3/2` that slow-roll inflation needs.
+solution whenever `−ν` is admissible, i.e. whenever `ν` is not a positive integer
+(`adm_neg_iff`); in particular on the slow-roll window `ν ∈ [5/4, 7/4]` around the
+scale-invariant `ν = 3/2` (`adm_neg`).
 
 * `u_zero`: `u_ν(0) = 1`;
 * `second_mode`: `v_{−ν}` solves `v'' + (k² − (ν² − 1/4)/τ²) v = 0`;
@@ -16,7 +17,7 @@ window around the scale-invariant `ν = 3/2` that slow-roll inflation needs.
 * `wronskian_value`: **`W(v_ν, v_{−ν}) = −2ν` for every `τ > 0`**, the limit at `τ → 0⁺` of the
   explicit formula. For `ν ≠ 0` the two modes are linearly independent, so they span the
   whole solution space;
-* `canonical_mode`: for `ν > 0`, `(v_{−ν} − i v_ν)/√(4ν)` satisfies the canonical
+* `canonical_mode`, `canonical_mode_general`: for every non-integer `ν > 0`, `(v_{−ν} − i v_ν)/√(4ν)` satisfies the canonical
   normalization `v v̄' − v̄ v' = i`. With `ModeNormalization.bogoliubov_normalized` every
   normalized mode, and in particular the Bunch–Davies one, is a Bogoliubov transform of it;
   singling out Bunch–Davies needs the `kτ → −∞` asymptotics of these series.
@@ -30,14 +31,18 @@ namespace FormalPhys.BesselSecond
 
 open FormalPhys.BesselModes
 
+/-- `−ν` is admissible exactly when `ν` is not a positive integer. -/
+theorem adm_neg_iff {ν : ℝ} : Adm (-ν) ↔ ∀ n : ℕ, ν ≠ n + 1 := by
+  constructor
+  · intro h n hn; exact h n (by rw [hn]; ring)
+  · intro h j hj; exact h j (by linarith)
+
 theorem adm_neg {ν : ℝ} (h1 : 5 / 4 ≤ ν) (h2 : ν ≤ 7 / 4) : Adm (-ν) := by
-  have key : ∀ x : ℝ, (1 / 4 ≤ x ∨ 1 / 4 ≤ -x) → 1 ≤ 4 * |x| := fun x hx => by
-    have := le_abs.2 hx; linarith
-  intro j
-  rcases j with _ | _ | j
-  · apply key; right; push_cast; linarith
-  · apply key; left; push_cast; linarith
-  · apply key; left; push_cast; have : (0 : ℝ) ≤ j := Nat.cast_nonneg j; linarith
+  rw [adm_neg_iff]; intro n hn
+  rcases n with _ | _ | n
+  · push_cast at hn; linarith
+  · push_cast at hn; linarith
+  · push_cast at hn; have : (0 : ℝ) ≤ n := Nat.cast_nonneg n; linarith
 
 theorem adm_pos {ν : ℝ} (h1 : 5 / 4 ≤ ν) : Adm ν := adm_of_nonneg (by linarith)
 
@@ -149,6 +154,14 @@ theorem canonical_mode {ν : ℝ} (hpos : 0 < ν) (hν : Adm ν) (hν' : Adm (-�
     (deriv (v ν k) τ) (by rw [h]; linarith)
   rw [h] at this
   exact this
+
+/-- **Canonical quantization for every non-integer `ν > 0`.** -/
+theorem canonical_mode_general {ν : ℝ} (hpos : 0 < ν) (hni : ∀ n : ℕ, ν ≠ n + 1) (k : ℝ)
+    {τ : ℝ} (hτ : 0 < τ) :
+    let a : ℝ := 1 / Real.sqrt (2 * (2 * ν))
+    ModeNormalization.form (a * (v (-ν) k τ - Complex.I * v ν k τ))
+      (a * (deriv (v (-ν) k) τ - Complex.I * deriv (v ν k) τ)) = Complex.I :=
+  canonical_mode hpos (adm_of_nonneg hpos.le) (adm_neg_iff.2 hni) k hτ
 
 /-- The slow-roll window: `ν ∈ [5/4, 7/4]` (around scale invariance `ν = 3/2`). -/
 theorem slow_roll_canonical {ν : ℝ} (h1 : 5 / 4 ≤ ν) (h2 : ν ≤ 7 / 4) (k : ℝ) {τ : ℝ}
