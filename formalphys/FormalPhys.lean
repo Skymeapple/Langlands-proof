@@ -112,4 +112,5 @@ import FormalPhys.DiracGeneral
 import FormalPhys.BoltzmannHierarchy
 import FormalPhys.BesselModes
 import FormalPhys.VonNeumannEntropy
+import FormalPhys.InducedRep
 import FormalPhys.Simulate
