@@ -101,4 +101,5 @@ import FormalPhys.EntanglementRenyi
 import FormalPhys.HeatSobolev
 import FormalPhys.LaxMilgram
 import FormalPhys.RGThreeLoop
+import FormalPhys.WeylSU3General
 import FormalPhys.Simulate
