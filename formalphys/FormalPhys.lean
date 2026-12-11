@@ -81,4 +81,5 @@ import FormalPhys.Focusing
 import FormalPhys.FloatRound
 import FormalPhys.Winding
 import FormalPhys.QWZChern
+import FormalPhys.DiracNodes2
 import FormalPhys.Simulate
