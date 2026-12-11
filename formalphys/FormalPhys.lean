@@ -48,4 +48,9 @@ import FormalPhys.Stone
 import FormalPhys.Perturbations
 import FormalPhys.Spin
 import FormalPhys.SSHEdge
+import FormalPhys.HydrogenFull
+import FormalPhys.NoetherGeneral
+import FormalPhys.Isometry
+import FormalPhys.Tsirelson
+import FormalPhys.Coherent
 import FormalPhys.Simulate

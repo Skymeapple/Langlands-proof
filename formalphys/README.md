@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (302 named theorems)
+## What is proved (357 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -86,6 +86,16 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | SSH chain (`SSH.lean`) | chiral symmetry `σ_z H σ_z = −H` (`chiral`); bands `±|h(k)|` (`H_sq`, `normSq_h`); gap `≥ (|v|−|w|)²` (`gap_bound`); the gap closes iff `|v| = |w|` (`gap_closes_iff`) |
 | Laplace–Runge–Lenz (`KeplerLRL.lean`) | along every Kepler trajectory the LRL vector is conserved (`lrl_x_conserved`, `lrl_y_conserved`), as is angular momentum (`L_conserved`) |
 | Coulomb potential (`Coulomb.lean`) | `Δ(1/r) = 0` away from the origin, with second partials as iterated `deriv`s (`coulomb_harmonic`, from `second_partial`) |
+| Gauge theory (`Gauge.lean`) | in **any** normed space, `F = dA` is unchanged by `A ↦ A + dχ` (`gauge_invariance`, via symmetry of second derivatives); pure gauges have `F = 0` (`pure_gauge`); Bianchi identity `dF = 0` (`bianchi`) |
+| Unitary time evolution (`Stone.lean`) | in any complete normed `*`-algebra (bounded operators on any Hilbert space): `U(t) = exp(−itĤ)` is unitary (`unitary_evolution`), a one-parameter group (`U_zero`, `U_add`), solves `U' = −iĤU` (`schrodinger`) and conserves energy `U*ĤU = Ĥ` (`energy_conserved`) |
+| Structure growth (`Perturbations.lean`) | matter-era growth equation `δ'' + (4/3t)δ' − (2/3t²)δ = 0`: growing mode `t^{2/3} ∝ a` and decaying mode `t^{−1}` (`growing_mode`, `decaying_mode`), and no other power laws (`power_modes`) |
+| Spin representations (`Spin.lean`) | spin-½ and spin-1 matrices satisfy `[J_x, J_y] = iJ_z` cyclically (`half_xy`…`one_zx`) with Casimirs `3/4` and `2` (`half_casimir`, `one_casimir`) |
+| SSH edge states (`SSHEdge.lean`) | zero modes of the semi-infinite chain are `a₀(−v/w)^m` (`zeroMode_iff`) and normalizable iff `|v| < |w|` (`edge_state_iff`): bulk–boundary correspondence |
+| Full hydrogen spectrum (`HydrogenFull.lean`) | for **every** `n` and **every** `l < n`: Laguerre recursion terminates (`c_vanish`), the polynomial ODE holds (`laguerre_ode`), and `u = r^{l+1}e^{−r/n}P(r)` solves the radial equation with `Eₙ = −1/(2n²)` (`radial_equation`) |
+| Noether, general (`NoetherGeneral.lean`) | on any normed configuration space, finite invariance under a one-parameter group gives infinitesimal invariance (`infinitesimal_invariance`), and the Noether charge `p(Aq)` is conserved along Euler–Lagrange solutions (`noether`) |
+| Lie algebra ⇒ group (`Isometry.lean`) | in any complete normed `*`-algebra, `M*G + GM = 0` ⇒ `exp(tM)*G exp(tM) = G` (`flow_preserves_form`); hence linear Hamiltonian flows are symplectic (`linear_hamiltonian_symplectic`) |
+| Coherent states (`Coherent.lean`) | `a|α⟩ = α|α⟩` on Fock space (`eigen_a`); Poisson weights `|α|^{2k}/k!` (`prob`) summing to `e^{|α|²}` (`norm_sq_hasSum`) |
+| Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `|⟨CHSH⟩| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
 | Category / simulation | `comp_assoc`, `id_comp`, `comp_id`, `run_comp`, `connectable_trans`; the array-based runner equals the mathematical iterate (`Grid.run_eq_iterate`) |
@@ -112,10 +122,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 594 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 680 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 46 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 56 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
