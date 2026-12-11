@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (867 named theorems)
+## What is proved (869 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -172,6 +172,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Gauge–Yukawa RG (`RGYukawa.lean`) | exact one-loop solution of the coupled system `G' = −cG²`, `Y' = Y(aY − bG)`: `G = G₀/(1+cG₀t)` and `Y = Y₀E/(1 − aY₀∫E)` with `E = (1+cG₀t)^{−b/c}` (`gauge_solution`, `yukawa_solution`); the infrared quasi-fixed-point bound, independent of the high-scale Yukawa (`quasi_fixed_point`, `quasi_fixed_limit`) |
 | SU(2) character orthogonality (`CharacterOrthogonality.lean`) | with the Weyl integration measure `(2/π) sin²φ dφ`, the irreducible characters `χ_n = sin((n+1)φ)/sin φ` are orthonormal (`orthogonality`), and only the trivial representation has invariant vectors (`invariants`) |
 | Massless little group and helicity (`Helicity.lean`) | `E(θ,α,β) = S(α,β)R(θ)` obeys the group law of `E(2)` (`E_mul`), is Lorentz and fixes the null momentum (`E_lorentz`, `E_fixes`), with parameters read off the matrix (`E_inj`); each integer helicity `h` gives a well-defined unitary character `e^{ihθ}`, trivial on null rotations (`helicity_well_defined`, `helicity_mul`, `helicity_null`, `helicity_unitary`) |
+| Massless invariant measure (`MasslessMeasure.lean`) | `d³p/\|p\|` is invariant under `z`-boosts, with the null line `p⊥ = 0` handled almost everywhere (`massless_invariant`), and the boost action on the massless carrier space is unitary (`massless_unitary`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -199,10 +200,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1625 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1628 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 132 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 133 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
