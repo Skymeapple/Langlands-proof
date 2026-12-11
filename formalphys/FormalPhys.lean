@@ -137,4 +137,5 @@ import FormalPhys.SmoothFlow1D
 import FormalPhys.Klein
 import FormalPhys.Subadditivity
 import FormalPhys.StoneContinuous
+import FormalPhys.ErnstKerr
 import FormalPhys.Simulate
