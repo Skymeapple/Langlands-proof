@@ -128,4 +128,5 @@ import FormalPhys.ModeNormalization
 import FormalPhys.ThomsonDrag
 import FormalPhys.RGYukawa
 import FormalPhys.CharacterOrthogonality
+import FormalPhys.Helicity
 import FormalPhys.Simulate
