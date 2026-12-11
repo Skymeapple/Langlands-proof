@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (761 named theorems)
+## What is proved (769 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -158,6 +158,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Wigner induced representations (`InducedRep.lean`) | for standard boosts `L q` (`L q k = q`), the Wigner rotation `W(Λ,p) = L(Λp)⁻¹ΛL(p)` is Lorentz and fixes `k` (`wigner_lorentz`, `wigner_fixes`), hence equals `diag(1, R)` with `RᵀR = 1` (`wigner_rotation`); it satisfies the cocycle identity (`cocycle`), and for every multiplicative spin representation `D` the induced action `(U(Λ)ψ)(p) = D(W)ψ(Λ⁻¹p)` obeys `U(Λ₂)U(Λ₁) = U(Λ₂Λ₁)` (`induced_rep_mul`); standard boosts exist along `x` (`boostX_standard`, `standard_boosts_x`) |
 | Invariant measure `d³p/ω` (`LorentzMeasure3.lean`) | with transverse mass `m⊥ = √(m² + p_x² + p_y²)`, `ω(p) = ω_{m⊥}(p_z)` (`ω_eq`) and a `z`-boost is the `1+1`-D boost on each fibre (`boostZ_eq`), preserving the mass shell (`boostZ_energy`); by Fubini, `∫ g(Bp)/ω d³p = ∫ g/ω d³p` for integrable data (`invariant_measure3`) |
 | Berry flux of a Dirac cone (`BerryFlux.lean`) | normalizing `d` rescales the curvature triple product by `\|d\|³` (`triple_normalize`); for `d = (kₓ, k_y, m)` the curvature is `F = m/(2\|d\|³)` (`dirac_triple`, `F`); `∫₀^∞ r/(r²+m²)^{3/2} dr = 1/\|m\|` (`radial_integral`), so `∫_{ℝ²} F = π m/\|m\|` by polar coordinates (`berry_flux`): Chern number `±1/2`, jumping by exactly one unit (`2π` of flux) when the mass changes sign (`flux_jump`) |
+| Gauge-coupling unification (`GaugeUnification.lean`) | the three one-loop lines `α_i⁻¹ = a_i − b_i t` meet iff `(a₁−a₂)(b₂−b₃) = (a₂−a₃)(b₁−b₂)` (`meet_iff`); with the measured couplings the Standard Model misses (`sm_misses`) and the MSSM meets to better than 1% (`mssm_meets`) at `ln(M_GUT/M_Z) ∈ (33, 33.02)` (`mssm_scale`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -185,10 +186,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1412 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1432 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 118 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 119 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
