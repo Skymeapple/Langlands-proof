@@ -110,4 +110,11 @@ def tgResidual (ν x y t : Float) : Float :=
 #eval [10, 100, 1000, 10000].map fun (n : Nat) =>
   Float.abs ((decayStep (1.0 / n.toFloat) 1.0)^[n] 1.0 - Float.exp (-1.0))
 
+/- Hydrogen lines from the proved Bohr levels Eₙ = −1/(2n²) hartree (`bohr_level`,
+`rydberg`), with 1 hartree = 27.211386 eV and hc = 1239.84198 eV·nm:
+Lyman-α (2→1) and Balmer-α (3→2) wavelengths in nm (observed: 121.6, 656.3; the small
+offset is the reduced-mass correction, not modelled). -/
+#eval [(2.0, 1.0), (3.0, 2.0)].map fun (n, k) =>
+  1239.84198 / (27.211386 * 0.5 * (1 / (k * k) - 1 / (n * n)))
+
 end FormalPhys

@@ -20,4 +20,8 @@ import FormalPhys.Ising
 import FormalPhys.Bloch
 import FormalPhys.Cosmology
 import FormalPhys.Convergence
+import FormalPhys.IsingChain
+import FormalPhys.Hydrogen
+import FormalPhys.Kerr
+import FormalPhys.LaxEquivalence
 import FormalPhys.Simulate

@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (180 named theorems)
+## What is proved (207 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -63,6 +63,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Condensed matter: Bloch (`Bloch.lean`) | tight-binding Hamiltonian commutes with translation (`H_comm_T`); **Bloch's theorem**: Bloch waves are translation eigenstates (`bloch_translation`) with band `E(k) = −2t cos k` (`bloch_band`); bandwidth `≤ 2|t|` (`band_bounded`); momentum quantization `k = 2πm/N` on a ring (`ring_quantization`) |
 | Cosmology (`Cosmology.lean`) | flat FLRW universe with `P = wρ`, `a ∝ t^{2/(3(1+w))}`: Hubble rate (`power_law_hubble`), Friedmann equation (`friedmann`), continuity equation (`continuity`), acceleration equation (`acceleration`); matter and radiation decelerate (`matter_radiation_decelerate`); de Sitter has constant `H` and accelerates (`de_sitter`) |
 | Numerical convergence (`Convergence.lean`) | forward Euler with `n` steps converges to the exact solution `e^{−kT}y₀` as `n → ∞` (`euler_converges`); one-step error is second order (`euler_consistent`) |
+| Exact 1-D Ising chain (`IsingChain.lean`) | transfer-matrix recursion; `Z = 2(2 cosh K)ⁿ` exactly (`partition_function`); free energy per spin → `log(2 cosh K)`, analytic, so **no phase transition** (`free_energy_limit`); `⟨s₀s₁⟩ = tanh K` (`two_spin_correlation`) |
+| Hydrogen atom (`Hydrogen.lean`) | for **every** `n`, `u = rⁿe^{−r/n}` (`l = n−1`) solves the radial Schrödinger equation with `Eₙ = −1/(2n²)` (`bohr_level`, derivatives by `HasDerivAt`); the 2s state has the same energy as 2p (`two_s_state`); Rydberg formula (`rydberg`) |
+| Kerr black holes (`Kerr.lean`) | horizons `r± = M ± √(M²−a²)` (`horizons_are_roots`); no horizon when `a² > M²` (`overspinning_no_horizon`); horizon identity and angular velocity; ergosurface is where `g_tt = 0` and encloses the horizon (`ergosurface_gtt_zero`, `ergosphere_outside_horizon`); irreducible mass `≥ M/√2`, so ≤ 29% is extractable (`irreducible_mass`); Schwarzschild and extremal limits. Ricci-flatness of Kerr is **not** proved |
+| Lax equivalence (`LaxEquivalence.lean`) | telescoping estimate `|aⁿ−bⁿ| ≤ nMⁿ⁻¹|a−b|` (`pow_sub_pow_le`); consistency + stability ⇒ global error `≤ nKh²e^{Ch(n−1)}` (`lax_bound`); forward Euler global error `≤ k²T²/n` (`euler_global_error`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
 | Category / simulation | `comp_assoc`, `id_comp`, `comp_id`, `run_comp`, `connectable_trans`; the array-based runner equals the mathematical iterate (`Grid.run_eq_iterate`) |
@@ -82,16 +86,17 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Lorentz boost β=3/5 of event (t,x)=(7,2), over ℚ | interval 45 → 45 | `lorentz_interval` |
 | Circular orbits r = 1, 4, 9, 25 (GM=1), over ℚ | (T/2π)²/r³ = 1, 1, 1, 1 | `kepler_third_law` |
 | Taylor–Green vortex, ν=0.1, 3 sample points (Float) | x-momentum residual 0.000000 at each point (round-off only) | `tg_momentum_x` |
-| Forward Euler for y'=−y on [0,1], n = 10, 100, 1000, 10000 steps | error 0.019201, 0.001847, 0.000184, 0.000018 (first order) | `euler_converges` |
+| Forward Euler for y'=−y on [0,1], n = 10, 100, 1000, 10000 steps | error 0.019201, 0.001847, 0.000184, 0.000018 (first order; within the proved bound 1/n) | `euler_converges`, `euler_global_error` |
+| Hydrogen Lyman-α and Balmer-α from `Eₙ = −1/(2n²)` | 121.50 nm and 656.11 nm (observed 121.6, 656.3; the gap is the unmodelled reduced-mass correction) | `bohr_level`, `rydberg` |
 
 ## Verification status
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 392 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 427 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 23 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 27 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
