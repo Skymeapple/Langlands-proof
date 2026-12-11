@@ -1,0 +1,79 @@
+/-
+Running the verified schemes.
+
+The step functions proved correct in `Integrators.lean` and `Heat.lean` are executed
+here unchanged: over `Float` for speed and over `ℚ` exactly. The `#eval` output is the
+simulation; the theorems say what it must show.
+
+Grid states are stored as arrays, one fresh array per step, and
+`Grid.run_eq_iterate` proves the array runner computes exactly the iterates the
+theorems are about.
+-/
+import FormalPhys.Integrators
+import FormalPhys.Heat
+
+namespace FormalPhys
+
+/-! ## Grid iteration on arrays -/
+
+/-- A grid state stored as an array of known size. -/
+abbrev Grid (n : ℕ) (α : Type) := {a : Array α // a.size = n}
+
+/-- Read a stored grid as a function on cells. -/
+def Grid.get {n : ℕ} {α : Type} (a : Grid n α) : Fin n → α :=
+  fun i => a.1[i.val]'(by rw [a.2]; exact i.isLt)
+
+def Grid.ofFn {n : ℕ} {α : Type} (f : Fin n → α) : Grid n α := ⟨Array.ofFn f, Array.size_ofFn f⟩
+
+theorem Grid.get_ofFn {n : ℕ} {α : Type} (f : Fin n → α) : (Grid.ofFn f).get = f := by
+  funext i; simp [Grid.get, Grid.ofFn]
+
+/-- One step evaluated into a fresh array, so every cell is computed exactly once. -/
+def Grid.step {n : ℕ} {α : Type} (step : (Fin n → α) → (Fin n → α)) (a : Grid n α) : Grid n α :=
+  Grid.ofFn (step a.get)
+
+/-- The array runner computes exactly the iterates the theorems are about. -/
+theorem Grid.run_eq_iterate {n : ℕ} {α : Type} (step : (Fin n → α) → (Fin n → α)) (k : ℕ)
+    (a : Grid n α) : ((Grid.step step)^[k] a).get = step^[k] a.get := by
+  induction k generalizing a with
+  | zero => rfl
+  | succ k ih => rw [Function.iterate_succ_apply, ih, Function.iterate_succ_apply, Grid.step, Grid.get_ofFn]
+
+/-! ## Oscillator: explicit vs symplectic Euler (ω = 1, h = 0.1, 1000 steps) -/
+
+def s0F : State Float := ⟨1, 0⟩
+
+/- Energy after 1000 explicit Euler steps: theory says (1 + 0.01)^1000 ≈ 20959. -/
+#eval energy (1 : Float) ((eulerStep (0.1 : Float) 1)^[1000] s0F)
+#eval (1.01 : Float) ^ (1000 : Float)
+
+/- Energy after 1000 symplectic steps: stays within [0.95, 1.06], as
+`symplectic_bounded` guarantees (Ẽ₀ = 1, bound 1/(1 − 0.05)). -/
+#eval energy (1 : Float) ((symplecticStep (0.1 : Float) 1)^[1000] s0F)
+#eval ((List.range 1000).foldl (fun (acc : State Float × Float × Float) _ =>
+    let s := symplecticStep (0.1 : Float) 1 acc.1
+    let e := energy (1 : Float) s
+    (s, min acc.2.1 e, max acc.2.2 e)) (s0F, 1, 1)).2
+
+/-- Exact rational run: the modified energy is identical after 200 steps. -/
+def s0Q : State ℚ := ⟨1, 0⟩
+#eval modEnergy (1/10 : ℚ) 1 ((symplecticStep (1/10 : ℚ) 1)^[200] s0Q) == modEnergy (1/10 : ℚ) 1 s0Q
+
+/-! ## Heat: 32-cell periodic rod, a hot spot, 500 steps -/
+
+def hot : Fin 32 → Float := fun i => if i.val = 16 then 1 else 0
+
+def heatF (r : Float) : (Fin 32 → Float) → (Fin 32 → Float) := heatStep (ι := Fin 32) r
+
+def stats (u : Fin 32 → Float) : Float × Float × Float :=
+  let l := List.ofFn u
+  (l.foldl min 1e9, l.foldl max (-1e9), l.foldl (· + ·) 0)
+
+/- r = 0.4: (min, max, total) stays in [0, 1] with total 1 (maximum principle and
+conservation). -/
+#eval stats ((Grid.step (heatF 0.4))^[500] (Grid.ofFn hot)).get
+/- r = 0.6: the checkerboard mode grows by |1 − 4r| = 1.4 per step and the solution
+leaves [0, 1], as `heat_unstable` predicts. -/
+#eval stats ((Grid.step (heatF 0.6))^[500] (Grid.ofFn hot)).get
+
+end FormalPhys
