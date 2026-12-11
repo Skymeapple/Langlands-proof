@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (475 named theorems)
+## What is proved (481 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -111,6 +111,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Free fields as Fock algebras (`FockModes.lean`) | in any algebra with the CCR for finitely many modes, `H = Σωᵢaᵢ†aᵢ` satisfies `[H, aⱼ†] = ωⱼaⱼ†` and `[H, aⱼ] = −ωⱼaⱼ` (`comm_create`, `comm_annihilate`); on any module, `aⱼ†` raises an energy eigenvalue by `ωⱼ` and `aⱼ` lowers it (`create_raises`, `annihilate_lowers`); the vacuum has zero energy, and one- and two-particle states have energies `ωⱼ` and `ωᵢ + ωⱼ` (`vacuum_energy`, `one_particle`, `two_particle`) |
 | Weyl characters (`WeylCharacter.lean`) | SU(2) Weyl character formula `sin(θ/2)·Σₖcos((n−2k)θ/2) = sin((n+1)θ/2)` (`weyl_character`), dimension `n+1` (`dimension`), `½⊗½ = 0⊕1` (`clebsch_gordan_half`); SU(3) Weyl dimension formula gives `1, 3, 3̄, 6, 8, 10` (`su3_dims`) |
 | Running couplings (`RunningCoupling.lean`) | one-loop `α' = −2bα²` is solved by `α₀/(1+2bα₀t)` (`solves`), which is the unique positive solution (`unique`); asymptotic freedom `α → 0` for `b > 0` (`asymptotic_freedom`); a Landau pole for `b < 0` (`landau_pole`); dimensional transmutation: `Λ = μe^{−1/(2bα(μ))}` is scale-independent (`lambda_invariant`) |
+| 2-D Chern insulator (`QWZ.lean`) | Qi–Wu–Zhang `H(k) = d(k)·σ`: `H² = \|d\|²` (`H_sq`), bands `±\|d\|` (`band_eigen`); the gap closes somewhere in the Brillouin zone iff `m ∈ {−2, 0, 2}` (`gap_closes_iff`), at the Dirac points `(0,0)`, `(0,π)`, `(π,0)`, `(π,π)` (`dirac_points`), the only places where the integer Chern number can change |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -138,10 +139,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 883 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 894 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 71 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 72 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
