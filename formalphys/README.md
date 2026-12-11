@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (1067 named theorems)
+## What is proved (1070 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -204,6 +204,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Poincaré lemma for 1-forms (`PoincareLemma.lean`) | on a finite-dimensional real normed space a `C¹` 1-form with symmetric derivative is **exact**: the radial potential `φ(x) = ∫₀¹ ω(tx)(x) dt` has `Dφ = ω` (`exact`, by differentiation under the integral sign), so every curl-free field is a gradient (`curl_free_is_gradient`), the potential is unique up to a constant (`potential_unique`) and gradients of `C²` functions are closed (`gradient_closed`) |
 | Strong continuity of translations (`StrongContinuity.lean`) | the momentum-space translation group `(U(a)ψ)(p) = e^{iaθ(p)}ψ(p)` is unitary with `U(a+b) = U(a)U(b)` (`phase_norm`, `group_law`) and **strongly continuous on `L²`: `∫‖U(a)ψ − U(a₀)ψ‖² → 0` as `a → a₀`** (`strong_continuity`, `strong_continuity_at`, by dominated convergence), for any spin space and measure |
 | Strong continuity of the Lorentz part (`LorentzContinuity.lean`) | for any jointly continuous one-parameter family `T_s` with `T_0 = id` and any continuous compactly supported wave function whose transforms stay supported in a fixed set of finite measure, **`∫‖ψ∘T_s − ψ‖² dμ → 0` as `s → 0`** (`strong_continuity`, dominated convergence; `pointwise_tendsto`) |
+| Strong continuity from a dense set (`DenseContinuity.lean`) | the `ε/3` argument: for any family of isometries, convergence `U(s)φ → φ` (or `→ Vφ`) on a dense set implies it for every state (`tendsto_of_dense`, `tendsto_of_dense_at`); a one-parameter isometry group continuous at `0` on a dense set is **strongly continuous everywhere** (`continuous_of_dense`). With the density of compactly supported continuous functions in `L²` (Mathlib) this extends `LorentzContinuity.lean` to all of `L²` |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -231,10 +232,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1914 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1917 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 164 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 165 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
