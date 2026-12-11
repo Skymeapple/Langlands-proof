@@ -111,4 +111,5 @@ import FormalPhys.VariableScheme
 import FormalPhys.DiracGeneral
 import FormalPhys.BoltzmannHierarchy
 import FormalPhys.BesselModes
+import FormalPhys.VonNeumannEntropy
 import FormalPhys.Simulate
