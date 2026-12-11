@@ -163,4 +163,5 @@ import FormalPhys.StrongContinuity
 import FormalPhys.LorentzContinuity
 import FormalPhys.DenseContinuity
 import FormalPhys.EnergyCompletion
+import FormalPhys.UnboundedCayley
 import FormalPhys.Simulate
