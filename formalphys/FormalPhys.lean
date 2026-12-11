@@ -131,4 +131,5 @@ import FormalPhys.CharacterOrthogonality
 import FormalPhys.Helicity
 import FormalPhys.MasslessMeasure
 import FormalPhys.DecimalRoundTrip
+import FormalPhys.VariableSobolevAll
 import FormalPhys.Simulate
