@@ -81,7 +81,7 @@ Everything in the "Formalizable next" column is mathematically settled, but the 
   - Kerr Ricci-flatness needs a reflective checker for large polynomial identities.
   - Stone's converse for strongly continuous groups and the unbounded spectral theorem need more domain theory than Mathlib has (the bounded converse, Wielandt–Wintner and symmetric-operator spectra are proved).
   - Coordinate-free Maxwell theory needs differential forms on manifolds (curved spacetime is done in coordinates in `MaxwellCurved.lean`).
-  - Quantum fields on the Fock space as operator-valued distributions need distribution theory (the infinite-mode Fock space itself is built in `FockSpace.lean`).
+  - Quantum fields on the Fock space as operator-valued distributions need distribution theory for test functions on spacetime (the infinite-mode Fock space is built in `FockSpace.lean`; fields smeared with finitely supported mode functions, with the smeared CCR, the c-number field commutator and locality for disjoint supports, are proved in `SmearedFields.lean`).
   - Dirac levels for general `n_r` need confluent hypergeometric functions (`n_r = 0, 1, 2` are proved for all `κ`).
   - The QWZ Chern numbers are computed as the degree of `d̂`; equating the degree with the Berry-curvature integral needs integration and degree theory on `T²`.
   - `Cᵏ` smooth dependence (`k ≥ 2`) needs more ODE theory: differentiability of the variational solution in the initial point. First-order (Fréchet) differentiability of flows on any normed space is proved (`SmoothDependenceND.lean`), as are determinism, Lipschitz dependence and the variational equation.
