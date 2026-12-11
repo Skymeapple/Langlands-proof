@@ -54,4 +54,6 @@ import FormalPhys.Isometry
 import FormalPhys.Tsirelson
 import FormalPhys.Coherent
 import FormalPhys.LiouvilleFlow
+import FormalPhys.Multipole
+import FormalPhys.SpinOrbit
 import FormalPhys.Simulate
