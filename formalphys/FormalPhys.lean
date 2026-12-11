@@ -114,4 +114,5 @@ import FormalPhys.BesselModes
 import FormalPhys.VonNeumannEntropy
 import FormalPhys.InducedRep
 import FormalPhys.LorentzMeasure3
+import FormalPhys.BerryFlux
 import FormalPhys.Simulate
