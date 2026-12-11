@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (884 named theorems)
+## What is proved (889 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -175,6 +175,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Massless invariant measure (`MasslessMeasure.lean`) | `d³p/\|p\|` is invariant under `z`-boosts, with the null line `p⊥ = 0` handled almost everywhere (`massless_invariant`), and the boost action on the massless carrier space is unitary (`massless_unitary`) |
 | Decimal round trip (`DecimalRoundTrip.lean`) | rounding to a finer decimal grid and back returns every binary grid point (`roundtrip`); `10^{q−1} > 2^p` makes the `q`-digit decimal spacing finer than the `p`-bit binary spacing in every binade (`spacing`), so 17 digits round-trip binary64 and 9 round-trip binary32 (`binary64_17`, `binary32_9`, `binary64_roundtrip`), while 16 digits fail the criterion |
 | Variable-coefficient stability in every order (`VariableSobolevAll.lean`) | `‖Lw‖² ≤ 4A⟨w, Lw⟩` (`L_sq_bound`), `L²` stability (`l2_stable`), commutation of the scheme with `Lᵏ` (`Lpow_comm`), and non-increase of every even seminorm `‖Lᵏu‖` and odd energy `⟨Lᵏu, L^{k+1}u⟩` under `2λ max a ≤ 1` (`sobolev_stable`, `sobolev_stable_odd`, `sobolev_stable_iter`) |
+| Nonlinear diffusion schemes (`NonlinearTVD.lean`) | for arbitrary state-dependent face coefficients: the difference evolution (`diff_step`), total variation diminishing under `2λa ≤ 1` (`tvd`, `tvd_iter`, Harten), and `L²` stability (`nonlinear_l2`, `nonlinear_l2_iter`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -202,10 +203,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1644 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1649 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 135 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 136 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 

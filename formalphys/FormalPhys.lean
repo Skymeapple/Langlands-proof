@@ -132,4 +132,5 @@ import FormalPhys.Helicity
 import FormalPhys.MasslessMeasure
 import FormalPhys.DecimalRoundTrip
 import FormalPhys.VariableSobolevAll
+import FormalPhys.NonlinearTVD
 import FormalPhys.Simulate
