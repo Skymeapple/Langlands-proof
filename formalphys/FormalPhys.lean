@@ -43,4 +43,9 @@ import FormalPhys.CurvedFLRW
 import FormalPhys.SSH
 import FormalPhys.KeplerLRL
 import FormalPhys.Coulomb
+import FormalPhys.Gauge
+import FormalPhys.Stone
+import FormalPhys.Perturbations
+import FormalPhys.Spin
+import FormalPhys.SSHEdge
 import FormalPhys.Simulate
