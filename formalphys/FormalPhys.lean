@@ -11,4 +11,5 @@ import FormalPhys.Fields
 import FormalPhys.Hilbert
 import FormalPhys.Fluids
 import FormalPhys.Lagrangian
+import FormalPhys.Riemann
 import FormalPhys.Simulate
