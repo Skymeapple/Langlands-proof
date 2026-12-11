@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (61 named theorems)
+## What is proved (72 named theorems)
 
 | Domain | Theorems |
 |---|---|
@@ -41,6 +41,10 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 | Quantum mechanics (ħ=m=1) | particle in a box: `sin(nπx/L)` vanishes at both walls and has `−ψ''=(nπ/L)²ψ` (`box_eigenstate`); harmonic-oscillator ground state `e^{−x²/2}` has energy ½ (`qho_ground_state`); `e^{−iEt}ψ₀` solves `iψ'=Eψ` and preserves `|ψ|` (`stationary_state`) |
 | Nonlinear dynamics | logistic solution solves `x'=rx(1−x)` (`logistic_solution`); Lotka–Volterra first integral is conserved (`lotka_volterra_invariant`) |
 | Electromagnetism | 1-D vacuum plane wave satisfies Faraday/Ampère (`em_plane_wave`); Coulomb force sign (`coulomb_sign`) |
+| General relativity (`Frontier.lean`, G=c=1) | Schwarzschild horizon at `r=2M`; the static region is exactly `r>2M` (`schwarzschild_horizon`); static clocks run slow, `0<√f<1` (`gravitational_redshift`); photon sphere at `r=3M` (`photon_sphere`) |
+| Gravitation | Kepler's third law for circular orbits (`kepler_third_law`); escape velocity (`escape_velocity`) |
+| Statistical mechanics | Boltzmann probabilities sum to 1 (`boltzmann_normalized`); two-level mean energy lies in `[0, ε/2)` (`two_level_energy`); Boyle's law (`boyle`) |
+| Optics | total internal reflection: no refracted ray when `n₁ sin θ₁ > n₂` (`total_internal_reflection`); thin lens at `2f` images at `2f` with magnification `−1` (`thin_lens_2f`) |
 | Category / simulation | `comp_assoc`, `id_comp`, `comp_id`, `run_comp`, `connectable_trans`; the array-based runner equals the mathematical iterate (`Grid.run_eq_iterate`) |
 
 ## Verified simulation
@@ -56,15 +60,16 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 | Heat FTCS, r=0.6, 500 steps | values grow to about ±3.6·10⁷¹ | `heat_unstable` (r > 1/2) |
 | 20 successive 0.9c boosts, over ℚ | w < 1, with 1 − w ≈ 2⁻⁸³ | `velocity_addition_subluminal` |
 | Lorentz boost β=3/5 of event (t,x)=(7,2), over ℚ | interval 45 → 45 | `lorentz_interval` |
+| Circular orbits r = 1, 4, 9, 25 (GM=1), over ℚ | (T/2π)²/r³ = 1, 1, 1, 1 | `kepler_third_law` |
 
 ## Verification status
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 174 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 185 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 9 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 10 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
@@ -82,11 +87,11 @@ The goal says "a comprehensive simulation of all physical phenomena". That is no
 What FormalPhys provides:
 
 - a sound, extensible architecture: dimension-typed quantities, a category of admissible laws, certified composites, automatic axiom audit, and verified runners;
-- proved, executable instances across classical mechanics, numerical integration, diffusion, waves, beams, circuits, equilibrium thermodynamics, special relativity, basic quantum mechanics, nonlinear population dynamics and electromagnetism.
+- proved, executable instances across classical mechanics, numerical integration, diffusion, waves, beams, circuits, equilibrium thermodynamics, special relativity, basic quantum mechanics, nonlinear population dynamics, electromagnetism, Schwarzschild gravity, statistical mechanics and optics.
 
 Out of scope:
 
-- quantum mechanics and relativity beyond the basic results above (no Hilbert-space operator theory, no general relativity, no QFT);
+- quantum mechanics and relativity beyond the basic results above (no Hilbert-space operator theory, no Einstein field equations or curvature beyond the Schwarzschild results above, no QFT);
 - turbulence and general nonlinear PDEs (only ODE-level nonlinear dynamics is covered);
 - general error and convergence theorems for discretisations (beyond the stability results above);
 - floating-point round-off. Theorems are over ℝ (and ℚ); the `Float` runs are evidence, not proofs about IEEE arithmetic.

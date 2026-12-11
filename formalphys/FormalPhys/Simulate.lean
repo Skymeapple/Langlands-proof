@@ -86,4 +86,8 @@ an event is preserved exactly, as `lorentz_interval` proves. -/
 #eval let (g, b, t, x) := ((5/4 : ℚ), (3/5 : ℚ), (7 : ℚ), (2 : ℚ));
   ((g * (t - b * x))^2 - (g * (x - b * t))^2, t^2 - x^2)
 
+/- Kepler's third law over ℚ (G M = 1): for circular orbits with v² = 1/r, the ratio
+T²/r³ (with T/(2π) = r/v) is the same at every radius, as `kepler_third_law` proves. -/
+#eval [1, 4, 9, 25].map fun (r : ℚ) => let v := 1 / r.sqrt; (r / v) ^ 2 / r ^ 3
+
 end FormalPhys
