@@ -138,4 +138,5 @@ import FormalPhys.Klein
 import FormalPhys.Subadditivity
 import FormalPhys.StoneContinuous
 import FormalPhys.ErnstKerr
+import FormalPhys.LiouvilleQuadratic
 import FormalPhys.Simulate
