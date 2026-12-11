@@ -117,4 +117,5 @@ import FormalPhys.LorentzMeasure3
 import FormalPhys.BerryFlux
 import FormalPhys.GaugeUnification
 import FormalPhys.ScalarUnitary
+import FormalPhys.SobolevH10
 import FormalPhys.Simulate
