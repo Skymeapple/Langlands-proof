@@ -124,4 +124,5 @@ import FormalPhys.IEEERemConv
 import FormalPhys.VariableSobolev
 import FormalPhys.SpinUnitary
 import FormalPhys.RotationMeasure
+import FormalPhys.ModeNormalization
 import FormalPhys.Simulate
