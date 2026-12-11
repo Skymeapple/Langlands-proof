@@ -100,4 +100,5 @@ import FormalPhys.ChiralEdge
 import FormalPhys.EntanglementRenyi
 import FormalPhys.HeatSobolev
 import FormalPhys.LaxMilgram
+import FormalPhys.RGThreeLoop
 import FormalPhys.Simulate
