@@ -76,8 +76,17 @@ The columns are:
 
 Everything in the "Formalizable next" column is mathematically settled, but the items differ greatly in size:
 
-- **Within reach of this library's methods:** none remaining from the earlier list. Continuous-PDE energy laws, the SU(3) decuplet and the Liouville Jacobian formula are now proved. The next tier needs infrastructure that this Mathlib version lacks or is very large (below).
-- **Needs new infrastructure:** Kerr Ricci-flatness needs a reflective checker for large polynomial identities. Unbounded operators and the converse of Stone's theorem need domain theory not yet in Mathlib. Hodge-star Maxwell needs differential forms on manifolds.
+- **Within reach of this library's methods:** none left from earlier lists. Proved since: continuous heat and wave energy laws, the Liouville Jacobian formula, the SU(3) adjoint, sextet, antitriplet and decuplet, the colour-singlet baryon, the circular Dirac levels, Yukawa structure and CKM unitarity, one-loop running, operator-norm Lax equivalence, inflationary modes and tilt, the multi-mode Fock algebra, SU(2) Weyl characters, and QWZ gap closing.
+- **Needs new infrastructure:**
+  - Kerr Ricci-flatness needs a reflective checker for large polynomial identities.
+  - Unbounded operators and the converse of Stone's theorem need domain theory not yet in Mathlib.
+  - Hodge-star Maxwell needs differential forms on manifolds.
+  - The infinite-mode Fock space needs a Hilbert-space tensor-algebra construction.
+  - Dirac levels with radial nodes need confluent hypergeometric functions.
+  - QWZ Chern numbers need Brillouin-zone integrals of Berry curvature.
+  - Flows' dependence on initial data needs ODE smooth-dependence theorems.
+  - Sobolev weak solutions need Sobolev spaces.
+  - Bit-level IEEE 754 needs a floating-point semantics library.
 - **Research-scale formalizations (multi-month projects even for experts):** the Peierls argument (contour combinatorics on ℤ²), quantum strong subadditivity (Lieb's concavity), the Penrose singularity theorem (Lorentzian causality theory), Arnold–Liouville and KAM, the Wightman axioms and 2-D constructive QFT, and Wigner's classification.
 
 ## 4. How a new area joins the framework
