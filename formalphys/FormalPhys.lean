@@ -153,4 +153,5 @@ import FormalPhys.Cayley
 import FormalPhys.ReductionOfOrder
 import FormalPhys.MaxwellFree
 import FormalPhys.LinearFlow
+import FormalPhys.ChargeConservation
 import FormalPhys.Simulate
