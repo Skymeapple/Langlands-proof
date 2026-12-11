@@ -145,4 +145,6 @@ import FormalPhys.BerryProjector
 import FormalPhys.ArakiLieb
 import FormalPhys.PeierlsIsoperimetric
 import FormalPhys.DecimalShortest
+import FormalPhys.PoincareSquare
+import FormalPhys.PenroseTopology
 import FormalPhys.Simulate
