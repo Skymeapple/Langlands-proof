@@ -82,4 +82,7 @@ import FormalPhys.FloatRound
 import FormalPhys.Winding
 import FormalPhys.QWZChern
 import FormalPhys.DiracNodes2
+import FormalPhys.CMBBaryon
+import FormalPhys.SlowRoll
+import FormalPhys.RGTwo
 import FormalPhys.Simulate
