@@ -22,17 +22,17 @@ open Matrix BigOperators Finset
 
 namespace FormalPhys.Klein
 
-variable {n : ℕ}
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- `diag` of a real vector as a complex matrix. -/
-noncomputable def dg (p : Fin n → ℝ) : Matrix (Fin n) (Fin n) ℂ := diagonal fun i => (p i : ℂ)
+noncomputable def dg (p : ι → ℝ) : Matrix (ι) (ι) ℂ := diagonal fun i => (p i : ℂ)
 
 /-- A Hermitian matrix with spectral data `(U, p)`. -/
-noncomputable def herm (U : Matrix (Fin n) (Fin n) ℂ) (p : Fin n → ℝ) :
-    Matrix (Fin n) (Fin n) ℂ := U * dg p * Uᴴ
+noncomputable def herm (U : Matrix (ι) (ι) ℂ) (p : ι → ℝ) :
+    Matrix (ι) (ι) ℂ := U * dg p * Uᴴ
 
 /-- **Trace formula** in the overlap matrix `W = U*V`. -/
-theorem trace_formula (U V : Matrix (Fin n) (Fin n) ℂ) (p l : Fin n → ℝ) :
+theorem trace_formula (U V : Matrix (ι) (ι) ℂ) (p l : ι → ℝ) :
     trace (herm U p * herm V l) =
       ∑ i, ∑ j, (p i : ℂ) * l j * (Complex.normSq ((Uᴴ * V) i j) : ℂ) := by
   unfold herm
@@ -52,7 +52,7 @@ theorem trace_formula (U V : Matrix (Fin n) (Fin n) ℂ) (p l : Fin n → ℝ) :
   ring
 
 /-- Rows of the overlap matrix of two unitaries sum to one. -/
-theorem row_sum {U V : Matrix (Fin n) (Fin n) ℂ} (hU : Uᴴ * U = 1) (hV : V * Vᴴ = 1) (i : Fin n) :
+theorem row_sum {U V : Matrix (ι) (ι) ℂ} (hU : Uᴴ * U = 1) (hV : V * Vᴴ = 1) (i : ι) :
     ∑ j, Complex.normSq ((Uᴴ * V) i j) = 1 := by
   have hW : (Uᴴ * V) * (Uᴴ * V)ᴴ = 1 := by
     rw [conjTranspose_mul, conjTranspose_conjTranspose]
@@ -78,12 +78,12 @@ theorem log_ineq {p q : ℝ} (hp : 0 ≤ p) (hq : 0 < q) :
     linarith
 
 /-- The quantum relative entropy `Tr ρ (log ρ − log σ)` in spectral form. -/
-noncomputable def relEnt (U : Matrix (Fin n) (Fin n) ℂ) (p : Fin n → ℝ)
-    (V : Matrix (Fin n) (Fin n) ℂ) (q : Fin n → ℝ) : ℝ :=
+noncomputable def relEnt (U : Matrix (ι) (ι) ℂ) (p : ι → ℝ)
+    (V : Matrix (ι) (ι) ℂ) (q : ι → ℝ) : ℝ :=
   (trace (herm U p * herm U (fun i => Real.log (p i))) -
     trace (herm U p * herm V (fun j => Real.log (q j)))).re
 
-lemma trace_re (U V : Matrix (Fin n) (Fin n) ℂ) (p l : Fin n → ℝ) :
+lemma trace_re (U V : Matrix (ι) (ι) ℂ) (p l : ι → ℝ) :
     (trace (herm U p * herm V l)).re = ∑ i, ∑ j, p i * l j * Complex.normSq ((Uᴴ * V) i j) := by
   rw [trace_formula]
   have : ∑ i, ∑ j, (p i : ℂ) * l j * (Complex.normSq ((Uᴴ * V) i j) : ℂ) =
@@ -92,13 +92,13 @@ lemma trace_re (U V : Matrix (Fin n) (Fin n) ℂ) (p l : Fin n → ℝ) :
 
 /-- **Klein's inequality**: the relative entropy of two density matrices with equal trace
 is non-negative, whether or not they commute. -/
-theorem klein {U V : Matrix (Fin n) (Fin n) ℂ} {p q : Fin n → ℝ}
+theorem klein {U V : Matrix (ι) (ι) ℂ} {p q : ι → ℝ}
     (hU : Uᴴ * U = 1) (hV : V * Vᴴ = 1) (hp : ∀ i, 0 ≤ p i) (hq : ∀ j, 0 < q j)
     (hsum : ∑ i, p i = ∑ j, q j) : 0 ≤ relEnt U p V q := by
   have hUU : U * Uᴴ = 1 := mul_eq_one_comm.mp hU
   unfold relEnt
   rw [Complex.sub_re, trace_re, trace_re, hU]
-  have hdiag : ∀ i, ∑ j, p i * Real.log (p j) * Complex.normSq ((1 : Matrix (Fin n) (Fin n) ℂ) i j)
+  have hdiag : ∀ i, ∑ j, p i * Real.log (p j) * Complex.normSq ((1 : Matrix (ι) (ι) ℂ) i j)
       = p i * Real.log (p i) := fun i => by
     rw [sum_eq_single i]
     · simp
