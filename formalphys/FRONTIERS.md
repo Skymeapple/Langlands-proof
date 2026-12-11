@@ -43,7 +43,7 @@ These domains are instances of the one structure:
 
 The other modules feed this layer:
 
-- **Theorem-level results:** `Lagrangian.lean` (Noether energy for any Lagrangian, conservation of any Hamiltonian), `Hilbert.lean` (spectral facts, uncertainty, Born rule), `Riemann.lean`/`Einstein.lean` (curvature from the metric), and the domain modules.
+- **Theorem-level results:** `Lagrangian.lean` (Noether energy for any Lagrangian, conservation of any Hamiltonian), `Hilbert.lean` (spectral facts, uncertainty, Born rule), `Riemann.lean`/`Einstein.lean` (curvature from the metric; 4-D Ricci-flatness of Schwarzschild), and the domain modules.
 - **Dimensional consistency:** `Units.lean` (dimension-typed quantities).
 - **Mechanism composition:** `Mechanism.lean` (FormalGen's category of laws).
 
@@ -63,7 +63,7 @@ The columns are:
 | Thermodynamics and statistical mechanics | Carnot bounds, isothermal work and entropy, Boltzmann normalization, two-level system | Ising model on finite lattices, Peierls argument, Gibbs variational principle | the second law from microscopic dynamics (ergodicity); 3-D Ising critical exponents |
 | Electromagnetism | Coulomb sign, 1-D and 3-D vacuum plane waves, Poynting conservation | Maxwell in differential-form language, gauge invariance, multipole expansion | radiation reaction of point charges (Abraham–Lorentz pathologies) |
 | Special relativity | interval invariance, velocity addition, E²−p²=m², time dilation | the Lorentz group as a Mathlib group, relativistic collisions | — |
-| General relativity | Schwarzschild horizon, redshift, photon sphere; curvature from the metric (2-D); 4-D Ricci-flatness of Schwarzschild in progress (`Einstein.lean`) | Kerr and FLRW metrics, Friedmann equations, geodesic equation, Penrose singularity theorem | weak and strong cosmic censorship; Kerr nonlinear stability is only recently proved (very long) |
+| General relativity | Schwarzschild horizon, redshift, photon sphere; curvature from the metric (2-D); Schwarzschild solves the 4-D vacuum Einstein equations, with all 16 Ricci components computed from the general formulas (`Einstein.lean`) | Kerr and FLRW metrics, Friedmann equations, geodesic equation, Penrose singularity theorem | weak and strong cosmic censorship; Kerr nonlinear stability is only recently proved (very long) |
 | Quantum mechanics | Hilbert-space spectral facts, Robertson uncertainty, Born rule, unitarity, Pauli algebra, box and oscillator eigenstates | unbounded self-adjoint operators, Stone's theorem, hydrogen spectrum, no-cloning | the measurement problem, which is a question of interpretation, not a theorem |
 | Quantum information | (uses Hilbert-space layer) | no-cloning, teleportation identity, entropy inequalities | quantum advantage separations (complexity theory) |
 | Quantum field theory | free Klein–Gordon mass shell, U(1) phase symmetry | free fields on Fock space, Wightman axioms, 2-D constructive models | **Yang–Mills existence and mass gap (Millennium Prize)**; construction of interacting 4-D QFT |

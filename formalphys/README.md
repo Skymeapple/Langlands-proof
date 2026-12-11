@@ -24,7 +24,9 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (117 named theorems)
+## What is proved (149 named theorems)
+
+The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
 | Domain | Theorems |
 |---|---|
@@ -53,6 +55,8 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 | Navier–Stokes exact solutions (`Fluids.lean`) | plane Poiseuille flow (no-slip, `μu''=−G`, `poiseuille`); Couette flow (`couette`); the Taylor–Green vortex is incompressible (`tg_incompressible`) and satisfies the x-momentum equation (`tg_momentum_x`), with every partial derivative proved (`tg_u_t`, `tg_u_x`, `tg_u_xx`, `tg_u_y`, `tg_u_yy`, `tg_v_y`, `tg_p_x`) |
 | Surface curvature | for `ds²=dr²+g²dθ²`, `K=−g''/g` (`gaussK`, **derived** in `Riemann.lean`): sphere `K=1/R²` (`sphere_curvature`), plane `K=0` (`plane_curvature`), hyperbolic plane `K=−1` (`hyperbolic_curvature`) |
 | Riemann curvature from the metric (`Riemann.lean`) | metric, inverse (`metric_inverse`), Christoffel symbols from the general index formula (`christoffel_011`, `christoffel_101`, `christoffel_110`, `christoffel_zero`), their radial derivative (`d_christoffel_011`), the Riemann tensor from its general formula (`riemann_0101`: `R⁰₁₀₁ = −g g''`), and the Gaussian curvature `R₀₁₀₁/det g = −g''/g` (`gaussian_curvature`); end-to-end, the unit sphere has curvature 1 (`unit_sphere_from_metric`) |
+| 4-D general relativity (`Einstein.lean`) | from the general index formulas (inverse-metric derivative, Christoffel symbols and their derivatives, Riemann, Ricci) applied to the Schwarzschild metric's values and first and second derivatives at an arbitrary point: all 16 Ricci components vanish for `f = 1−2M/r` (`schwarzschild_ricci_flat`), so `G_μν = 0`; Christoffel tables proved entry by entry (`dgi_eq`, `Γ_eq`, `dΓ_eq`, `ricci_eq`); the derivative values are checked by `HasDerivAt` (`lapse_derivs`, `g_rr_derivs`, `g_φφ_derivs`) |
+| Unified foundation (`Foundation.lean`) | one `Theory` structure (state space, time, flow with the composition law); conservation laws, symmetries, theory morphisms (a category, with pullback of conserved quantities), coupling (additive conserved quantities), and discrete criteria for conservation, dissipation and symmetry; instances: symplectic integration, periodic heat, numerical decay, free motion with Galilean symmetry, quantum phase evolution with probability conservation and U(1) symmetry |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
 | Category / simulation | `comp_assoc`, `id_comp`, `comp_id`, `run_comp`, `connectable_trans`; the array-based runner equals the mathematical iterate (`Grid.run_eq_iterate`) |
@@ -77,10 +81,10 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 248 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 352 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 15 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 17 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
@@ -102,7 +106,7 @@ What FormalPhys provides:
 
 Out of scope:
 
-- quantum mechanics and relativity beyond the basic results above (bounded algebraic operator theory on arbitrary Hilbert spaces, but no unbounded operators, spectral theorem for them, or Stone's theorem; the Einstein equations only in the reduced static spherical form; the Riemann tensor is computed from its general index formula, but only for 2-D rotationally symmetric metrics (not 4-D spacetimes, and not the Einstein tensor); free fields only, no interacting or quantized QFT);
+- quantum mechanics and relativity beyond the basic results above (bounded algebraic operator theory on arbitrary Hilbert spaces, but no unbounded operators, spectral theorem for them, or Stone's theorem; 4-D vacuum Einstein equations verified for Schwarzschild at a point from its 2-jet, but no general tensor calculus on manifolds, no Kerr or cosmological metrics, no singularity theorems; free fields only, no interacting or quantized QFT);
 - turbulence and general nonlinear PDEs (covered: nonlinear ODEs and the exactly linearisable viscous Burgers equation; no existence/regularity theory, e.g. Navier–Stokes; only exact classical solutions are verified);
 - general error and convergence theorems for discretisations (beyond the stability results above);
 - floating-point round-off. Theorems are over ℝ (and ℚ); the `Float` runs are evidence, not proofs about IEEE arithmetic.
