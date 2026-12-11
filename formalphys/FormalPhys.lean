@@ -154,4 +154,5 @@ import FormalPhys.ReductionOfOrder
 import FormalPhys.MaxwellFree
 import FormalPhys.LinearFlow
 import FormalPhys.ChargeConservation
+import FormalPhys.CirclePeterWeyl
 import FormalPhys.Simulate
