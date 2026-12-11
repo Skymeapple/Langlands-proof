@@ -24,4 +24,9 @@ import FormalPhys.IsingChain
 import FormalPhys.Hydrogen
 import FormalPhys.Kerr
 import FormalPhys.LaxEquivalence
+import FormalPhys.Anomalies
+import FormalPhys.LorentzGroup
+import FormalPhys.Gibbs
+import FormalPhys.Teleportation
+import FormalPhys.Geodesics
 import FormalPhys.Simulate

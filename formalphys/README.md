@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (207 named theorems)
+## What is proved (233 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -67,6 +67,11 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Hydrogen atom (`Hydrogen.lean`) | for **every** `n`, `u = rⁿe^{−r/n}` (`l = n−1`) solves the radial Schrödinger equation with `Eₙ = −1/(2n²)` (`bohr_level`, derivatives by `HasDerivAt`); the 2s state has the same energy as 2p (`two_s_state`); Rydberg formula (`rydberg`) |
 | Kerr black holes (`Kerr.lean`) | horizons `r± = M ± √(M²−a²)` (`horizons_are_roots`); no horizon when `a² > M²` (`overspinning_no_horizon`); horizon identity and angular velocity; ergosurface is where `g_tt = 0` and encloses the horizon (`ergosurface_gtt_zero`, `ergosphere_outside_horizon`); irreducible mass `≥ M/√2`, so ≤ 29% is extractable (`irreducible_mass`); Schwarzschild and extremal limits. Ricci-flatness of Kerr is **not** proved |
 | Lax equivalence (`LaxEquivalence.lean`) | telescoping estimate `|aⁿ−bⁿ| ≤ nMⁿ⁻¹|a−b|` (`pow_sub_pow_le`); consistency + stability ⇒ global error `≤ nKh²e^{Ch(n−1)}` (`lax_bound`); forward Euler global error `≤ k²T²/n` (`euler_global_error`) |
+| Standard Model anomalies (`Anomalies.lean`) | the observed hypercharges cancel `U(1)³`, gravitational, `SU(3)²U(1)`, `SU(2)²U(1)`, `SU(3)³` and Witten anomalies (`sm_anomaly_free`, `su3_cubed_and_witten`); **conversely, anomaly cancellation forces the hypercharges** given `Y(eᶜ)=1` (`hypercharges_forced`), giving charges in thirds and exactly neutral atoms (`charges`, `hadron_charges`) |
+| Lorentz group (`LorentzGroup.lean`) | boosts preserve the Minkowski metric (`boost_preserves_metric`), compose by adding rapidities (`boost_add`) and form a homomorphic image of `(ℝ,+)` (`boostHom`); determinant 1; velocity composition `tanh(η+ζ)` (`velocity_composition`) |
+| Gibbs variational principle (`Gibbs.lean`) | Gibbs' inequality (relative entropy ≥ 0, `gibbs_inequality`); every distribution has free energy `≥ −β⁻¹ log Z` (`variational`), attained by the Boltzmann distribution (`gibbs_minimizes`) |
+| Quantum teleportation (`Teleportation.lean`) | for all four Bell outcomes, Bob's corrected state is the input state (`teleport`), each outcome with probability 1/4 (`outcome_probability`) |
+| Schwarzschild geodesics (`Geodesics.lean`) | effective potential and its derivatives by `HasDerivAt` (`V_deriv`, `V1_deriv`); circular orbits (`circular_orbit`); **ISCO at r = 6M** with `V' = V'' = 0` (`isco`); ISCO energy `E² = 8/9` (`isco_energy`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
 | Category / simulation | `comp_assoc`, `id_comp`, `comp_id`, `run_comp`, `connectable_trans`; the array-based runner equals the mathematical iterate (`Grid.run_eq_iterate`) |
@@ -93,10 +98,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 427 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 483 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 27 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 32 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
