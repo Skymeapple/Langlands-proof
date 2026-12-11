@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (523 named theorems)
+## What is proved (528 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -119,6 +119,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Strong subadditivity (`StrongSubadditivity.lean`) | `H(ABC) + H(B) ≤ H(AB) + H(BC)` for every tripartite distribution with positive marginals (`strong_subadditivity`), via Gibbs' inequality against `p(ab)p(bc)/p(b)` (`q_sum`); this is quantum SSA for commuting states |
 | Unbounded operators (`Unbounded.lean`) | Wielandt–Wintner: in any nontrivial real normed algebra `AB − BA ≠ 1` (`no_bounded_ccr`, via `[A,Bⁿ⁺¹] = (n+1)Bⁿ`), so `[x,p] = iħ` forces unbounded operators; for partially defined symmetric operators, eigenvalues are real (`eigenvalue_real`), eigenvectors of distinct eigenvalues are orthogonal (`eigenvectors_orthogonal`), expectations are real (`expectation_real`); self-adjoint ⇒ symmetric and densely defined (`selfAdjoint_symmetric`) |
 | Peierls argument, quantitative core (`Peierls.lean`) | non-backtracking walks with `n+1` steps on ℤ² number exactly `4·3ⁿ` (`walks_card`, via an explicit equivalence `extend`); the contour sum `Σ L(3e^{−2β})ᴸ ≤ 4/9` once `e^{−2β} ≤ 1/12` (`peierls_sum`), i.e. for `β ≥ ln12/2` (`threshold`); given the geometric contour estimate, `P(σ₀ = −) < ½` uniformly in volume (`peierls`) |
+| CMB acoustic peaks and Sachs–Wolfe (`CMB.lean`) | the tight-coupling oscillator `Θ'' + ω²Θ = −ω²Ψ` is solved by `(Θ₀+Ψ)cos ωη − Ψ` (`acoustic_solution`), uniquely, by energy conservation (`acoustic_unique`); `Θ+Ψ` is extremal at last scattering iff `ks = nπ` (`peak_condition`), so the peaks are harmonic `1:2:3` (`peak_ratios`); `ΔT/T = Ψ/3` for adiabatic modes (`sachs_wolfe`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -146,10 +147,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 966 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 972 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 79 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 80 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
