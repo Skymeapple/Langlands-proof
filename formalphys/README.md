@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (959 named theorems)
+## What is proved (965 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -187,6 +187,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Two-band Berry curvature (`BerryProjector.lean`) | Pauli algebra `[a·σ, b·σ] = 2i (a×b)·σ`, `Tr((u·σ)(v·σ)) = 2u·v` (`pauli_comm`, `pauli_trace`); the projector `P = (1 − n·σ)/2` has entrywise derivative `−(∂n·σ)/2` (`hasDerivAt_P`), so the projector-form curvature `i Tr(P[∂ₓP, ∂ᵧP]) = ½ n·(∂ₓn × ∂ᵧn)` (`berry_curvature`): the Berry curvature is half the solid-angle density of `n`, justifying the triple-product formula used in `BerryFlux.lean` |
 | Araki–Lieb inequality (`ArakiLieb.lean`) | `Tr((XY)^{k+1}) = Tr((YX)^{k+1})` for rectangular `X, Y` (`trace_pow_comm`); by Lagrange interpolation on the joint spectrum, `Σ f(pᵢ) = Σ f(qⱼ)` for the spectra of `XX*` and `X*X` and **every** `f` with `f(0) = 0` (`spectral_sum_eq`); the marginals of a pure state are `MM*` and `(M*M)ᵀ` (`ptraceB_pure`, `ptraceA_pure`), so all spectral entropies of the two halves agree (`spectral_pure`, `entropy_pure`); purification plus non-commuting subadditivity gives the triangle inequality `S(B) − S(A) ≤ S(AB)` (`araki_lieb`) |
 | Peierls droplet bound (`PeierlsIsoperimetric.lean`) | for a finite `S ⊂ ℤ²`, boundary bonds counted from inside by direction; every occupied row (column) carries a left and right (upper and lower) boundary bond, so `\|∂S\| ≥ 2(R + C)` (`boundary_ge`), with `\|S\| ≤ R·C` (`card_le_rows_cols`), giving the discrete isoperimetric inequality `16\|S\| ≤ \|∂S\|²` (`isoperimetric`): a droplet of `n` flipped spins costs energy at least `8J√n`; every nonempty droplet has at least 4 boundary bonds (`boundary_ge_four`); the 3×3 square has 12, so the bound is sharp (`square_example`) |
+| Shortest decimal printing (`DecimalShortest.lean`) | specification of Ryū/Grisu-style output: if `hi − lo ≥ u > 0`, some multiple `n·u` lies in `[lo, hi]` (`exists_multiple`); fitting exponents are downward closed (`fits_mono`) and bounded for `0 < lo` (`not_fits_of_large`), so for every positive rounding interval **a greatest exponent `k` with a multiple of `10^k` in `[lo, hi]` exists** (`shortest_exists`): the shortest output is well defined; when `10^k > hi − lo` its digit string is unique (`shortest_unique_digits`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -214,10 +215,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1758 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1765 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 147 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 148 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
