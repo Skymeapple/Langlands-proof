@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (1041 named theorems)
+## What is proved (1043 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -198,6 +198,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Linear systems (`LinearFlow.lean`) | for `x' = Ax` with `A` a bounded operator on any Banach space (finite ODE systems included): `exp(tA)x₀` solves it (`flow_solves`, `flow_zero`), **every solution equals it** (`unique`, since `exp(−tA)x(t)` is constant), the flow is a group (`flow_group`), and it is **`Cᵏ` in the initial data for every `k`** (`flow_contDiff`) with derivative the variational solution `exp(tA)` (`flow_fderiv`) |
 | Charge conservation (`ChargeConservation.lean`) | on any normed space with a frame `e_μ` (no metric needed): for an antisymmetric `C²` field strength `F^{μν}`, its first and second derivatives are antisymmetric (`fderiv_antisymm`, `fderiv2_antisymm`), and the current defined by the inhomogeneous Maxwell equations `J^ν = ∂_μF^{μν}` (`current`, `div_current`) is **conserved, `∂_νJ^ν = 0`** (`charge_conservation`) |
 | Peter–Weyl for `U(1)` (`CirclePeterWeyl.lean`) | the characters `χ_n` of the circle group are homomorphisms (`char_mul`, `char_zero`) with fusion `χ_mχ_n = χ_{m+n}` (`char_tensor`), duals `χ_{−n} = χ̄_n` (`char_dual`) and `\|χ_n\| = 1` (`char_unitary`); they are orthonormal for Haar measure (`schur_orthonormal`), form a Hilbert basis of `L²` (`peter_weyl`, `expansion`), and satisfy Plancherel (`plancherel`) |
+| Strong subadditivity for pure states (`PureSSA.lean`) | for a pure state on `A ⊗ B ⊗ C` (`S(ABC) = 0`), Schmidt symmetry gives `S(AB) = S(C)`, `S(BC) = S(A)` (via `marginal_A`, `marginal_C`) and `S(B) = S(AC)`, so non-commuting subadditivity on `AC` yields **`S(AB) + S(BC) ≥ S(B) + S(ABC)`** (`pure_ssa`), for faithful `A` and `C` marginals |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -225,10 +226,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1868 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1871 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 158 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 159 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
