@@ -159,4 +159,6 @@ import FormalPhys.PureSSA
 import FormalPhys.InducedUnitary
 import FormalPhys.InducedGroupLaw
 import FormalPhys.PoincareLemma
+import FormalPhys.StrongContinuity
+import FormalPhys.LorentzContinuity
 import FormalPhys.Simulate
