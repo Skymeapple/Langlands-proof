@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (487 named theorems)
+## What is proved (497 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -113,6 +113,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Running couplings (`RunningCoupling.lean`) | one-loop `α' = −2bα²` is solved by `α₀/(1+2bα₀t)` (`solves`), which is the unique positive solution (`unique`); asymptotic freedom `α → 0` for `b > 0` (`asymptotic_freedom`); a Landau pole for `b < 0` (`landau_pole`); dimensional transmutation: `Λ = μe^{−1/(2bα(μ))}` is scale-independent (`lambda_invariant`) |
 | 2-D Chern insulator (`QWZ.lean`) | Qi–Wu–Zhang `H(k) = d(k)·σ`: `H² = \|d\|²` (`H_sq`), bands `±\|d\|` (`band_eigen`); the gap closes somewhere in the Brillouin zone iff `m ∈ {−2, 0, 2}` (`gap_closes_iff`), at the Dirac points `(0,0)`, `(0,π)`, `(π,0)`, `(π,π)` (`dirac_points`), the only places where the integer Chern number can change |
 | Dirac states with a radial node (`DiracNodes.lean`) | for every `κ` (`2s₁/₂, 2p₁/₂, 3p₃/₂, …`), `G, F = r^γe^{−λr}(linear)` solve both radial Dirac–Coulomb equations at the Sommerfeld energy `E = m/√(1 + (Zα)²/(1+γ)²)` (`radial_dirac_node`, `E_sommerfeld`); the coefficient identities have explicit `linear_combination` certificates (`coeffs`; generator in `tools/dirac_node_certificates.py`); the solution is non-trivial (`A0_ne_zero`) |
+| Maxwell in form language (`MaxwellForms.lean`) | Levi-Civita symbol and Hodge star `(⋆F)_{μν} = ½ε_{μνρσ}F^{ρσ}` on Minkowski space; `⋆F(E,B) = F(−B,E)`, i.e. electric–magnetic duality (`hodge_Fm`, `dual_electric`); `⋆⋆ = −1` on 2-forms (`hodge_hodge`); invariants `½F·F = B² − E²` and `¼F·⋆F = E·B` (`invariant_FF`, `invariant_FdualF`); mixed partials commute (`pd_comm`); the inhomogeneous equations `J^ν = ∂_μF^{μν}` force charge conservation `∂_νJ^ν = 0`, i.e. `d(⋆J) = dd⋆F = 0` (`charge_conservation`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -140,10 +141,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 910 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 930 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 73 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 74 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 

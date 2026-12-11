@@ -70,4 +70,5 @@ import FormalPhys.WeylCharacter
 import FormalPhys.RunningCoupling
 import FormalPhys.QWZ
 import FormalPhys.DiracNodes
+import FormalPhys.MaxwellForms
 import FormalPhys.Simulate
