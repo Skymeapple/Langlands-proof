@@ -12,4 +12,6 @@ import FormalPhys.Hilbert
 import FormalPhys.Fluids
 import FormalPhys.Lagrangian
 import FormalPhys.Riemann
+import FormalPhys.Einstein
+import FormalPhys.Foundation
 import FormalPhys.Simulate

@@ -120,7 +120,7 @@ set_option maxHeartbeats 1000000 in
 theorem dgi_eq (l a d : Fin 4) :
     (schwJet f f' f'' r s c).dgi l a d = dgiS f f' f'' r s c l a d := by
   fin_cases l <;> fin_cases a <;> fin_cases d <;>
-    simp [Jet.dgi, schwJet, dgiS, Fin.sum_univ_four] <;> field_simp <;> first | ring1 | simp
+    simp [Jet.dgi, schwJet, dgiS, Fin.sum_univ_four] <;> field_simp <;> first | ring1 | (left; ring1)
 
 set_option maxHeartbeats 1000000 in
 theorem Γ_eq (a b k : Fin 4) :
