@@ -66,4 +66,5 @@ import FormalPhys.Yukawa
 import FormalPhys.LaxEquivalence
 import FormalPhys.Inflation
 import FormalPhys.FockModes
+import FormalPhys.WeylCharacter
 import FormalPhys.Simulate

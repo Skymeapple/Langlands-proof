@@ -133,4 +133,58 @@ theorem scale_invariant (H : ℝ) (hk : 0 < k) :
   filter_upwards [self_mem_nhdsWithin] with τ hτ
   exact (power H hk τ hτ).symm
 
+/-! ## Slow roll: the spectral tilt `n_s − 1 = 3 − 2ν`
+
+Away from exact de Sitter the mode equation becomes `v'' + (k² − (ν² − ¼)/τ²) v = 0`.
+De Sitter is `ν = 3/2`. -/
+
+/-- **Scale covariance:** if `f` solves `f'' + (1 − c/x²) f = 0`, then `v(τ) = f(kτ)/√k`
+solves `v'' + (k² − c/τ²) v = 0`. Every mode is the same profile in the variable `kτ`. -/
+theorem scale_covariance (c : ℝ) (f f' f'' : ℝ → ℝ) (hk : 0 < k)
+    (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
+    (hode : ∀ x, x ≠ 0 → f'' x + (1 - c / x ^ 2) * f x = 0) (τ : ℝ) (hτ : τ ≠ 0) :
+    HasDerivAt (fun τ => f (k * τ) / Real.sqrt k) (k * f' (k * τ) / Real.sqrt k) τ ∧
+    HasDerivAt (fun τ => k * f' (k * τ) / Real.sqrt k) (k ^ 2 * f'' (k * τ) / Real.sqrt k) τ ∧
+    k ^ 2 * f'' (k * τ) / Real.sqrt k + (k ^ 2 - c / τ ^ 2) * (f (k * τ) / Real.sqrt k) = 0 := by
+  have hl : ∀ x, HasDerivAt (fun τ : ℝ => k * τ) k x := fun x => by
+    simpa using (hasDerivAt_id x).const_mul k
+  refine ⟨?_, ?_, ?_⟩
+  · have := ((hf (k * τ)).comp τ (hl τ)).div_const (Real.sqrt k)
+    convert this using 1; ring
+  · have := (((hf' (k * τ)).comp τ (hl τ)).const_mul k).div_const (Real.sqrt k)
+    convert this using 1; ring
+  · have h := hode (k * τ) (mul_ne_zero hk.ne' hτ)
+    have hs : Real.sqrt k ≠ 0 := (Real.sqrt_pos.mpr hk).ne'
+    have : k ^ 2 * f'' (k * τ) / Real.sqrt k + (k ^ 2 - c / τ ^ 2) * (f (k * τ) / Real.sqrt k) =
+        k ^ 2 / Real.sqrt k * (f'' (k * τ) + (1 - c / (k * τ) ^ 2) * f (k * τ)) := by
+      field_simp; ring
+    rw [this, h, mul_zero]
+
+/-- **Superhorizon modes:** `x^{½−ν}` solves the long-wavelength equation
+`f'' = (ν² − ¼) f / x²` exactly. -/
+theorem superhorizon_mode (ν x : ℝ) (hx : 0 < x) :
+    (1/2 - ν) * (1/2 - ν - 1) * x ^ (1/2 - ν - 2) = (ν ^ 2 - 1/4) * x ^ (1/2 - ν) / x ^ 2 := by
+  rw [Real.rpow_sub hx, Real.rpow_two]
+  field_simp; ring
+
+/-- **The spectral tilt.** With `v ≈ C (kτ)^{½−ν}/√k` outside the horizon and `a = −1/(Hτ)`,
+the power `P(k) = k³ |v/a|²` obeys `P(λk) = λ^{3−2ν} P(k)`: a power law with
+`n_s − 1 = 3 − 2ν`. It is scale-invariant exactly in de Sitter, `ν = 3/2`. -/
+theorem spectral_tilt (C H ν τ l : ℝ) (hτ : 0 < τ) (hl0 : 0 < l) (hk : 0 < k) :
+    let P := fun k : ℝ => k ^ 3 * ((C * (k * τ) ^ (1/2 - ν)) ^ 2 / k) * (H * τ) ^ 2
+    P (l * k) = l ^ (3 - 2 * ν) * P k := by
+  intro P
+  simp only [P]
+  have e1 : (l * k * τ) ^ (1/2 - ν) = l ^ (1/2 - ν) * (k * τ) ^ (1/2 - ν) := by
+    rw [mul_assoc, Real.mul_rpow hl0.le (by positivity)]
+  have e2 : l ^ (3 - 2 * ν) = l ^ 2 * (l ^ (1/2 - ν)) ^ 2 := by
+    rw [← Real.rpow_natCast, ← Real.rpow_natCast, ← Real.rpow_mul hl0.le, ← Real.rpow_add hl0]
+    norm_num; ring_nf
+  rw [e1, e2]
+  field_simp
+  ring
+
+/-- De Sitter (`ν = 3/2`) gives an exactly scale-invariant spectrum, `n_s = 1`. -/
+theorem de_sitter_tilt : (3 : ℝ) - 2 * (3/2) = 0 := by norm_num
+
 end FormalPhys.Inflation

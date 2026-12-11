@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (461 named theorems)
+## What is proved (469 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -107,8 +107,9 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Relativistic hydrogen (`DiracHydrogen.lean`) | `G = r^γ e^{−mZαr}`, `F = −Zα/(1+γ)·G` solve the Dirac–Coulomb radial equations for `κ = −1` with `E = m√(1−(Zα)²)` (`radial_dirac`); `0 < E < m` (`bound_state`); `E ≤ m(1 − (Zα)²/2 − (Zα)⁴/8)`, i.e. rest mass, Rydberg binding, then a relativistic correction that lowers the level (`energy_bound`); every circular state `κ = −K` (`1s₁/₂, 2p₃/₂, 3d₅/₂, …`) solves the radial equations with `E = m√(1 − (Zα)²/K²)` (`radial_dirac_circular`, `EK_eq`) |
 | Yukawa structure and CKM (`Yukawa.lean`) | `Q uᶜ H` is hypercharge-invariant iff `Y(H) = 1/2` (`higgs_hypercharge`), and this one doublet also makes the down-type and lepton Yukawas invariant (`yukawas_invariant`) with a neutral vacuum component (`higgs_charges`); `m = yv/√2` and the Higgs couples to fermions in proportion to their mass (`mass_and_coupling`); the standard CKM matrix `R₂₃U₁₃(δ)R₁₂` is unitary for every angle and CP phase (`V_unitary`); Kobayashi–Maskawa counting `(n−1)² = n(n−1)/2 + (n−1)(n−2)/2` (`km_count`), one CP phase for three generations (`km_values`) |
 | Lax equivalence (`LaxEquivalence.lean`) | for a linear one-step scheme `S` on any normed space, the discrete Duhamel identity `u(N) − Sᴺu(0) = Σ S^{N−1−j} dⱼ` (`error_identity`); stability `‖Sⁿ‖ ≤ K` gives a global error `≤ NKδ` (`error_bound`), so stability + consistency ⇒ convergence (`convergence`); conversely, convergence for every initial datum on a Banach space ⇒ uniform stability, by Banach–Steinhaus (`stability_of_convergence`) |
-| Inflationary perturbations (`Inflation.lean`) | the Bunch–Davies modes `A = cos kτ − sin kτ/(kτ)`, `B = −sin kτ − cos kτ/(kτ)` solve the de Sitter Mukhanov–Sasaki equation `v'' + (k² − 2/τ²)v = 0` (`modeA`, `modeB`, with all derivatives by `HasDerivAt`); Wronskian `−k`, i.e. canonical normalisation (`wronskian`); `k³\|v/a\|² = H²(1 + k²τ²)/2` (`power`) → `H²/2` for every `k` outside the horizon: the scale-invariant spectrum (`scale_invariant`) |
+| Inflationary perturbations (`Inflation.lean`) | the Bunch–Davies modes `A = cos kτ − sin kτ/(kτ)`, `B = −sin kτ − cos kτ/(kτ)` solve the de Sitter Mukhanov–Sasaki equation `v'' + (k² − 2/τ²)v = 0` (`modeA`, `modeB`, with all derivatives by `HasDerivAt`); Wronskian `−k`, i.e. canonical normalisation (`wronskian`); `k³\|v/a\|² = H²(1 + k²τ²)/2` (`power`) → `H²/2` for every `k` outside the horizon: the scale-invariant spectrum (`scale_invariant`); slow roll: modes are one profile in `kτ` (`scale_covariance`), `x^{½−ν}` is the exact superhorizon mode (`superhorizon_mode`), and `P(λk) = λ^{3−2ν}P(k)`, so `n_s − 1 = 3 − 2ν` (`spectral_tilt`) |
 | Free fields as Fock algebras (`FockModes.lean`) | in any algebra with the CCR for finitely many modes, `H = Σωᵢaᵢ†aᵢ` satisfies `[H, aⱼ†] = ωⱼaⱼ†` and `[H, aⱼ] = −ωⱼaⱼ` (`comm_create`, `comm_annihilate`); on any module, `aⱼ†` raises an energy eigenvalue by `ωⱼ` and `aⱼ` lowers it (`create_raises`, `annihilate_lowers`); the vacuum has zero energy, and one- and two-particle states have energies `ωⱼ` and `ωᵢ + ωⱼ` (`vacuum_energy`, `one_particle`, `two_particle`) |
+| Weyl characters (`WeylCharacter.lean`) | SU(2) Weyl character formula `sin(θ/2)·Σₖcos((n−2k)θ/2) = sin((n+1)θ/2)` (`weyl_character`), dimension `n+1` (`dimension`), `½⊗½ = 0⊕1` (`clebsch_gordan_half`); SU(3) Weyl dimension formula gives `1, 3, 3̄, 6, 8, 10` (`su3_dims`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `|⟨CHSH⟩| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -136,10 +137,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 865 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 875 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 69 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 70 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
