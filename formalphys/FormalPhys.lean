@@ -162,4 +162,5 @@ import FormalPhys.PoincareLemma
 import FormalPhys.StrongContinuity
 import FormalPhys.LorentzContinuity
 import FormalPhys.DenseContinuity
+import FormalPhys.EnergyCompletion
 import FormalPhys.Simulate
