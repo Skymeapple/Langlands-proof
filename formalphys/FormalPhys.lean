@@ -229,4 +229,7 @@ import FormalPhys.PoissonBracket
 import FormalPhys.PressSchechter
 import FormalPhys.IsolatedEigen
 import FormalPhys.CausalCompactness
+import FormalPhys.CommutingFlows
+import FormalPhys.PoincareVector
+import FormalPhys.PoincareLemma2
 import FormalPhys.Simulate

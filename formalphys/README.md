@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (2008 named theorems)
+## What is proved (2024 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -264,6 +264,9 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Press–Schechter (`PressSchechter.lean`) | multiplicity `mult ν = √(2/π)e^{−ν²/2}` with `∫₀^∞ mult = 1` (`integral_mult`) versus the naive half (`naive_half`); collapsed fraction `1 − ∫₀^ν mult` (`collapsed`) with derivative `−mult` (`hasDerivAt_collapsed`), strictly decreasing, positive, equal to the tail `∫_ν^∞ mult`, tending to `0` (`collapsed_antitone`, `collapsed_pos`, `collapsed_eq_tail`, `collapsed_tendsto`); for `σ ∝ M^{−α}` the halo mass function conserves mass, `∫ M n(M) dM = ρ̄` (`mass_conservation`) |
 | Isolated eigenvalues (`IsolatedEigen.lean`) | for unbounded self-adjoint `T` with `σ(T) ∩ [d₁, c₂] ⊆ {λ}` between two gaps: `P = (λ + i)(T + i)⁻¹P` (`proj_eq_resolvent`), every `Pψ ∈ dom T` with `T(Pψ) = λPψ` (`range_eigen`), and **isolated points of the spectrum are eigenvalues** (`isolated_is_eigenvalue`) |
 | Causal-curve compactness (`CausalCompactness.lean`) | causal curves of speed `≤ c` on `[0, T]` from `K` in a proper spatial slice (`Causal`): closed under uniform limits (`causal_closed`), equicontinuous (`equicontinuous_causal`), **compact** for compact `K` (`causal_compact`, Arzelà–Ascoli), and the **limit-curve lemma** (`limit_curve`) |
+| Commuting flows (`CommutingFlows.lean`) | global ODE uniqueness (`ode_unique`); for flows with the variational equation (`Flow`) and `[X, Y] = 0`: `DΦ_t Y = Y∘Φ_t` (`pushforward`) and **`Φ_t ∘ Ψ_s = Ψ_s ∘ Φ_t`** (`flows_commute`); Hamiltonian flows of `C²` integrals in involution commute (`hamiltonian_flows_commute`) |
+| Vector-valued Poincaré lemma (`PoincareVector.lean`) | closed 1-forms `D_uA(v) = D_vA(u)` (`Closed1`) with values in any Banach space, on a finite-dimensional space: the radial potential `pot A x = ∫₀¹ A(tx)x dt` has **`d(pot A) = A`** (`poincare1`, with `hasFDerivAt_G`, `continuous_G'`), and a `C¹` 1-form is exact iff closed (`exact_iff_closed`) |
+| Poincaré lemma, degree 2 (`PoincareLemma2.lean`) | antisymmetric (`Antisym`) closed (`Closed2`) `C¹` 2-forms on a finite-dimensional space; derivatives of antisymmetric forms are antisymmetric (`dfderiv_antisym`); the radial potential `potA Φ x v = ∫₀¹ tΦ(tx)(x, v) dt` is differentiable (`hasFDerivAt_potA`) with **`D_uA(v) − D_vA(u) = Φ(u, v)`** (`poincare2`): `dF = 0` ⇒ `F = dA` |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -291,10 +294,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 3639 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 3717 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 232 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 235 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
