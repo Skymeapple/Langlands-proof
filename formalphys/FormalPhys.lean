@@ -180,4 +180,7 @@ import FormalPhys.PeierlsFlip
 import FormalPhys.PeierlsIsing
 import FormalPhys.PeierlsCount
 import FormalPhys.PeierlsIsingBound
+import FormalPhys.MasslessLittleGroup
+import FormalPhys.DecimalDPD
+import FormalPhys.ShortestPrint
 import FormalPhys.Simulate
