@@ -214,4 +214,5 @@ import FormalPhys.RGStandardModel
 import FormalPhys.BoltzmannMassive
 import FormalPhys.H10Rn
 import FormalPhys.H10RnIdent
+import FormalPhys.QWZEdge
 import FormalPhys.Simulate
