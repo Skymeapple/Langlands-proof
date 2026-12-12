@@ -172,4 +172,5 @@ import FormalPhys.EvenGraphCycle
 import FormalPhys.VeblenDecomposition
 import FormalPhys.GridCycles
 import FormalPhys.PeierlsContours
+import FormalPhys.PeierlsSurround
 import FormalPhys.Simulate
