@@ -219,4 +219,6 @@ import FormalPhys.SphericalCollapse
 import FormalPhys.WeylUn
 import FormalPhys.Regularity1D
 import FormalPhys.Zeldovich
+import FormalPhys.GeneralBoost
+import FormalPhys.SpectralGap
 import FormalPhys.Simulate

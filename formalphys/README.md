@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (1881 named theorems)
+## What is proved (1915 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -254,6 +254,8 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Weyl character orthonormality for `U(n)` (`WeylUn.lean`) | `∫_𝕋 e^{ikx} = 2πδ_{k0}` (`integral_fourier`); `∫_{Tⁿ}∏e^{ikᵢxᵢ} = (2π)ⁿδ_{k0}` (`integral_mono`); `a_αā_β` as a double sum over permutations (`alt_mul_conj`); `α∘σ = β∘τ` forces `α = β`, `σ = τ` for strictly decreasing exponents (`perm_rigid`); **`∫a_αā_β = n!(2π)ⁿδ_{αβ}`** (`alt_orthogonality`); the Weyl characters of dominant weights are orthonormal in every rank (`dominant_strictAnti`, `weyl_orthonormal`) |
 | Regularity of weak solutions in 1-D (`Regularity1D.lean`) | constants are multiples of `1` in `L²(0,1)` (`toL2_const`); the classical derivative `u' = C − ∫₀ˣf` has zero mean (`deriv_mem_H`) and solves the weak problem (`deriv_solves`); the weak solution's derivative is `u'` (`weak_deriv_eq`); **the `H¹₀` weak solution is the classical `C²` solution of `−u'' = f`** (`regularity`) |
 | Zel'dovich solution, exact in plane symmetry (`Zeldovich.lean`) | in Lagrangian coordinates the Poisson field along sheets is `κ(q − x(q))` for any nonlinear displacement (`field_lagrangian`); the equation of motion becomes the linear growth equation (`exact_dynamics`), so `x = q + D(t)ψ(q)` is an exact solution (`zeldovich_exact`); `1 + δ = 1/(1 + Dψ')` (`density`) diverges at shell crossing (`shell_crossing`) |
+| Invariance of `d³p/ω` under every boost (`GeneralBoost.lean`) | Householder reflections are energy-preserving linear involutions with `\|det\| = 1` (`householder`, `H_Ω`, `det_H`, `H_preserving`) mapping `e_z` to `n` (`H_ez`); `B_n = H∘B_z∘H` (`conj`, `boostZ_eq_general`); `ω(B_n p) = ω cosh φ + (n·p) sinh φ` (`energy`); **`∫g(B_n p)d³p/ω = ∫g d³p/ω`** for every direction and rapidity (`invariant_general`, `unitary_general`) |
+| Spectral gaps (`SpectralGap.lean`) | **spectral projections** for unbounded self-adjoint `T`: with `σ(T) = ρ(σ(U) ∖ {1})` (`spec`), `f(T)` depends only on `f` on `σ(T)` (`fT_congr`); if `σ(T)` misses `(c₁, d₁)` and `(c₂, d₂)`, the tent symbol gives `P = 1_{[d₁, c₂]}(T)` with `P² = P`, `P* = P` (`proj_orthogonal`), independent of the gaps (`proj_indep`), commuting with `(T + i)⁻¹` and every `f(T)` (`proj_comm_resolvent`, `proj_comm`), and `P = 0 ↔ σ(T) ∩ [d₁, c₂] = ∅` (`proj_eq_zero_iff`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -281,10 +283,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 3456 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 3505 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 222 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 224 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
