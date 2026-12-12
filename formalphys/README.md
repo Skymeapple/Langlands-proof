@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (1645 named theorems)
+## What is proved (1657 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -238,6 +238,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Spectral calculus (`SpectralCalculus.lean`) | the **spectral theorem in functional-calculus form** for every densely defined self-adjoint `T`: the Cayley transform `U = 1 − 2i(T + i)⁻¹` is unitary (`U_unitary`) with `1 − U` injective (`one_sub_U_injective`); each continuous `f : ℝ → ℂ` with a limit `L` at ±∞ (`Adm`) gives `f(T) = cfc g U` where `g` is `f` pulled back along `ρ(z) = i(1 + z)/(1 − z)` (`tendsto_ρ`); `f ↦ f(T)` is a *-homomorphism (`fT_mul`, `fT_add`, `fT_star`, `fT_one`), real symbols give self-adjoint operators (`fT_selfAdjoint`), `‖f(T)‖ ≤ sup |f|` (`norm_fT_le`), and the calculus is pinned to `T`: `(x + i)⁻¹ ↦ (T + i)⁻¹` (`fT_resolvent`) and the Cayley symbol `↦ U` (`fT_cayley`) |
 | `H¹₀` of the square as functions (`H10Ident.lean`) | the energy completion `H¹₀(Ω)`, `Ω = (0,1)²`, **is a space of weakly differentiable `L²` functions**: Fubini on the square (`integral_eq_J`, `integral_eq_J'`), integration by parts for test functions (`ibp_x`, `ibp_y`), bounded extensions `V, Gx, Gy : H¹₀(Ω) → L²(Ω)` with `‖Gx w‖² + ‖Gy w‖² = ‖w‖²` (`norm_grad`) and Poincaré `‖V w‖ ≤ ‖w‖` (`poincare`), `Gx w`, `Gy w` are weak derivatives of `V w` (`weak_x`, `weak_y`), weak derivatives are unique (`weakDeriv_unique`, the fundamental lemma), and **`V` is injective** (`V_injective`) |
 | Second variational equation (`SecondVariation.lean`) | **flows are twice Fréchet differentiable in the initial point** on any real normed space, for a field with bounded `Df` and bounded, Lipschitz `D²f`: the second-order Taylor bound (`taylor2`), Gronwall bookkeeping (`gron`, `gb_mono`), `‖Y(t)‖ ≤ e^{Lt}` (`norm_Y_le`), the estimate `‖Y_y(t) − Y_x(t) − Z(t)h‖ ≤ C(t)‖h‖²` for the solution `Z` of `Z'v = Df(x)∘Zv + D²f(x)(Yv)∘Y` (`second_order`), differentiability of `ξ ↦ Y(t, ξ)` (`variation_differentiable`) and of `ξ ↦ D_ξΦ(t, ξ)` with derivative `Z(t)` (`flow_twice_differentiable`) |
+| `H¹₀(D)` for open `D` in the square (`H10Domain.lean`) | for **every open set `D ⊆ (0,1)²`**: test functions supported in `D` (`ED`), `H¹₀(D)` as their closure, a Hilbert space (`H`, `instComplete`); **the weak Dirichlet problem `−Δu = f`, `u = 0` on `∂D`, has exactly one solution** for every continuous `f` (`dirichlet`); elements of `H¹₀(D)` vanish a.e. outside `D` (`vanish`), the fundamental lemma holds on `D` (`eq_zero_on`), and `H¹₀(D) → L²` is injective (`injective`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -265,10 +266,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 2758 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 2797 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 206 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 207 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 

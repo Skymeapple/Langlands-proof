@@ -203,4 +203,5 @@ import FormalPhys.BunchDaviesExist
 import FormalPhys.SpectralCalculus
 import FormalPhys.H10Ident
 import FormalPhys.SecondVariation
+import FormalPhys.H10Domain
 import FormalPhys.Simulate
