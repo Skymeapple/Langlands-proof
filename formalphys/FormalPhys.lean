@@ -178,4 +178,6 @@ import FormalPhys.PeierlsEnergy
 import FormalPhys.PeierlsInterior
 import FormalPhys.PeierlsFlip
 import FormalPhys.PeierlsIsing
+import FormalPhys.PeierlsCount
+import FormalPhys.PeierlsIsingBound
 import FormalPhys.Simulate

@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (1171 named theorems)
+## What is proved (1194 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -221,6 +221,8 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Parity interior and flip map of a Peierls contour (`PeierlsInterior.lean`) | the boundary of any Boolean labelling is crossed an even number of times by a closed lattice walk (`boundary_parity`); the parity-interior of a closed walk `γ` (odd ray count) **changes across a dual bond iff `γ` uses the separating edge an odd number of times** (`inside_change_horizontal`, `inside_change_vertical`), so for a contour (trail) **it changes exactly across the edges of `γ`** (`flip_horizontal`, `flip_vertical`): flipping the interior toggles exactly `γ` in the boundary |
 | Peierls flip map on configurations (`PeierlsFlip.lean`) | flipping every site inside a contour `γ` gives **`∂S' = ∂S △ γ`** (`flip_bd`); if `γ ⊆ ∂S`, **the flip removes exactly `γ`**, `∂S' = ∂S ∖ γ` (`flip_removes`), and flipping twice restores `S` (`flip_involutive`); **the interior lies in any box containing `γ`** (`inside_mem_box`), so the flipped set stays in the box (`flipSet_subset`) and **the flip is injective** (`flipSet_injective`) |
 | Peierls energy identity for the Ising model (`PeierlsIsing.lean`) | the boundary dual edges of a plus-set in the box as a finite set `bdEdges` (`mem_bdEdges`); for a contour `γ ⊆ ∂S` in the box, **flipping inside `γ` gives `∂S' = ∂S ∖ γ`** (`bdEdges_flip`) and **`\|∂S'\| = \|∂S\| − \|γ\|`** (`card_bdEdges_flip`): the Ising energy drops by exactly `2\|γ\|`, the hypothesis `hE` of `peierls_assembled` |
+| Contour step codes (`PeierlsCount.lean`) | a lattice walk is recovered from its start and its unit steps (`dec_dirs`); the step code of a trail is non-backtracking (`dirs_nb`); **at most `4 · 3^{L−1}` non-backtracking codes of length `L`** (`card_NB`) |
+| **Peierls' theorem for the 2-D Ising model** (`PeierlsIsingBound.lean`) | configurations of minus spins in `[−(R−2), R−2]²` with `+` boundary condition and energy `2\|∂S\|`; contours stay in a band and their interiors in the box (`band_of_bd`, `inside_band`); the flip is injective and lowers the energy by `2\|γ\|` (`flip_injective`, `energy_drop`); a minus spin at the origin forces a contour through `(k, 0)`, `k < L/2`, with a recorded step code (`covered`); at most `L · 3^L` codes of length `L` (`count`); **`P(σ₀ = −) < ½` in every box once `e^{−2β} ≤ 1/12`, i.e. for all `β ≥ ln 12 / 2`** (`peierls_ising`, `peierls_ising_of_ge`): spontaneous magnetization, uniformly in the volume |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -248,10 +250,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 2048 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 2094 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 181 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 183 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
