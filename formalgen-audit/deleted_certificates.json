@@ -1,0 +1,130 @@
+[
+ {
+  "certificate": "examples/compositions/bone_damping/certificate.lean",
+  "theorems": 61,
+  "audited": 61,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ },
+ {
+  "certificate": "examples/compositions/bone_damping/reductions.lean",
+  "theorems": 67,
+  "audited": 67,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ },
+ {
+  "certificate": "examples/compositions/cellulose_wall/certificate.lean",
+  "theorems": 152,
+  "audited": 152,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ },
+ {
+  "certificate": "examples/compositions/gecko_adhesion/certificate.lean",
+  "theorems": 86,
+  "audited": 86,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ },
+ {
+  "certificate": "examples/compositions/gecko_adhesion/reductions.lean",
+  "theorems": 93,
+  "audited": 93,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ },
+ {
+  "certificate": "examples/compositions/lce_rotor/certificate.lean",
+  "theorems": 80,
+  "audited": 80,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ },
+ {
+  "certificate": "examples/compositions/lce_rotor/reductions.lean",
+  "theorems": 90,
+  "audited": 90,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ },
+ {
+  "certificate": "examples/compositions/pnipam_bilayer/certificate.lean",
+  "theorems": 100,
+  "audited": 100,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ },
+ {
+  "certificate": "examples/compositions/pnipam_bilayer/reductions.lean",
+  "theorems": 118,
+  "audited": 118,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ },
+ {
+  "certificate": "examples/compositions/salvinia_wetting/certificate.lean",
+  "theorems": 65,
+  "audited": 65,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ },
+ {
+  "certificate": "examples/compositions/salvinia_wetting/reductions.lean",
+  "theorems": 73,
+  "audited": 73,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ },
+ {
+  "certificate": "examples/compositions/suture_stiffness/certificate.lean",
+  "theorems": 158,
+  "audited": 158,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ },
+ {
+  "certificate": "examples/compositions/thermal_cell/certificate.lean",
+  "theorems": 125,
+  "audited": 125,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ },
+ {
+  "certificate": "examples/compositions/thermal_cell/reductions.lean",
+  "theorems": 135,
+  "audited": 135,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ },
+ {
+  "certificate": "examples/compositions/turtle_bending/certificate.lean",
+  "theorems": 100,
+  "audited": 100,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ },
+ {
+  "certificate": "examples/compositions/turtle_bending/reductions.lean",
+  "theorems": 109,
+  "audited": 109,
+  "errors": 0,
+  "nonstandard_axioms": [],
+  "passed": true
+ }
+]

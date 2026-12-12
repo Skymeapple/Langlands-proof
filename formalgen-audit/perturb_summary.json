@@ -1,0 +1,129 @@
+[
+ {
+  "map": -1,
+  "computed_outputs_scaled": 0,
+  "exit": 1,
+  "seconds": 788,
+  "failed_decls": [
+   "defined_reference"
+  ]
+ },
+ {
+  "map": 0,
+  "computed_outputs_scaled": 3,
+  "exit": 1,
+  "seconds": 793,
+  "failed_decls": [
+   "defined_reference",
+   "preserves_map_0",
+   "repair_front_reference"
+  ]
+ },
+ {
+  "map": 1,
+  "computed_outputs_scaled": 7,
+  "exit": 1,
+  "seconds": 797,
+  "failed_decls": [
+   "defined_reference",
+   "preserves_map_1",
+   "repair_front_reference"
+  ]
+ },
+ {
+  "map": 2,
+  "computed_outputs_scaled": 20,
+  "exit": 1,
+  "seconds": 802,
+  "failed_decls": [
+   "defined_reference",
+   "preserves_map_2",
+   "repair_front_reference",
+   "repair_rotated"
+  ]
+ },
+ {
+  "map": 3,
+  "computed_outputs_scaled": 12,
+  "exit": 1,
+  "seconds": 792,
+  "failed_decls": [
+   "defined_reference",
+   "preserves_map_3",
+   "repair_front_reference"
+  ]
+ },
+ {
+  "map": 4,
+  "computed_outputs_scaled": 12,
+  "exit": 1,
+  "seconds": 794,
+  "failed_decls": [
+   "defined_reference",
+   "preserves_map_4",
+   "repair_front_reference"
+  ]
+ },
+ {
+  "map": 5,
+  "computed_outputs_scaled": 18,
+  "exit": 1,
+  "seconds": 828,
+  "failed_decls": [
+   "defined_reference",
+   "preserves_map_5"
+  ]
+ },
+ {
+  "map": 6,
+  "computed_outputs_scaled": 12,
+  "exit": 1,
+  "seconds": 801,
+  "failed_decls": [
+   "defined_reference",
+   "preserves_map_6"
+  ]
+ },
+ {
+  "map": 7,
+  "computed_outputs_scaled": 11,
+  "exit": 1,
+  "seconds": 809,
+  "failed_decls": [
+   "defined_reference",
+   "preserves_map_7",
+   "repair_geometry_7",
+   "repair_reference_shapes"
+  ]
+ },
+ {
+  "map": 8,
+  "computed_outputs_scaled": 13,
+  "exit": 1,
+  "seconds": 758,
+  "failed_decls": [
+   "defined_reference",
+   "preserves_map_8"
+  ]
+ },
+ {
+  "map": 9,
+  "computed_outputs_scaled": 15,
+  "exit": 1,
+  "seconds": 765,
+  "failed_decls": [
+   "defined_reference",
+   "preserves_map_9"
+  ]
+ },
+ {
+  "map": 10,
+  "computed_outputs_scaled": 6,
+  "exit": 1,
+  "seconds": 751,
+  "failed_decls": [
+   "defined_reference",
+   "preserves_map_10"
+  ]
+ }
+]
