@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (1460 named theorems)
+## What is proved (1500 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -233,6 +233,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Yosida approximation (`Yosida.lean`) | for densely defined self-adjoint `T`: `K l = l²(T²+l²)⁻¹` has `‖K l‖ ≤ 1` (`norm_K`) and `K l ψ → ψ` (`K_tendsto`); the approximants `Tₗ = l²T(T²+l²)⁻¹` are bounded, self-adjoint and commuting (`Tl_selfAdjoint`, `Tl_commute`) with `Tₗx = K l(Tx) → Tx` on the domain (`Tl_dom`, `Tl_tendsto`) |
 | Stone's theorem, existence (`StoneExistence.lean`) | every densely defined self-adjoint operator generates a strongly continuous unitary group: `e^{−itTₙ}x` converges uniformly on compact time sets (`V_sub`, `uniform_cauchy`), the limit is a strongly continuous unitary group (`group`) whose generator is exactly `T` (`gen_extends`, `gen_le`, `stone_existence`), and it is the only such group (`stone_uniqueness`); with `StoneGenerator` this is the full Stone correspondence |
 | Kerr is Ricci-flat (`PolyCheck`, `KerrRF`, `KerrTables`, `KerrFormulas`, `KerrCheckDGamma`, `KerrCheckRic`, `KerrRicci`) | the full Kerr metric in Boyer–Lindquist coordinates (`g_tt`, `g_tφ`, `g_rr`, `g_xx`, `g_φφ`) has all 16 Ricci components zero off the horizons, ring singularity and axis (`ricci_flat`), via the general formulas of `Einstein.lean`; the 2-jet is the true one (`dg_r`, `dg_x`, `ddg_r`, `ddg_x`, `dg_t`, `dg_φ`) and `gi` the inverse (`inverse`); Christoffel tables from `tools/kerr_tables_gen.py` are re-checked entry by entry by kernel evaluation of a sparse-polynomial normalizer proved sound (`pval_eq_zero`, `hasDerivAt_pd0`, `hasDerivAt_D0`) |
+| Ryū's 64-bit arithmetic (`RyuWords`, `RyuTables`) | `uint64_t` modelled as `BitVec 64`; the portable `umul128` returns the exact 128-bit product (`umul128_spec`), `shiftright128` the shifted two-word value (`shiftright128_spec`), and `mulShift64` with its carry step `⌊m·M/2^j⌋ mod 2^64` (`mulShift64_spec`, `carry_spec`); the divisions `div5`, `div10`, `div100`, `div1e8` by magic constants are exact for all inputs (`magic_div`); `pow5bits`, `log10Pow2`, `log10Pow5` are the exact bit length and decimal logarithms over Ryū's full ranges (`pow5bits_eq`, `log10Pow2_eq`, `log10Pow5_eq`, kernel-checked); the multiplier tables have 125/126-bit entries with one-unit error (`inv_bounds`, `inv_error`, `pow5_bounds`, `pow5_error`) and `mulShift64` on their 64-bit splits is exact (`mulShift_inv`, `mulShift_pow5`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -260,10 +261,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 2504 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 2553 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 199 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 201 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 

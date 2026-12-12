@@ -196,4 +196,6 @@ import FormalPhys.KerrFormulas
 import FormalPhys.KerrCheckDGamma
 import FormalPhys.KerrCheckRic
 import FormalPhys.KerrRicci
+import FormalPhys.RyuWords
+import FormalPhys.RyuTables
 import FormalPhys.Simulate
