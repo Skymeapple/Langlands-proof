@@ -235,4 +235,8 @@ import FormalPhys.PoincareLemma2
 import FormalPhys.SpacetimeSmearing
 import FormalPhys.SpectralInterval
 import FormalPhys.SpectralResolution
+import FormalPhys.SpectralMeasure
+import FormalPhys.ExcursionReflection
+import FormalPhys.FlowOrbits
+import FormalPhys.SpectralSupport
 import FormalPhys.Simulate

@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (2094 named theorems)
+## What is proved (2171 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -270,6 +270,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Spacetime smearing (`SpacetimeSmearing.lean`) | fields smeared with spacetime test functions mode by mode, `h̃_k = ∫e^{iω_k t}h_k(t)dt` (`tilde`, `sfield`); integration by parts against `e^{iωt}` (`ibp`); **Klein–Gordon in the sense of distributions** `φ((∂_t² + ω²)h) = 0` (`kg_mode`, `kg_field`); time-translation covariance `(h(·−s))~ = e^{iωs}h̃` (`time_covariance`); the CCR as a spacetime distribution (`spacetime_commutator`) |
 | Open-interval spectral projections (`SpectralInterval.lean`) | **`1_{(a,b)}(T)` without gap hypotheses** for unbounded self-adjoint `T`: positivity `h ≥ 0 ⟹ ⟨h(T)ψ, ψ⟩ ≥ 0` (`op_nonneg`) and `‖h(T)ψ‖² ≤ ⟨h(T)ψ, ψ⟩` for `0 ≤ h ≤ 1` (`op_sq_le`); increasing tents `tₙ ↑ 1_{(a,b)}` give a Cauchy sequence `tₙ(T)ψ` (`cauchy`) whose strong limit `P` (Banach–Steinhaus) is an orthogonal projection (`P_orthogonal`) commuting with every `f(T)` and `(T + i)⁻¹` (`P_comm`, `P_comm_resolvent`); `P = 0` if `σ(T) ∩ (a, b) = ∅` (`P_eq_zero`); `P` absorbs tent projections inside `(a, b)` (`P_absorb`); monotone in the interval (`P_mono`) and orthogonal for disjoint intervals (`P_disjoint`); **continuity from below** `1_{(aₖ,bₖ)}(T) → 1_{(a,b)}(T)` strongly along exhausting intervals (`P_tendsto`); **Born rule** `⟨Pψ, ψ⟩ = ‖Pψ‖² ∈ [0, ‖ψ‖²]` (`born`) |
 | Resolution of the identity (`SpectralResolution.lean`) | for unbounded self-adjoint `T`: the range of `(T + i)⁻¹` is dense (`dense_range_R`), `‖(1 − Q_m)(T + i)⁻¹ψ‖ ≤ ‖ψ‖/(m + 1)` (`resolvent_tail`), so **`1_{(−3(m+1), 3(m+1))}(T) → 1` strongly** (`resolution`); probability conservation `‖Q_mψ‖² → ‖ψ‖²` (`total_probability`); **the spectrum of a self-adjoint operator on a nonzero space is nonempty** (`spec_nonempty`) |
+| Scalar spectral measure (`SpectralMeasure.lean`) | **the Borel spectral measure `μ_ψ`** of an unbounded self-adjoint `T`, a Mathlib `Measure ℝ`: interval masses `‖1_{(a,b)}(T)ψ‖²` are monotone, Bessel-additive on orthogonal pieces and subadditive on overlapping covers (`μI_mono`, `μI_orth`, `μI_subadd`); `F(λ) = ‖ψ‖² − sup_n ‖1_{(λ,λ+n+1)}(T)ψ‖²` is a Stieltjes function (`G_rc`, `stieltjes`); `μ_ψ(ℝ) = ‖ψ‖²` (`μ_univ`), a probability measure for unit `ψ` (`isProbability`), and **`μ_ψ((a, b)) = ‖1_{(a,b)}(T)ψ‖²`** (`μ_Ioo`), zero on intervals missing `σ(T)` (`μ_Ioo_eq_zero`) and on every open set missing `σ(T)` (`μ_open_eq_zero`) |
+| Excursion-set reflection (`ExcursionReflection.lean`) | the **reflection principle** for `±1` random walks: reflection after the first visit to `m` is an involution preserving visits and sending `S` to `2m − S` (`refl_refl`, `refl_hits`, `refl_pos`); discrete IVT (`hits_of_le`); `#{visit m, S_n < m} = #{S_n > m}` (`reflection`); first passage `#{visit m} = #{S_n ≥ m} + #{S_n > m}` (`first_passage`); **`#{ever cross} = 2·#{S_n > m} + #{S_n = m}`** (`twice_naive`), the excursion-set factor `2` of Press–Schechter |
+| Flow orbits (`FlowOrbits.lean`) | for every continuous flow `Flow ℝ X` on a Hausdorff space: the periods of a point form a closed subgroup of `ℝ` (`periods`, `isClosed_periods`); **orbit trichotomy** — fixed point, injective line, or periods exactly `Tℤ`, `T > 0` (`trichotomy`), with `T` the minimal period (`minimal_period`); **periodic orbits are embedded circles**: `ℝ/Tℤ → X` is a closed embedding onto the orbit (`circle_closedEmbedding`, `range_circle`) — the one-parameter Liouville torus |
+| Spectral support (`SpectralSupport.lean`) | for unbounded self-adjoint `T`: `σ(T) = c⁻¹(σ(U))` with the Cayley map `c(x) = (x − i)/(x + i)` (`spec_eq_preimage`), so **the spectrum is closed** (`isClosed_spec`); `λ ∈ σ(T) ⟹ 1_{(λ−ε,λ+ε)}(T) ≠ 0` (`P_ne_zero`); **`λ ∈ σ(T) ⟺` every window projection is nonzero** (`mem_spec_iff`): the spectrum is the support of the spectral projections; every spectral point is a possible measurement outcome, with a unit state found near it with probability `1` (`exists_localized`, `μ_localized`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -297,10 +301,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 3802 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 3895 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 238 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 242 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
