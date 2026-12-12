@@ -207,4 +207,6 @@ import FormalPhys.H10Domain
 import FormalPhys.LinearODE
 import FormalPhys.BoltzmannCoupled
 import FormalPhys.H10Plane
+import FormalPhys.LinearODEBanach
+import FormalPhys.BoltzmannInfinite
 import FormalPhys.Simulate

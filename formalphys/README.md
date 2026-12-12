@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (1702 named theorems)
+## What is proved (1725 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -242,6 +242,8 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Linear ODEs with time-dependent coefficients (`LinearODE.lean`) | for `x' = A(t)x + b(t)` with continuous `A`, `b` on a finite-dimensional space: **a solution exists on every interval `[0, T]`** (`exists_solution`), via Picard–Lindelöf for the coordinate-clamped field (`clamp_lipschitz`, `clamp_of_le`) and a Gronwall a-priori bound, and it is **unique** (`unique`) |
 | Coupled photon–baryon–metric system (`BoltzmannCoupled.lean`) | one Fourier mode of the linearised Einstein–Boltzmann system in Newtonian gauge with the photon hierarchy truncated at any `ℓ_max`, Thomson drag with **any opacity history**, anisotropic stress and the `00` Einstein equation: the right-hand side is linear (`rhs_linear`) with continuous coefficients (`continuous_A`), so **every initial state has exactly one evolution on every interval** (`exists_solution`, `unique`), along which the Einstein constraint `k²φ + 3ℋ(φ' + ℋψ) = −(g_γδ_γ + g_bδ_b)` holds (`einstein_constraint`, `einstein_along`) |
 | `H¹₀` on bounded plane domains (`H10Plane.lean`) | for **every bounded open `D ⊆ ℝ²`** (`bounded_sub`): the change of variables `∫_{(−L,L)²} F = 4L² ∫_{(0,1)²} F∘S` (`JL_eq`), `∂(u∘S) = 2L(∂u)∘S` (`dx_comp`, `dy_comp`), the pull-back to the square is an **isometry of the Dirichlet energy** (`energy_T`) onto the test functions of `S⁻¹(D)` (`T_surj`), Poincaré `∫∫u² ≤ 4L²∫∫|∇u|²` (`poincare`), and **the weak Dirichlet problem on `D` has exactly one solution** for every continuous `f` (`dirichlet_plane`) |
+| Linear ODEs on Banach spaces (`LinearODEBanach.lean`) | the radial retraction onto a ball is `2`-Lipschitz (`retract_lipschitz`), bounded (`norm_retract_le_R`) and fixes the ball (`retract_of_le`); hence **`x' = A(t)x + b(t)` with continuous coefficients has a solution on every interval on any Banach space** (`exists_solution`) |
+| Untruncated photon hierarchy (`BoltzmannInfinite.lean`) | the **infinite** photon hierarchy coupled to baryons and the metric, multipoles in `ℓ^∞`: free streaming is a bounded weighted shift (`wshift`, `stream_bound`), the coefficient operator is norm-continuous in time (`continuous_A`), so **every bounded initial state has exactly one evolution** for any opacity history (`exists_solution`, `unique`), with the multipole equations `F_ℓ' = k/(2ℓ+1)(ℓF_{ℓ−1} − (ℓ+1)F_{ℓ+1}) − κ_ℓF_ℓ` (`multipole_eq`) and the `00` Einstein equation (`einstein_constraint`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -269,10 +271,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 2884 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 3000 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 210 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 212 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
