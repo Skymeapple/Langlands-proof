@@ -217,4 +217,5 @@ import FormalPhys.H10RnIdent
 import FormalPhys.QWZEdge
 import FormalPhys.SphericalCollapse
 import FormalPhys.WeylUn
+import FormalPhys.Regularity1D
 import FormalPhys.Simulate
