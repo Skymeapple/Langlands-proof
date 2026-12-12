@@ -202,4 +202,5 @@ import FormalPhys.TailIntegral
 import FormalPhys.BunchDaviesExist
 import FormalPhys.SpectralCalculus
 import FormalPhys.H10Ident
+import FormalPhys.SecondVariation
 import FormalPhys.Simulate
