@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (1194 named theorems)
+## What is proved (1265 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -226,6 +226,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Massless little group and helicity representations (`MasslessLittleGroup.lean`) | **every Lorentz matrix fixing `k = (1,0,0,1)` is `E(θ, α, β)` or `E(θ, α, β)·diag(1,1,−1,1)`** (`null_stabilizer`), and **exactly `E(θ, α, β)` when `det = 1`** (`null_stabilizer_proper`); massless Wigner rotations lie in `E(2)` (`wigner_null`); the helicity character `χ_h(W) = (W₁₁ + iW₂₁)^h` satisfies **the cocycle identity** (`helicity_cocycle`) with unit modulus, so **Wigner's massless representation of helicity `h` obeys the group law** (`Uh_mul`) |
 | IEEE 754 decimal interchange formats (`DecimalDPD.lean`) | densely packed decimal: **every three-digit number round-trips through its 10-bit declet** (`dpd_roundtrip`), encodings are injective, **exactly 1000 of the 1024 declets are canonical** (`canonical_count`), standard test vectors; **every finite `decimal64` datum `(s, C, E)`, `C < 10¹⁶`, `E < 768`, round-trips through its 64-bit encoding** (`decode64_encode64`), infinities and NaNs decode as specials, and decimal cohorts `C·10^q = 10C·10^{q−1}` (`cohort`) |
 | Verified shortest-digit printer (`ShortestPrint.lean`) | an executable printer on rationals: downward exponent search from `⌊log₁₀ hi⌋ + 1` and the nearest admissible digit string; **the output lies in the rounding interval** (`print_mem`), **has the fewest significant digits** (`print_shortest`) and **is the admissible digit string closest to `x`** (`print_closest`): the Ryū/Grisu specification of `DecimalShortest.lean`, met by a program |
+| `H¹₀` of the unit square and the weak Dirichlet problem (`H10Square.lean`) | `C¹` test functions vanishing outside `(0,1)²` with the Dirichlet inner product `∫∫ ∇u·∇v`, **definite by the Poincaré inequality** (`definite`), form a real inner product space whose completion is `H¹₀`; a 2-D Cauchy–Schwarz and `\|∫∫ f v\| ≤ ‖f‖_{L²}‖v‖` (`load_bound`); **for every continuous `f` there is exactly one `u ∈ H¹₀` with `∫∫ ∇u·∇v = ∫∫ f v` for all test `v`** (`dirichlet_weak`), with `‖u‖ ≤ ‖f‖_{L²}` (`dirichlet_energy`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -253,10 +254,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 2094 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 2190 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 183 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 187 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 

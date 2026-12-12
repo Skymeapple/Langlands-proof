@@ -183,4 +183,5 @@ import FormalPhys.PeierlsIsingBound
 import FormalPhys.MasslessLittleGroup
 import FormalPhys.DecimalDPD
 import FormalPhys.ShortestPrint
+import FormalPhys.H10Square
 import FormalPhys.Simulate
