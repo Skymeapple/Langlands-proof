@@ -187,4 +187,6 @@ import FormalPhys.H10Square
 import FormalPhys.StoneGenerator
 import FormalPhys.StoneUnique
 import FormalPhys.SAResolvent
+import FormalPhys.Yosida
+import FormalPhys.StoneExistence
 import FormalPhys.Simulate
