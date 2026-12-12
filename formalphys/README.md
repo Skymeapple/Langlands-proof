@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (1915 named theorems)
+## What is proved (1948 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -256,6 +256,8 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Zel'dovich solution, exact in plane symmetry (`Zeldovich.lean`) | in Lagrangian coordinates the Poisson field along sheets is `κ(q − x(q))` for any nonlinear displacement (`field_lagrangian`); the equation of motion becomes the linear growth equation (`exact_dynamics`), so `x = q + D(t)ψ(q)` is an exact solution (`zeldovich_exact`); `1 + δ = 1/(1 + Dψ')` (`density`) diverges at shell crossing (`shell_crossing`) |
 | Invariance of `d³p/ω` under every boost (`GeneralBoost.lean`) | Householder reflections are energy-preserving linear involutions with `\|det\| = 1` (`householder`, `H_Ω`, `det_H`, `H_preserving`) mapping `e_z` to `n` (`H_ez`); `B_n = H∘B_z∘H` (`conj`, `boostZ_eq_general`); `ω(B_n p) = ω cosh φ + (n·p) sinh φ` (`energy`); **`∫g(B_n p)d³p/ω = ∫g d³p/ω`** for every direction and rapidity (`invariant_general`, `unitary_general`) |
 | Spectral gaps (`SpectralGap.lean`) | **spectral projections** for unbounded self-adjoint `T`: with `σ(T) = ρ(σ(U) ∖ {1})` (`spec`), `f(T)` depends only on `f` on `σ(T)` (`fT_congr`); if `σ(T)` misses `(c₁, d₁)` and `(c₂, d₂)`, the tent symbol gives `P = 1_{[d₁, c₂]}(T)` with `P² = P`, `P* = P` (`proj_orthogonal`), independent of the gaps (`proj_indep`), commuting with `(T + i)⁻¹` and every `f(T)` (`proj_comm_resolvent`, `proj_comm`), and `P = 0 ↔ σ(T) ∩ [d₁, c₂] = ∅` (`proj_eq_zero_iff`) |
+| Weyl dimension formula (`WeylDimension.lean`) | the alternant `a_α(z) = det(zᵢ^{αⱼ})` (`alt_eq_det`) equals the torus alternant of `WeylUn` at `zᵢ = e^{ixᵢ}` (`torus_alt`); **Weyl denominator** `a_ρ = sgn(rev)·∏_{i<j}(zⱼ − zᵢ)` (`denominator`) and density `\|a_ρ\|² = ∏_{i<j} \|e^{ixⱼ} − e^{ixᵢ}\|²` (`weyl_density`); principal specialization `a_α(q^ρ) = a_ρ(q^α)` (`principal_swap`, `principal`); **Weyl dimension formula** `χ_λ(q^ρ) → ∏_{i<j}(λᵢ − λⱼ + j − i)/(j − i)` as `q → 1` (`weyl_dimension`), positive for dominant `λ` (`dim_pos`), `λ₁ − λ₂ + 1` for `U(2)` (`dim_two`), `(p+1)(q+1)(p+q+2)/2` for `U(3)` (`dim_three`) |
+| Classical-B strong subadditivity (`ClassicalSSA.lean`) | for `ρ_ABC = ⊕_b π_b ρ_AC^{(b)}` (`state`) with arbitrary conditional spectral data: block spectral data `W = ⊕W_b`, eigenvalues `π_b r_b` (`state_spectral`, `blockU_unitary`), marginals `ρ_AB`, `ρ_BC` with block data (`margAB`, `margBC`) and `ρ_B = diag π` (`margB`); `S(XB) = H(π) + Σ_b π_b S(X\|b)` (`entropy_split`); **SSA** `S(ABC) + S(B) ≤ S(AB) + S(BC)` (`ssa_classical`) from non-commuting subadditivity of each block |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -283,10 +285,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 3505 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 3544 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 224 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 226 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
