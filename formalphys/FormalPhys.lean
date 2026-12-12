@@ -232,4 +232,5 @@ import FormalPhys.CausalCompactness
 import FormalPhys.CommutingFlows
 import FormalPhys.PoincareVector
 import FormalPhys.PoincareLemma2
+import FormalPhys.SpacetimeSmearing
 import FormalPhys.Simulate
