@@ -223,4 +223,6 @@ import FormalPhys.GeneralBoost
 import FormalPhys.SpectralGap
 import FormalPhys.WeylDimension
 import FormalPhys.ClassicalSSA
+import FormalPhys.NBodyVirial
+import FormalPhys.DifferentialForms
 import FormalPhys.Simulate
