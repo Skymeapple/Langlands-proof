@@ -233,4 +233,6 @@ import FormalPhys.CommutingFlows
 import FormalPhys.PoincareVector
 import FormalPhys.PoincareLemma2
 import FormalPhys.SpacetimeSmearing
+import FormalPhys.SpectralInterval
+import FormalPhys.SpectralResolution
 import FormalPhys.Simulate
