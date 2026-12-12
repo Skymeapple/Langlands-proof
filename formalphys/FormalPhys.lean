@@ -218,4 +218,5 @@ import FormalPhys.QWZEdge
 import FormalPhys.SphericalCollapse
 import FormalPhys.WeylUn
 import FormalPhys.Regularity1D
+import FormalPhys.Zeldovich
 import FormalPhys.Simulate
