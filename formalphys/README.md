@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (1359 named theorems)
+## What is proved (1460 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -232,6 +232,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Resolvents of self-adjoint operators (`SAResolvent.lean`) | for a symmetric `T` with `T* ⊆ T`: `T` is closed (`closed`), `‖(T+il)x‖² = ‖Tx‖² + l²‖x‖²` (`norm_A_sq`), `T + il` is onto for every real `l ≠ 0` (`surjective`), and the resolvent `R l = (T+il)⁻¹` is bounded by `1/\|l\|` (`norm_R`) with `R l* = R(−l)` (`R_adjoint`), the resolvent identity (`resolvent_identity`) and commuting resolvents (`R_comm`) |
 | Yosida approximation (`Yosida.lean`) | for densely defined self-adjoint `T`: `K l = l²(T²+l²)⁻¹` has `‖K l‖ ≤ 1` (`norm_K`) and `K l ψ → ψ` (`K_tendsto`); the approximants `Tₗ = l²T(T²+l²)⁻¹` are bounded, self-adjoint and commuting (`Tl_selfAdjoint`, `Tl_commute`) with `Tₗx = K l(Tx) → Tx` on the domain (`Tl_dom`, `Tl_tendsto`) |
 | Stone's theorem, existence (`StoneExistence.lean`) | every densely defined self-adjoint operator generates a strongly continuous unitary group: `e^{−itTₙ}x` converges uniformly on compact time sets (`V_sub`, `uniform_cauchy`), the limit is a strongly continuous unitary group (`group`) whose generator is exactly `T` (`gen_extends`, `gen_le`, `stone_existence`), and it is the only such group (`stone_uniqueness`); with `StoneGenerator` this is the full Stone correspondence |
+| Kerr is Ricci-flat (`PolyCheck`, `KerrRF`, `KerrTables`, `KerrFormulas`, `KerrCheckDGamma`, `KerrCheckRic`, `KerrRicci`) | the full Kerr metric in Boyer–Lindquist coordinates (`g_tt`, `g_tφ`, `g_rr`, `g_xx`, `g_φφ`) has all 16 Ricci components zero off the horizons, ring singularity and axis (`ricci_flat`), via the general formulas of `Einstein.lean`; the 2-jet is the true one (`dg_r`, `dg_x`, `ddg_r`, `ddg_x`, `dg_t`, `dg_φ`) and `gi` the inverse (`inverse`); Christoffel tables from `tools/kerr_tables_gen.py` are re-checked entry by entry by kernel evaluation of a sparse-polynomial normalizer proved sound (`pval_eq_zero`, `hasDerivAt_pd0`, `hasDerivAt_D0`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -259,10 +260,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 2322 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1460 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 192 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 199 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
@@ -284,7 +285,7 @@ What FormalPhys provides:
 
 Out of scope:
 
-- quantum mechanics and relativity beyond the basic results above (bounded algebraic operator theory on arbitrary Hilbert spaces, but unbounded self-adjoint operators and Stone's theorem in both directions, but no spectral theorem (spectral measures) for unbounded operators; 4-D vacuum Einstein equations verified for Schwarzschild at a point from its 2-jet, but no general tensor calculus on manifolds, no Kerr or cosmological metrics, no singularity theorems; free fields only, no interacting or quantized QFT);
+- quantum mechanics and relativity beyond the basic results above (bounded algebraic operator theory on arbitrary Hilbert spaces, but unbounded self-adjoint operators and Stone's theorem in both directions, but no spectral theorem (spectral measures) for unbounded operators; 4-D vacuum Einstein equations verified for Schwarzschild at a point from its 2-jet, but no general tensor calculus on manifolds, Kerr Ricci-flat by a kernel-checked polynomial certificate, no cosmological metrics, no singularity theorems; free fields only, no interacting or quantized QFT);
 - turbulence and general nonlinear PDEs (covered: nonlinear ODEs and the exactly linearisable viscous Burgers equation; no existence/regularity theory, e.g. Navier–Stokes; only exact classical solutions are verified);
 - general error and convergence theorems for discretisations (beyond the stability results above);
 - floating-point round-off. Theorems are over ℝ (and ℚ); the `Float` runs are evidence, not proofs about IEEE arithmetic.

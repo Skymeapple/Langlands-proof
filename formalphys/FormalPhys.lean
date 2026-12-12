@@ -189,4 +189,11 @@ import FormalPhys.StoneUnique
 import FormalPhys.SAResolvent
 import FormalPhys.Yosida
 import FormalPhys.StoneExistence
+import FormalPhys.PolyCheck
+import FormalPhys.KerrRF
+import FormalPhys.KerrTables
+import FormalPhys.KerrFormulas
+import FormalPhys.KerrCheckDGamma
+import FormalPhys.KerrCheckRic
+import FormalPhys.KerrRicci
 import FormalPhys.Simulate
