@@ -204,4 +204,6 @@ import FormalPhys.SpectralCalculus
 import FormalPhys.H10Ident
 import FormalPhys.SecondVariation
 import FormalPhys.H10Domain
+import FormalPhys.LinearODE
+import FormalPhys.BoltzmannCoupled
 import FormalPhys.Simulate
