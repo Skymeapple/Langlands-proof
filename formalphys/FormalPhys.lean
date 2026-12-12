@@ -184,4 +184,7 @@ import FormalPhys.MasslessLittleGroup
 import FormalPhys.DecimalDPD
 import FormalPhys.ShortestPrint
 import FormalPhys.H10Square
+import FormalPhys.StoneGenerator
+import FormalPhys.StoneUnique
+import FormalPhys.SAResolvent
 import FormalPhys.Simulate

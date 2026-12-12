@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (1265 named theorems)
+## What is proved (1318 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -227,6 +227,9 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | IEEE 754 decimal interchange formats (`DecimalDPD.lean`) | densely packed decimal: **every three-digit number round-trips through its 10-bit declet** (`dpd_roundtrip`), encodings are injective, **exactly 1000 of the 1024 declets are canonical** (`canonical_count`), standard test vectors; **every finite `decimal64` datum `(s, C, E)`, `C < 10¹⁶`, `E < 768`, round-trips through its 64-bit encoding** (`decode64_encode64`), infinities and NaNs decode as specials, and decimal cohorts `C·10^q = 10C·10^{q−1}` (`cohort`) |
 | Verified shortest-digit printer (`ShortestPrint.lean`) | an executable printer on rationals: downward exponent search from `⌊log₁₀ hi⌋ + 1` and the nearest admissible digit string; **the output lies in the rounding interval** (`print_mem`), **has the fewest significant digits** (`print_shortest`) and **is the admissible digit string closest to `x`** (`print_closest`): the Ryū/Grisu specification of `DecimalShortest.lean`, met by a program |
 | `H¹₀` of the unit square and the weak Dirichlet problem (`H10Square.lean`) | `C¹` test functions vanishing outside `(0,1)²` with the Dirichlet inner product `∫∫ ∇u·∇v`, **definite by the Poincaré inequality** (`definite`), form a real inner product space whose completion is `H¹₀`; a 2-D Cauchy–Schwarz and `\|∫∫ f v\| ≤ ‖f‖_{L²}‖v‖` (`load_bound`); **for every continuous `f` there is exactly one `u ∈ H¹₀` with `∫∫ ∇u·∇v = ∫∫ f v` for all test `v`** (`dirichlet_weak`), with `‖u‖ ≤ ‖f‖_{L²}` (`dirichlet_energy`) |
+| Stone's theorem, strongly continuous case (`StoneGenerator.lean`) | for a strongly continuous unitary group `U(t)` on a complex Hilbert space, the generator `Tx = i·d/dt|₀U(t)x` on its natural domain is densely defined (`dense_domain`, via `ε⁻¹∫₀^ε U(s)φ ds`), leaves the domain invariant and satisfies `d/dt U(t)x = −iTU(t)x` (`orbit_mem`, `schrodinger`), is symmetric (`symmetric`) and closed (`isClosed`), has `T ± i` onto (`surjective_A`, since `⟪U(t)x, y⟫` solves `f' = ∓f` and is bounded) and is self-adjoint (`stone_selfAdjoint`, `stone`) |
+| Stone uniqueness (`StoneUnique.lean`) | a product rule for strongly continuous contraction families (`hasDerivAt_apply`); two strongly continuous unitary groups whose generators agree (or one extends the other) are equal (`stone_unique`, `eq_of_gen`), by differentiating `s ↦ V(t−s)U(s)x` |
+| Resolvents of self-adjoint operators (`SAResolvent.lean`) | for a symmetric `T` with `T* ⊆ T`: `T` is closed (`closed`), `‖(T+il)x‖² = ‖Tx‖² + l²‖x‖²` (`norm_A_sq`), `T + il` is onto for every real `l ≠ 0` (`surjective`), and the resolvent `R l = (T+il)⁻¹` is bounded by `1/\|l\|` (`norm_R`) with `R l* = R(−l)` (`R_adjoint`), the resolvent identity (`resolvent_identity`) and commuting resolvents (`R_comm`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -254,10 +257,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 2190 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 2263 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 187 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 190 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
@@ -279,7 +282,7 @@ What FormalPhys provides:
 
 Out of scope:
 
-- quantum mechanics and relativity beyond the basic results above (bounded algebraic operator theory on arbitrary Hilbert spaces, but no unbounded operators, spectral theorem for them, or Stone's theorem; 4-D vacuum Einstein equations verified for Schwarzschild at a point from its 2-jet, but no general tensor calculus on manifolds, no Kerr or cosmological metrics, no singularity theorems; free fields only, no interacting or quantized QFT);
+- quantum mechanics and relativity beyond the basic results above (bounded algebraic operator theory on arbitrary Hilbert spaces, but unbounded symmetric operators and Stone's theorem from group to self-adjoint generator, but no spectral theorem for unbounded operators; 4-D vacuum Einstein equations verified for Schwarzschild at a point from its 2-jet, but no general tensor calculus on manifolds, no Kerr or cosmological metrics, no singularity theorems; free fields only, no interacting or quantized QFT);
 - turbulence and general nonlinear PDEs (covered: nonlinear ODEs and the exactly linearisable viscous Burgers equation; no existence/regularity theory, e.g. Navier–Stokes; only exact classical solutions are verified);
 - general error and convergence theorems for discretisations (beyond the stability results above);
 - floating-point round-off. Theorems are over ℝ (and ℚ); the `Float` runs are evidence, not proofs about IEEE arithmetic.
