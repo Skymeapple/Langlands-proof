@@ -174,4 +174,5 @@ import FormalPhys.GridCycles
 import FormalPhys.PeierlsContours
 import FormalPhys.PeierlsSurround
 import FormalPhys.PeierlsDistance
+import FormalPhys.PeierlsEnergy
 import FormalPhys.Simulate
