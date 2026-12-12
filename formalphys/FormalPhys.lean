@@ -225,4 +225,8 @@ import FormalPhys.WeylDimension
 import FormalPhys.ClassicalSSA
 import FormalPhys.NBodyVirial
 import FormalPhys.DifferentialForms
+import FormalPhys.PoissonBracket
+import FormalPhys.PressSchechter
+import FormalPhys.IsolatedEigen
+import FormalPhys.CausalCompactness
 import FormalPhys.Simulate
