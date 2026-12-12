@@ -200,4 +200,5 @@ import FormalPhys.RyuWords
 import FormalPhys.RyuTables
 import FormalPhys.TailIntegral
 import FormalPhys.BunchDaviesExist
+import FormalPhys.SpectralCalculus
 import FormalPhys.Simulate
