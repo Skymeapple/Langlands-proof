@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (1854 named theorems)
+## What is proved (1863 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -251,6 +251,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | `H¹₀` in every dimension as weakly differentiable functions (`H10RnIdent.lean`) | `V, Gᵢ : H¹₀(D) →L L²(ℝⁿ⁺¹)` extending `u ↦ u, ∂ᵢu`; `Σᵢ‖Gᵢw‖² = ‖w‖²` (`norm_grad`), `‖Vw‖ ≤ (b − a)‖w‖` (`poincare`); integration by parts (`ibp`); `∫(Vw)∂ᵢφ = −∫(Gᵢw)φ` (`weak_deriv`); fundamental lemma and uniqueness of weak derivatives (`eq_zero_of_orth`, `weakDeriv_unique`); `orth_outside`; **`V` is injective** (`V_injective`) |
 | Lattice bulk–edge correspondence for the QWZ model (`QWZEdge.lean`) | the half-plane Hamiltonian reproduces the Bloch matrix (`bloch`); `ψ_n = λⁿ(1, −1)`, `λ = −(m + cos kₓ)`, is an exact eigenstate with `E = −sin kₓ` (`edge_eigen`), square-summable iff `\|m + cos kₓ\| < 1` (`edge_normalizable`), inside the bulk gap (`edge_in_gap`); edge states exist iff `\|m\| < 2` (`edge_exists_iff`) iff `C ≠ 0` (`edge_iff_chern`); signed zero-energy crossings `= −C` (`bulk_edge`, `crossing`, `zero_modes`) |
 | Spherical top-hat collapse (`SphericalCollapse.lean`) | the cycloid `r = A(1 − cos θ)`, `t = B(θ − sin θ)` obeys `r̈ = −GM/r²` (`shell`) with `ṙ² = 2GM/r − GM/A` (`energy`); `1 + δ = (9/2)(θ − sin θ)²/(1 − cos θ)³` (`overdensity`), `9π²/16` at turnaround (`turnaround`); EdS modes `t^{2/3}`, `t^{−1}` (`growing_mode`, `decaying_mode`); `δ_c ∈ (1.68, 1.69)` (`delta_c_bounds`); `r_vir = r_max/2` (`virial_radius`) and `Δ = 18π²` (`virial_overdensity`) |
+| Weyl character orthonormality for `U(n)` (`WeylUn.lean`) | `∫_𝕋 e^{ikx} = 2πδ_{k0}` (`integral_fourier`); `∫_{Tⁿ}∏e^{ikᵢxᵢ} = (2π)ⁿδ_{k0}` (`integral_mono`); `a_αā_β` as a double sum over permutations (`alt_mul_conj`); `α∘σ = β∘τ` forces `α = β`, `σ = τ` for strictly decreasing exponents (`perm_rigid`); **`∫a_αā_β = n!(2π)ⁿδ_{αβ}`** (`alt_orthogonality`); the Weyl characters of dominant weights are orthonormal in every rank (`dominant_strictAnti`, `weyl_orthonormal`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -278,10 +279,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 3423 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 3434 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 219 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 220 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
