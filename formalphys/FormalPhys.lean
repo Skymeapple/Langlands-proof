@@ -170,4 +170,5 @@ import FormalPhys.OpacityHierarchy
 import FormalPhys.PeierlsEven
 import FormalPhys.EvenGraphCycle
 import FormalPhys.VeblenDecomposition
+import FormalPhys.GridCycles
 import FormalPhys.Simulate

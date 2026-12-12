@@ -24,7 +24,7 @@ Every result here is a theorem checked by the Lean kernel, and the simulators ar
 
 **Fixing the audit weakness.** In FormalGen, a numeric literal such as `1` in `L + 1` silently takes on any meaning. Here quantities carry their dimension in their type, so ill-dimensioned formulas don't elaborate. Dimensional identities are checked by `decide`, e.g. `newton_dims : force = mass + acceleration`.
 
-## What is proved (1106 named theorems)
+## What is proved (1111 named theorems)
 
 The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory is an instance of one `Theory` structure (`Foundation.lean`), and that file also maps each frontier area of physics to what is proved, what is formalizable next, and what is open.
 
@@ -213,6 +213,7 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 | Evenness of the Peierls boundary (`PeierlsEven.lean`) | for every finite `S ⊂ ℤ²` and every dual vertex, **the number of boundary edges of `S` at that vertex is even** (`dual_degree_even`, from `even_changes` around a plaquette) and at most `4`, vanishing away from the boundary of `S`: the input for decomposing `∂S` into closed contours |
 | Even graphs contain cycles (`EvenGraphCycle.lean`) | in any finite simple graph a longest path exists (`max_path`), and **if every vertex has even degree and there is an edge, the graph is not acyclic** (`not_acyclic_of_even`, `exists_cycle_of_even`): the cycle-extraction step that splits the Peierls boundary into closed contours |
 | Veblen's theorem (`VeblenDecomposition.lean`) | deleting a cycle keeps all degrees even (`degree_add`, `degree_delete_cycle`), and **every finite graph with all degrees even is covered by finitely many pairwise edge-disjoint cycles** (`veblen`, strong induction on the number of edges): with `PeierlsEven.lean` this is the decomposition of a Peierls boundary into closed contours |
+| Lattice cycles (`GridCycles.lean`) | on the square lattice every step flips the parity of `p₁ + p₂` (`parity_step`), so **every closed walk has even length** (`closed_walk_even`) and **every cycle, in particular every Peierls contour, has length `≥ 4`** (`cycle_length_ge_four`), attained by a plaquette (`plaquette`) |
 | Tsirelson's bound (`Tsirelson.lean`) | for ±1 observables on any Hilbert space, `\|⟨CHSH⟩\| ≤ 2√2` (`tsirelson`); self-adjoint involutions are isometries (`norm_involution`) |
 | Free scalar field | a Klein–Gordon plane wave is a solution iff it is on the mass shell `ω²=k²+m²` (`klein_gordon_plane_wave`, `plane_wave_dtt`) |
 | Nonlinear PDE | Cole–Hopf: `u = −2νφ_x/φ` solves viscous Burgers `u_t+uu_x=νu_xx` whenever `φ` solves the heat equation (`cole_hopf`, pointwise algebraic form) |
@@ -240,10 +241,10 @@ The unifying layer is described in [`FRONTIERS.md`](FRONTIERS.md): every theory 
 
 - `lake build`: all modules build.
 - No `sorry`, `admit`, `axiom` or `native_decide` in the source. The two `#check_failure` lines are expected to fail: they demonstrate dimension errors.
-- `lake env lean FormalPhys/Audit.lean` reports: `audited 1960 FormalPhys theorems; non-standard axioms: 0`.
+- `lake env lean FormalPhys/Audit.lean` reports: `audited 1967 FormalPhys theorems; non-standard axioms: 0`.
   - The count includes generated `ext`/`simp` lemmas.
   - Only `propext`, `Classical.choice` and `Quot.sound` are used.
-- `lean4checker` re-checks each of the 173 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
+- `lean4checker` re-checks each of the 174 modules in a fresh kernel: all exit 0. A nonexistent module exits 1, so the check is not vacuous.
 
 Build (Lean 4.12.0, Mathlib v4.12.0):
 
