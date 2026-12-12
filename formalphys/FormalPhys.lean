@@ -175,4 +175,7 @@ import FormalPhys.PeierlsContours
 import FormalPhys.PeierlsSurround
 import FormalPhys.PeierlsDistance
 import FormalPhys.PeierlsEnergy
+import FormalPhys.PeierlsInterior
+import FormalPhys.PeierlsFlip
+import FormalPhys.PeierlsIsing
 import FormalPhys.Simulate
