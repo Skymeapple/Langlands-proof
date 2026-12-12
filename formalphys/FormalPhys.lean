@@ -198,4 +198,6 @@ import FormalPhys.KerrCheckRic
 import FormalPhys.KerrRicci
 import FormalPhys.RyuWords
 import FormalPhys.RyuTables
+import FormalPhys.TailIntegral
+import FormalPhys.BunchDaviesExist
 import FormalPhys.Simulate
