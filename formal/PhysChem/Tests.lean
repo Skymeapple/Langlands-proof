@@ -4,7 +4,7 @@ import PhysChem.Ising2D
 import PhysChem.Relaxation
 import PhysChem.NewtonLimit
 import PhysChem.Ising1D
-import PhysChem.Trajectories
+import PhysChem.Stability
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -232,5 +232,49 @@ theorem existence_needs_conservative : ¬ ∃ x : ℝ → Fin 1 → ℝ, x 0 = (
   simp only [h0] at h
   norm_num at h
   exact (hx.pos 1 zero_le_one 0).ne' h
+
+/-! ## Stability of `A ⇌ B` at `(1, 1)` -/
+
+section
+open Filter Topology
+
+abbrev isoOne := iso 1 1 zero_le_one zero_le_one
+
+theorem isoOne_rate : ∀ r, 0 < isoOne.k r := by intro r; fin_cases r <;> simp [isoOne, iso]
+
+theorem isoOne_balanced (q : ℝ) : isoOne.ComplexBalanced fun _ => q := by
+  intro y
+  rw [sum_filter, sum_filter, Fin.sum_univ_two, Fin.sum_univ_two]
+  simp [flux, mono, isoOne, iso, add_comm]
+
+/-- `locally_attractive` is not vacuous: some trajectory other than the equilibrium converges. -/
+theorem isoOne_converges : ∃ x : ℝ → Fin 2 → ℝ, isoOne.IsSolution x ∧ x 0 ≠ (fun _ => 1) ∧
+    Tendsto x atTop (𝓝 fun _ => 1) := by
+  obtain ⟨δ, hδ, h⟩ := (isoOne_balanced 1).locally_attractive isoOne_rate fun _ => one_pos
+  set e := min (δ / 2) (1 / 2)
+  have he : 0 < e := by positivity
+  have he1 : e ≤ 1 / 2 := min_le_right _ _
+  have he2 : e ≤ δ / 2 := min_le_left _ _
+  obtain ⟨x, h0, hx⟩ := (isoOne_balanced 1).exists_solution (x₀ := ![1 - e, 1 + e])
+    (fun _ => one_pos) (fun s => by fin_cases s <;> simp <;> linarith)
+  refine ⟨x, hx, fun h1 => ?_, h x hx ?_ ⟨![e, 0], fun s => ?_⟩⟩
+  · have := congrFun (h0.symm.trans h1) 1
+    simp at this; linarith
+  · rw [h0, dist_pi_lt_iff hδ]
+    intro s
+    fin_cases s <;> simp [Real.dist_eq, abs_of_pos he] <;> linarith
+  · rw [h0]; fin_cases s <;> simp [isoOne, iso, Fin.sum_univ_two]
+
+/-- The class is needed: arbitrarily close to `(1, 1)` other equilibria stay where they are. -/
+theorem class_needed (δ : ℝ) (hδ : 0 < δ) : ∃ x : ℝ → Fin 2 → ℝ, isoOne.IsSolution x ∧
+    dist (x 0) (fun _ => 1) < δ ∧ ¬ Tendsto x atTop (𝓝 fun _ => 1) := by
+  refine ⟨fun _ _ => 1 + δ / 2, ⟨fun _ _ _ => by positivity, fun t _ s => ?_⟩, ?_, fun h => ?_⟩
+  · rw [(isoOne_balanced (1 + δ / 2)).rhs_eq_zero]; exact hasDerivAt_const t _
+  · rw [dist_pi_lt_iff hδ]; intro s
+    rw [Real.dist_eq, add_sub_cancel_left, abs_of_pos (half_pos hδ)]; linarith
+  · have := congrFun (tendsto_nhds_unique tendsto_const_nhds h) 0
+    simp at this; linarith
+
+end
 
 end PhysChem.Tests

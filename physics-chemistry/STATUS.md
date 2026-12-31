@@ -15,7 +15,7 @@
 | M1b On an n x n box of the square lattice, the number of contour sets around a site with cut size m is at most m C^m, with C independent of n | mid | proved | `PhysChem.Contours`, 2 theorems, standard axioms only |
 | M1 2D Ising model has spontaneous magnetisation at low temperature: for large beta, P(spin at o is -) <= 1/4 with + boundary, uniformly in the box | mid | proved | `PhysChem.Ising2D`, 2 theorems, standard axioms only |
 | N10 Mass-action trajectories from a positive state of a conservative network exist and stay positive for all t >= 0 | near | proved | `PhysChem.Trajectories`, 2 theorems, standard axioms only |
-| N11 Local asymptotic stability of a positive complex-balanced equilibrium within its stoichiometric class | near | open |  |
+| N11 Local asymptotic stability of a positive complex-balanced equilibrium within its stoichiometric class | near | proved | `PhysChem.Stability`, 4 theorems, standard axioms only |
 | M2 Kato: the Coulomb Hamiltonian of an atom or molecule is self-adjoint and bounded below | mid | open | physlib: nothing found |
 | M3 Rayleigh-Ritz: for Hamiltonians bounded below, finite-basis energies are upper bounds and converge to the ground state energy | mid | open | mathlib: nothing found; physlib: LOOK AT PhyslibAlpha/Mathematics/TauCeti/Analysis/InnerProductSpace/CourantFischer.lean |
 | M4 Ehrenfest/Egorov: quantum evolution follows classical evolution up to an explicit O(hbar) error for smooth bounded potentials | mid | open | mathlib: nothing found; physlib: nothing found |
@@ -27,4 +27,4 @@
 | L4 Rigorous a priori error bounds for the approximate density functionals used in practice | long | open mathematics |  |
 | L5 Navier-Stokes from deterministic particle dynamics over long times, formalised in full | long | open | physlib: nothing found |
 
-Ready to start (prerequisites proved): N11, M2, M4, L5
+Ready to start (prerequisites proved): M2, M4, L5
