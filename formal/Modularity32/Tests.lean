@@ -1,4 +1,4 @@
-import Modularity32.Main
+import Modularity32.CuspForm
 
 /-!
 # Tests of the statement in `Modularity32/Challenge.lean`

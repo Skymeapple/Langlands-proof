@@ -18,3 +18,10 @@ open Modularity32
 #print axioms S_mod_eight
 #print axioms a_eq_coeff_of_le
 #print axioms primality_needed
+#print axioms cuspForm
+#print axioms fFun_slash_of_mem_Gamma0
+#print axioms hFun_slash
+#print axioms fFun_slash_isZeroAtImInfty
+#print axioms fFun_mdifferentiable
+#print axioms qExpansion_cuspForm_coeff
+#print axioms modularity

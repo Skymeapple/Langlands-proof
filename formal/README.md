@@ -28,20 +28,40 @@ shows `main` depends only on `propext`, `Classical.choice`, `Quot.sound`.
 | `Curve.lean` | 387 | #E(F_p) = p + 1 + S with S = Σ_x (x³ − x / p). S = 0 for p ≡ 3 mod 4. For p ≡ 1 mod 4, Jacobsthal's argument gives S² + D² = 4p, and counting orbits of x ↦ −x, x ↦ 1/x gives S ≡ p − 3 mod 8 |
 | `Main.lean` | 41 | Both −S and A satisfy the same two properties, so they are equal |
 | `Tests.lean` | 85 | Truncation independence of a(n), known coefficients (a(5) = −2, a(13) = 6, …), point counts evaluated by the kernel from the definition, and a proof that primality is needed (fails at 9) |
-| `Audit.lean` | 20 | `#print axioms` for the main theorem and each main lemma |
+| `Audit.lean` | 27 | `#print axioms` for the main theorem and each main lemma |
 
 No Jacobi sums, Gaussian integers or analytic modular forms are used. Mathlib supplies Fermat's two
 squares theorem, the quadratic character and polynomial algebra.
 
+## The cusp form
+
+`CuspForm.lean` constructs `Modularity32.cuspForm : CuspForm Γ₀(32) 2` (Mathlib's `CuspForm` and
+`Gamma0`) with underlying function `η(4z)² η(8z)²` (Mathlib's Dedekind eta), proves that its
+q-expansion coefficients are the `a n` above, and concludes
+
+    theorem modularity (p : ℕ) (hp : p.Prime) :
+        (qExpansion 1 cuspForm).coeff p = ((p : ℤ) + 1 - (pointCount p : ℤ) : ℤ)
+
+| File | Lines | Content |
+|---|---|---|
+| `EtaChar.lean` | 223 | η² transforms under every γ ∈ SL₂(ℤ) by an explicit 12th root of unity (induction on the generators S, T from Mathlib's S-transformation of η; the exponent is a polynomial in the entries mod 12, its cocycle property checked by the kernel over `ZMod 12`). For γ ∈ Γ₀(32) the two roots of unity cancel |
+| `Cusps.lean` | 116 | Holomorphy; vanishing at every cusp, because the 12th power is `Δ(4z) Δ(8z)` and Mathlib's `Δ` is a cusp form |
+| `QExp.lean` | 241 | The cusp function is `q ∏ (1 − q^{4k})² (1 − q^{8k})²` on the unit disc; Taylor coefficients pass to the locally uniform limit of the partial products |
+| `CuspForm.lean` | 43 | The `CuspForm` structure and `modularity` |
+
 ## What this is and is not
 
-* It is a complete machine-checked proof that this point count and this q-series coefficient agree at
-  every prime.
-* It does not prove that the q-series is a cusp form of weight 2 and level 32. That fact is classical
-  but is not formalised, so the word "modular form" above rests on the literature, not on Lean.
+* It is a complete machine-checked proof that, at every prime, the point count of `y² = x³ − x`
+  is the q-expansion coefficient of a weight 2 cusp form on Γ₀(32). `modularity` depends only on
+  `propext`, `Classical.choice`, `Quot.sound`.
+* Not formalised: that this form is a Hecke eigenform or a newform, that 32 is the conductor of the
+  curve, and the equality of L-functions at the bad prime 2 beyond the coefficient `a(2) = 0`.
 * `pointCount` is not cross-checked against Mathlib's `WeierstrassCurve.Affine.Point` for this curve
   (the 11a3 version has such a cross-check).
 * leanprover/comparator was not run; `comparator32.json` is the configuration for it.
+* `EtaChar.lean`, `QExp.lean`, `Curve.lean` and `TwoSquares.lean` were written by parallel
+  sub-tasks; they were accepted on the basis of the build and the axiom audit, not a line-by-line
+  human review.
 
 # Part 2: `y² + y = x³ − x²` (11a3), proved up to 100
 
