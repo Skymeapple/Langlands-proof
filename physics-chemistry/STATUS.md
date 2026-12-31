@@ -12,8 +12,8 @@
 | N8 Stiemke's lemma, and with it the two crn-loop survivors: conservative without critical siphon implies consistent; consistent with deficiency zero implies weakly reversible | near | proved | `PhysChem.Stiemke`, 3 theorems, standard axioms only |
 | N9 Full deficiency zero theorem: weakly reversible with deficiency zero and any positive rates has exactly one positive equilibrium in every positive stoichiometric class | near | proved | `PhysChem.Existence`, 4 theorems, standard axioms only |
 | M1a Peierls inequality on any finite connected graph: with + boundary spins, P(spin at o is -) <= sum over hole-free connected sets A around o of exp(-2 beta |cut A|) | mid | proved | `PhysChem.Peierls`, 2 theorems, standard axioms only |
-| M1b On an n x n box of the square lattice, the number of contour sets around a site with cut size m is at most m C^m, with C independent of n | mid | open |  |
-| M1 2D Ising model has spontaneous magnetisation at low temperature: for large beta, P(spin at o is -) <= 1/4 with + boundary, uniformly in the box | mid | open | physlib: nothing found |
+| M1b On an n x n box of the square lattice, the number of contour sets around a site with cut size m is at most m C^m, with C independent of n | mid | proved | `PhysChem.Contours`, 2 theorems, standard axioms only |
+| M1 2D Ising model has spontaneous magnetisation at low temperature: for large beta, P(spin at o is -) <= 1/4 with + boundary, uniformly in the box | mid | proved | `PhysChem.Ising2D`, 2 theorems, standard axioms only |
 | N10 Mass-action trajectories from a positive state of a conservative network exist and stay positive for all t >= 0 | near | open |  |
 | N11 Local asymptotic stability of a positive complex-balanced equilibrium within its stoichiometric class | near | open |  |
 | M2 Kato: the Coulomb Hamiltonian of an atom or molecule is self-adjoint and bounded below | mid | open | physlib: nothing found |
@@ -27,4 +27,4 @@
 | L4 Rigorous a priori error bounds for the approximate density functionals used in practice | long | open mathematics |  |
 | L5 Navier-Stokes from deterministic particle dynamics over long times, formalised in full | long | open | physlib: nothing found |
 
-Ready to start (prerequisites proved): M1b, N10, M2, M4, L5
+Ready to start (prerequisites proved): N10, M2, M4, L5

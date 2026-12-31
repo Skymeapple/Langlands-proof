@@ -1,6 +1,6 @@
 import PhysChem.DeficiencyZero
 import PhysChem.Existence
-import PhysChem.Peierls
+import PhysChem.Ising2D
 import PhysChem.Relaxation
 import PhysChem.NewtonLimit
 import PhysChem.Ising1D
@@ -152,5 +152,48 @@ example : IsContourSet (V := Fin 2) (fun _ : Fin 1 => 0) (fun _ => 1) {1} 0 {0} 
     exact ⟨1, by simp, by rw [this]⟩
 
 end
+
+/-! ## Contours on the box -/
+
+section
+open Peierls
+
+/-- In the box `{0,1,2}²` the middle site alone is a contour set, with a cut of 4 edges. -/
+theorem middle_isContourSet :
+    IsContourSet (boxU 2) (boxV 2) (boxB 2) (1, 1) {(1, 1)} where
+  mem := by simp
+  disj := by decide
+  conn := by intro x hx; rw [mem_singleton.mp hx]
+  compl := by
+    intro x hx
+    have : ∀ x : Site 2, x ∉ ({(1, 1)} : Finset (Site 2)) → x ∈ boxB 2 := by decide
+    exact ⟨x, this x hx, .refl⟩
+
+theorem middle_cut : (cut (boxU 2) (boxV 2) {(1, 1)}).card = 4 := by decide
+
+open Classical in
+/-- So the sets counted in `card_contourSets_le` do exist. -/
+example : ({(1, 1)} : Finset (Site 2)) ∈ univ.filter fun A : Finset (Site 2) =>
+    IsContourSet (boxU 2) (boxV 2) (boxB 2) (1, 1) A ∧ (cut (boxU 2) (boxV 2) A).card = 4 :=
+  mem_filter.mpr ⟨mem_univ _, middle_isContourSet, middle_cut⟩
+
+/-- The eight sites around the middle of the box `{0,…,4}²`: connected, but with a hole. -/
+def ring8 : Finset (Site 4) := {(1, 1), (2, 1), (3, 1), (1, 2), (3, 2), (1, 3), (2, 3), (3, 3)}
+
+/-- `cut_unsplittable` needs the condition on the complement: around a ring the cut splits into an
+inner and an outer contour with no common unit square. -/
+theorem holeFree_needed : ∃ T ⊆ cutE ring8, T.Nonempty ∧ T ≠ cutE ring8 ∧
+    ∀ t ∈ T, ∀ k, nb t k ∈ cutE ring8 → nb t k ∈ T := by
+  refine ⟨{(1, 2, false), (2, 2, false), (2, 1, true), (2, 2, true)}, ?_, ?_, ?_, ?_⟩ <;> decide
+
+end
+
+/-- Low temperature is needed: at `β = 0` the middle spin of the box `{0,1,2}²` has mean zero. -/
+theorem lowTemperature_needed : Peierls.magnetisation 2 0 (1, 1) = 0 := by
+  have h1 : (Peierls.configs (Peierls.boxB 2)).card = 2 := by decide +kernel
+  have h2 : ((Peierls.configs (Peierls.boxB 2)).filter fun σ => σ (1, 1) = false).card = 1 := by
+    decide +kernel
+  rw [Peierls.magnetisation_eq, Peierls.probMinus]
+  simp [Peierls.weight, h1, h2]
 
 end PhysChem.Tests

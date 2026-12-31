@@ -7,13 +7,14 @@ nothing and says so is a good cycle. A cycle that weakens a statement to finish 
 
 1. **Branch.** Work on `claude/modest-brown-8nct5b` (pull request 11). If that pull request is merged,
    branch from the default branch as `claude/proof-loop-<date>` and open a draft pull request.
-   `git pull` first. Never force-push, never push to another branch, never merge.
+   `git pull` first, then check `git push --dry-run`. If pushing is refused, do no research (the result would be
+   lost) and tell the user. Never force-push, never push to another branch, never merge.
 2. **Set up.** `bash physics-chemistry/loop/bootstrap.sh`. Put `~/.elan/bin` on PATH. Optionally clone
    `leanprover-community/physlib` with depth 1 outside the repository, for `--physlib`.
 3. **Stop rules.** Read `loop/cycles.jsonl`. Do no research, and tell the user the loop should be paused
    and why, if the last three cycles have `new_proofs` 0 or a failed gate, or if no task is ready.
 4. **Pick.** Take the first task in this order that is open with all `needs` proved: a task the last note
-   says is in progress; then M1b, M1, N10, N11; then any other ready one. A task too big for a cycle is split
+   says is in progress; then N10, N11; then any other ready one. A task too big for a cycle is split
    in `tasks.json` into smaller ones (M1 into M1a, M1b is the pattern). Tasks marked "open mathematics"
    are never picked; a precisely stated special case may be added as a new task.
 5. **Prove.** Write the statement first, then the proof, in `formal/PhysChem/`. Compile single files with

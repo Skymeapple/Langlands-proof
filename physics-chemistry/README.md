@@ -29,7 +29,7 @@ full deficiency zero theorem (Horn, Jackson, Feinberg). N10 and N11 (trajectorie
 
 | Task | Missing piece | Done when |
 |---|---|---|
-| M1 2D Ising phase transition | Contour counting on the square lattice (M1b); the Peierls inequality (M1a) is proved | Magnetisation bounded below, uniformly in volume |
+| M1 2D Ising phase transition | Proved (`PhysChem/Ising2D.lean`), through the Peierls inequality (M1a) and contour counting (M1b) | Magnetisation bounded below, uniformly in volume |
 | M2 Self-adjoint molecular Hamiltonian | Many-particle Coulomb bounds on top of Physlib's Kato-Rellich | Theorem for any finite number of electrons and nuclei |
 | M3 Rayleigh-Ritz convergence | M2, form domains | Upper bound and convergence |
 | M4 Quantum to classical limit | Stone's theorem, operator calculus | Explicit error in hbar |
