@@ -12,8 +12,17 @@ if ! command -v elan >/dev/null; then
 fi
 if ! elan toolchain list | grep -q "v$V"; then
   D=${LEAN_DIR:-/opt/lean}; mkdir -p "$D"
+  # .tar.zst needs zstd, which the container may lack; Python can always unpack it.
   curl -sSfL "https://github.com/leanprover/lean4/releases/download/v$V/lean-$V-linux.tar.zst" -o "$D/lean.tar.zst"
-  tar --zstd -xf "$D/lean.tar.zst" -C "$D" && rm "$D/lean.tar.zst"
+  python3 -c "import zstandard" 2>/dev/null || pip install -q zstandard
+  python3 - "$D/lean.tar.zst" "$D" <<'PY'
+import sys, tarfile, zstandard
+with open(sys.argv[1], "rb") as f, zstandard.ZstdDecompressor().stream_reader(f) as z:
+    with tarfile.open(fileobj=z, mode="r|") as t:
+        t.extractall(sys.argv[2], filter="tar")
+PY
+  rm "$D/lean.tar.zst"
+  test -x "$D/lean-$V-linux/bin/lean"
   elan toolchain link "$TC" "$D/lean-$V-linux"
 fi
 lean --version
