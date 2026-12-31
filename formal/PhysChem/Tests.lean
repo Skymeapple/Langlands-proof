@@ -5,6 +5,7 @@ import PhysChem.Relaxation
 import PhysChem.NewtonLimit
 import PhysChem.Ising1D
 import PhysChem.Stability
+import PhysChem.Coulomb
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -274,6 +275,36 @@ theorem class_needed (δ : ℝ) (hδ : 0 < δ) : ∃ x : ℝ → Fin 2 → ℝ, 
     rw [Real.dist_eq, add_sub_cancel_left, abs_of_pos (half_pos hδ)]; linarith
   · have := congrFun (tendsto_nhds_unique tendsto_const_nhds h) 0
     simp at this; linarith
+
+end
+
+/-! ## The Coulomb Hamiltonian -/
+
+section
+open Quantum MeasureTheory
+open scoped SchwartzMap Laplacian
+
+/-- Two electrons and one nucleus: `-Z/|x₁ - R| - Z/|x₂ - R| + g/|x₁ - x₂|`. -/
+theorem helium_potential (Z g : ℝ) (R : EuclideanSpace ℝ (Fin 3)) (x : Config 2) :
+    coulomb (M := 1) (fun _ => Z) (fun _ => R) g x =
+      -(Z / ‖pos x 0 - R‖ + Z / ‖pos x 1 - R‖) + g * (1 / ‖pos x 0 - pos x 1‖) := by
+  have h : (univ : Finset (Pairs 2)) = {⟨(0, 1), by decide⟩} := by decide
+  rw [coulomb, h, sum_singleton]
+  simp [Fin.sum_univ_two]
+
+/-- Every Schwartz function is in the domain, and there `-Δ` is the classical Laplacian. -/
+theorem schwartz_mem_domain {N M : ℕ} (Z : Fin M → ℝ) (R : Fin M → EuclideanSpace ℝ (Fin 3)) (g : ℝ)
+    (h : 𝓢(Config N, ℂ)) : ∃ hd : toL2 h ∈ (molecularHamiltonian N Z R g).domain,
+      freeHamiltonian (Config N) ⟨toL2 h, hd⟩ = -toL2 (Δ h) := by
+  have hd : toL2 h ∈ (freeHamiltonian (Config N)).domain := ⟨-toL2 (Δ h), by
+    rw [distr_neg, distr_toL2, distr_toL2, TemperedDistribution.laplacian_toTemperedDistributionCLM_eq]⟩
+  exact ⟨hd, free_schwartz h _ rfl⟩
+
+/-- Hydrogen: the energy is at least `-Z²` (the true minimum in these units is `-Z²/4`). -/
+example (Z : ℝ) (u : (molecularHamiltonian 1 (fun _ : Fin 1 => Z) (fun _ => 0) 0).domain) :
+    -|Z| ^ 2 * ‖(u : L2 (Config 1))‖ ^ 2 ≤
+      (inner ℂ (u : L2 (Config 1)) (molecularHamiltonian 1 (fun _ : Fin 1 => Z) (fun _ => 0) 0 u)).re := by
+  simpa using molecular_bounded_below (fun _ : Fin 1 => Z) (fun _ => 0) 0 u
 
 end
 
