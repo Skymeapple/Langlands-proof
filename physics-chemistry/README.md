@@ -22,8 +22,8 @@ Searched: Mathlib v4.37.1, and Physlib commit `cd4d4e0`. A text search can miss 
 
 Horizons are set by what blocks the work, not by dates.
 
-**Near: the mathematics exists in Mathlib.** Nine tasks, N1 to N9. Eight are proved.
-Left: the existence half of the deficiency zero theorem (N9).
+**Near: the mathematics exists in Mathlib.** Nine tasks, N1 to N9, all proved.
+The last was the full deficiency zero theorem (Horn, Jackson, Feinberg), existence included.
 
 **Mid: the theorem is classical, the library is missing a piece.**
 

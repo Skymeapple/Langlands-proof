@@ -10,7 +10,7 @@
 | N6 Relativistic minus Newtonian kinetic energy lies between 3/8 and 1 times m v^4/c^2 when v^2 <= c^2/2 | near | proved | `PhysChem.NewtonLimit`, 2 theorems, standard axioms only |
 | N7 1D Ising ring in a field: exact partition function, thermodynamic limit, and smooth limiting free energy (no phase transition) | near | proved | `PhysChem.Ising1D`, 3 theorems, standard axioms only |
 | N8 Stiemke's lemma, and with it the two crn-loop survivors: conservative without critical siphon implies consistent; consistent with deficiency zero implies weakly reversible | near | proved | `PhysChem.Stiemke`, 3 theorems, standard axioms only |
-| N9 Existence half of the deficiency zero theorem: weakly reversible and deficiency zero implies a positive equilibrium in every positive stoichiometric class | near | open | mathlib: nothing found |
+| N9 Full deficiency zero theorem: weakly reversible with deficiency zero and any positive rates has exactly one positive equilibrium in every positive stoichiometric class | near | proved | `PhysChem.Existence`, 4 theorems, standard axioms only |
 | M1 2D Ising model has spontaneous magnetisation at low temperature (Peierls argument) | mid | open | physlib: LOOK AT PhyslibAlpha/CondensedMatter/IsingModel/CanonicalEnsemble.lean, PhyslibAlpha/CondensedMatter/IsingModel/Basic.lean, PhyslibAlpha/CondensedMatter/IsingModel/MeanField.lean |
 | M2 Kato: the Coulomb Hamiltonian of an atom or molecule is self-adjoint and bounded below | mid | open | physlib: nothing found |
 | M3 Rayleigh-Ritz: for Hamiltonians bounded below, finite-basis energies are upper bounds and converge to the ground state energy | mid | open | mathlib: nothing found; physlib: LOOK AT PhyslibAlpha/Mathematics/TauCeti/Analysis/InnerProductSpace/CourantFischer.lean |
@@ -23,4 +23,4 @@
 | L4 Rigorous a priori error bounds for the approximate density functionals used in practice | long | open mathematics |  |
 | L5 Navier-Stokes from deterministic particle dynamics over long times, formalised in full | long | open | physlib: nothing found |
 
-Ready to start (prerequisites proved): N9, M1, M2, M4, L5
+Ready to start (prerequisites proved): M1, M2, M4, L5

@@ -1,5 +1,5 @@
 import PhysChem.DeficiencyZero
-import PhysChem.Siphon
+import PhysChem.Existence
 import PhysChem.Relaxation
 import PhysChem.NewtonLimit
 import PhysChem.Ising1D
@@ -63,6 +63,34 @@ theorem oneWay_not_weaklyReversible : ¬ oneWay.WeaklyReversible := by
 /-- The "no equilibrium" theorem applies to a concrete network. -/
 example (c : Fin 2 → ℝ) (hc : ∀ s, 0 < c s) : oneWay.rhs c ≠ 0 :=
   oneWay_deficiencyZero.no_equilibrium (fun _ => zero_lt_one) oneWay_not_weaklyReversible c hc
+
+/-- `A ⇌ B` is weakly reversible. -/
+theorem iso_weaklyReversible (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    (iso a b ha hb).WeaklyReversible := by
+  intro r
+  fin_cases r
+  · exact .single ⟨1, rfl, rfl⟩
+  · exact .single ⟨0, rfl, rfl⟩
+
+/-- `A ⇌ B` has deficiency zero. -/
+theorem iso_deficiencyZero (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    (iso a b ha hb).DeficiencyZero := by
+  intro v h y
+  have h0 := h 0
+  simp [iso, Fin.sum_univ_two] at h0
+  have e : v 0 = v 1 := by linarith
+  rw [sum_filter, sum_filter]
+  simp only [Fin.sum_univ_two, iso, e]
+  exact add_comm _ _
+
+/-- The full theorem applies to `A ⇌ B`: one equilibrium for each positive starting state. -/
+example (p : Fin 2 → ℝ) (hp : ∀ s, 0 < p s) :
+    ∃! x : Fin 2 → ℝ, (∀ s, 0 < x s) ∧ (iso 3 5 (by norm_num) (by norm_num)).rhs x = 0 ∧
+      ∃ v : Fin 2 → ℝ, ∀ s, x s - p s = ∑ r, v r *
+        (((iso 3 5 (by norm_num) (by norm_num)).tgt r s : ℝ) -
+          (iso 3 5 (by norm_num) (by norm_num)).src r s) :=
+  (iso_deficiencyZero _ _ _ _).existsUnique_equilibrium (iso_weaklyReversible _ _ _ _)
+    (fun r => by fin_cases r <;> simp [iso]) hp
 
 /-- `no_drift` needs the siphon hypothesis: `A → B` conserves `A + B > 0`, yet the amount of `B`
 is increased and never decreased. -/
