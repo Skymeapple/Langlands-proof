@@ -1,4 +1,49 @@
-# Eichler's theorem for the curve 11a3, in Lean 4
+# Two modularity statements in Lean 4
+
+| Curve | Modular form | Status |
+|---|---|---|
+| `y² = x³ − x` (conductor 32, complex multiplication) | `q ∏ (1 − q^{4k})² (1 − q^{8k})²` | **Proved for every prime, no `sorry`** (`Modularity32/`) |
+| `y² + y = x³ − x²` (conductor 11, no complex multiplication) | `q ∏ (1 − q^k)² (1 − q^{11k})²` | Proved for primes up to 100; the full theorem is `sorry` (top-level files) |
+
+The second cannot be completed with today's Mathlib: every known proof goes through the modular
+curve X₀(11), Hecke correspondences and the Eichler–Shimura relation, none of which exist there.
+The first has an elementary proof, and that proof is formalised here in full.
+
+# Part 1: `y² = x³ − x`, proved for all primes
+
+`Modularity32/Challenge.lean` (about 15 lines of definitions) states: for every prime p,
+
+    p + 1 − #E(F_p) = a(p),   where Σ a(n) qⁿ = q ∏_{k≥1} (1 − q^{4k})² (1 − q^{8k})².
+
+`Modularity32/Main.lean` proves it as `Modularity32.main`. The axiom audit, from the actual build,
+shows `main` depends only on `propext`, `Classical.choice`, `Quot.sound`.
+
+## How the proof goes
+
+| File | Lines | Content |
+|---|---|---|
+| `QSeries.lean` | 324 | A finite form of the Jacobi triple product. For `(z − 1) ∏_{k ≤ n} (1 − q^k z)(z − q^k)`, a functional equation under z ↦ qz gives a recursion for the coefficients; evaluating at z = −1 and differentiating at z = 1 gives, modulo q^{n+1}, Gauss's identity `∏ (1 − q^k)(1 + q^k)² ≡ Σ q^{T_m}` and Jacobi's identity `∏ (1 − q^k)³ ≡ Σ (−1)^m (2m+1) q^{T_m}`, with T_m = m(m+1)/2 |
+| `EtaCoeff.lean` | 130 | Hence a(4M+1) = Σ (−1)^m (2m+1) over pairs with T_m + T_m' = M, and a(n) = 0 unless n ≡ 1 mod 4 |
+| `TwoSquares.lean` | 270 | For a prime p = 4M+1 that sum A satisfies A² + B² = 4p and A ≡ 3 − p mod 8 (Fermat's two squares theorem and uniqueness of the representation); these two properties determine A |
+| `Curve.lean` | 387 | #E(F_p) = p + 1 + S with S = Σ_x (x³ − x / p). S = 0 for p ≡ 3 mod 4. For p ≡ 1 mod 4, Jacobsthal's argument gives S² + D² = 4p, and counting orbits of x ↦ −x, x ↦ 1/x gives S ≡ p − 3 mod 8 |
+| `Main.lean` | 45 | Both −S and A satisfy the same two properties, so they are equal |
+| `Tests.lean` | 95 | Truncation independence of a(n), known coefficients (a(5) = −2, a(13) = 6, …), point counts evaluated by the kernel from the definition, and a proof that primality is needed (fails at 9) |
+| `Audit.lean` | 20 | `#print axioms` for the main theorem and each main lemma |
+
+No Jacobi sums, Gaussian integers or analytic modular forms are used. Mathlib supplies Fermat's two
+squares theorem, the quadratic character and polynomial algebra.
+
+## What this is and is not
+
+* It is a complete machine-checked proof that this point count and this q-series coefficient agree at
+  every prime.
+* It does not prove that the q-series is a cusp form of weight 2 and level 32. That fact is classical
+  but is not formalised, so the word "modular form" above rests on the literature, not on Lean.
+* `pointCount` is not cross-checked against Mathlib's `WeierstrassCurve.Affine.Point` for this curve
+  (the 11a3 version has such a cross-check).
+* leanprover/comparator was not run; `comparator32.json` is the configuration for it.
+
+# Part 2: `y² + y = x³ − x²` (11a3), proved up to 100
 
 ## The statement
 
@@ -66,4 +111,4 @@ lake exe cache get
 lake build
 ```
 
-The full build takes about two minutes on top of the Mathlib cache; nearly all of it is `upTo_100`.
+The full build of both parts takes a few minutes on top of the Mathlib cache; most of it is `upTo_100`.

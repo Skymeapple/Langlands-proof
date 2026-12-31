@@ -5,7 +5,7 @@ proved, what is only computed, and what is not done.
 
 | Folder | What it is | How it is checked |
 |---|---|---|
-| `formal/` | Lean 4 statement of Eichler's theorem for the elliptic curve 11a3 (point counts mod p equal coefficients of a modular form), with a machine-checked proof for all primes up to 100 | Lean kernel, three standard axioms only |
+| `formal/` | Lean 4: (1) a complete proof, for every prime, that point counts of y² = x³ − x equal the coefficients of q∏(1−q^{4k})²(1−q^{8k})²; (2) the same kind of statement for the curve 11a3, proved for primes up to 100 only | Lean kernel, three standard axioms only |
 | `conjecture-loop/` | Conjecture, verify, refute, iterate loop over all elliptic curves over F_p for small p | Exhaustive exact check on a finite universe, plus a hold-out universe |
 | `ramanujan/` | Library that builds LPS Ramanujan graphs (expanders whose optimality rests on a proven case of the Ramanujan conjecture) and re-checks their properties | Exact graph checks and a numerical eigenvalue check |
 | `pilot-b/` | Inventory of which genus 2 curves over Q are known to be modular | See its README |

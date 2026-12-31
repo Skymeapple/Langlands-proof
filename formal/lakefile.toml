@@ -1,5 +1,5 @@
 name = "Modularity11a"
-defaultTargets = ["Challenge", "Verified", "Tests", "CrossCheck", "Audit"]
+defaultTargets = ["Challenge", "Verified", "Tests", "CrossCheck", "Audit", "Modularity32"]
 
 [[require]]
 name = "mathlib"
@@ -20,3 +20,7 @@ name = "CrossCheck"
 
 [[lean_lib]]
 name = "Audit"
+
+[[lean_lib]]
+name = "Modularity32"
+globs = ["Modularity32.+"]

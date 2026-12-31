@@ -1,0 +1,6 @@
+{
+  "challenge_module": "Modularity32.Challenge",
+  "solution_module": "Modularity32.Main",
+  "theorem_names": ["Modularity32.main"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}
