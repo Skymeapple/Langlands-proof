@@ -1,0 +1,10 @@
+{
+ "universe": 2661,
+ "holdout": 6000,
+ "generated": 3704,
+ "refuted": 1761,
+ "vacuous": 60,
+ "pruned": 1749,
+ "survivors": 134,
+ "holdout_holds": 95
+}

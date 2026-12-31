@@ -1,0 +1,100 @@
+import PhysChem.DeficiencyZero
+import PhysChem.Siphon
+import PhysChem.Relaxation
+import PhysChem.NewtonLimit
+import PhysChem.Ising1D
+
+/-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
+
+namespace PhysChem.Tests
+
+open Finset Real Network
+
+/-- `A ⇌ B`, forward rate `a`, backward rate `b`. -/
+def iso (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) : Network (Fin 2) (Fin 2) where
+  src := ![![1, 0], ![0, 1]]
+  tgt := ![![0, 1], ![1, 0]]
+  k := ![a, b]
+  k_nonneg := by intro r; fin_cases r <;> simpa
+
+/-- The rate equation of `A ⇌ B` is `dA/dt = -aA + bB`. -/
+example (a b : ℝ) (ha hb) (x : Fin 2 → ℝ) : (iso a b ha hb).rhs x 0 = -a * x 0 + b * x 1 := by
+  simp [rhs, flux, mono, iso, Fin.sum_univ_two, Fin.prod_univ_two]
+
+/-- `2A → B` at rate `k`: `dA/dt = -2kA²`, so stoichiometry and mass action are both seen. -/
+example (k : ℝ) (hk : 0 ≤ k) (x : Fin 2 → ℝ) :
+    (⟨fun _ : Fin 1 => ![2, 0], fun _ => ![0, 1], fun _ => k, fun _ => hk⟩ :
+      Network (Fin 2) (Fin 1)).rhs x 0 = -2 * k * x 0 ^ 2 := by
+  simp [rhs, flux, mono, Fin.prod_univ_two]; ring
+
+/-- Non-vacuity: `(b, a)` is a complex-balanced point of `A ⇌ B`. -/
+theorem iso_balanced (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    (iso a b ha hb).ComplexBalanced ![b, a] := by
+  intro y
+  have h1 : (![1, 0] : Fin 2 → ℕ) ≠ ![0, 1] := by decide
+  rw [sum_filter, sum_filter]
+  simp only [Fin.sum_univ_two, flux, mono, iso, Fin.prod_univ_two]
+  by_cases e1 : (![1, 0] : Fin 2 → ℕ) = y
+  · subst e1; simp [h1.symm, mul_comm]
+  · by_cases e2 : (![0, 1] : Fin 2 → ℕ) = y
+    · subst e2; simp [h1, mul_comm]
+    · simp [e1, e2]
+
+/-- The irreversible reaction `A → B`. -/
+def oneWay : Network (Fin 2) (Fin 1) where
+  src _ := ![1, 0]
+  tgt _ := ![0, 1]
+  k _ := 1
+  k_nonneg _ := zero_le_one
+
+theorem oneWay_deficiencyZero : oneWay.DeficiencyZero := by
+  intro a h y
+  have h0 := h 0
+  simp [oneWay] at h0
+  rw [sum_filter, sum_filter]
+  simp [h0]
+
+theorem oneWay_not_weaklyReversible : ¬ oneWay.WeaklyReversible := by
+  intro h
+  rcases Relation.ReflTransGen.cases_head (h 0) with e | ⟨z, ⟨r, hr, _⟩, _⟩
+  · exact absurd (congrFun e 0) (by simp [oneWay])
+  · exact absurd (congrFun hr 0) (by simp [oneWay])
+
+/-- The "no equilibrium" theorem applies to a concrete network. -/
+example (c : Fin 2 → ℝ) (hc : ∀ s, 0 < c s) : oneWay.rhs c ≠ 0 :=
+  oneWay_deficiencyZero.no_equilibrium (fun _ => zero_lt_one) oneWay_not_weaklyReversible c hc
+
+/-- `no_drift` needs the siphon hypothesis: `A → B` conserves `A + B > 0`, yet the amount of `B`
+is increased and never decreased. -/
+theorem noCriticalSiphon_needed :
+    ∃ (m w : Fin 2 → ℝ), (∀ s, 0 < m s) ∧ oneWay.IsLaw m ∧
+      (∀ r, dot w (oneWay.src r) ≤ dot w (oneWay.tgt r)) ∧ ¬ oneWay.IsLaw w := by
+  refine ⟨fun _ => 1, ![0, 1], fun _ => zero_lt_one, fun r => ?_, fun r => ?_, fun h => ?_⟩
+  · simp [dot, oneWay, Fin.sum_univ_two]
+  · simp [dot, oneWay, Fin.sum_univ_two]
+  · have := h 0; simp [dot, oneWay, Fin.sum_univ_two] at this
+
+/-- Conservativity is needed too: in `∅ → A` there is no siphon at all, yet `A` only grows. -/
+theorem conservative_needed :
+    ∃ N : Network (Fin 1) (Fin 1), N.NoCriticalSiphon ∧
+      ∃ w : Fin 1 → ℝ, (∀ r, dot w (N.src r) ≤ dot w (N.tgt r)) ∧ ¬ N.IsLaw w := by
+  refine ⟨⟨fun _ => ![0], fun _ => ![1], fun _ => 1, fun _ => zero_le_one⟩, ?_,
+    fun _ => 1, fun r => by simp [dot], fun h => by have := h 0; simp [dot] at this⟩
+  rintro P ⟨s, hs⟩ hP
+  obtain ⟨s', _, h⟩ := hP 0 ⟨s, hs, by simp⟩
+  simp at h
+
+/-- Two sites, no field: `Z = 2e^{2K} + 2e^{-2K}` (each of the two bonds is counted). -/
+example (K : ℝ) : Ising.Z K 0 1 = 2 * exp (2 * K) + 2 * exp (-2 * K) := by
+  have e1 : exp (2 * K) = exp K ^ 2 := by rw [← exp_natCast_mul]; norm_num
+  have e2 : exp (-2 * K) = exp (-K) ^ 2 := by rw [← exp_natCast_mul]; congr 1; push_cast; ring
+  have h : √(exp (-2 * K)) = exp (-K) := by rw [e2, sqrt_sq (exp_pos _).le]
+  rw [Ising.Z_eq]
+  simp only [Ising.lamPlus, Ising.lamMinus, Ising.disc, sinh_zero, cosh_zero]
+  norm_num
+  rw [← neg_mul, h, e1, e2]; ring
+
+/-- A particle at rest has no kinetic energy. -/
+example : kineticEnergy 1 1 0 = 0 := by simp [kineticEnergy, gamma]
+
+end PhysChem.Tests

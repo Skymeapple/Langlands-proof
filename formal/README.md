@@ -1,3 +1,6 @@
+> `PhysChem/` (reaction networks, statistical mechanics, Newtonian limit) is described in
+> `../physics-chemistry/README.md`. The rest of this file is about the two modularity statements.
+
 # Two modularity statements in Lean 4
 
 | Curve | Modular form | Status |

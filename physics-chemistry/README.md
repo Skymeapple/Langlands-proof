@@ -1,0 +1,77 @@
+# Physics and chemistry in Lean: plan and research loop
+
+What a proof assistant can check is the step from a model to its consequences. Whether the model
+describes nature is for experiment. The plan does not wait for a grand unified theory of
+mathematics: what physics needs first is analysis, operator theory and probability in the library.
+
+## Survey (31 December 2026)
+
+Searched: Mathlib v4.37.1, and Physlib commit `cd4d4e0`. A text search can miss things, so
+"nothing found" is not proof of absence.
+
+| Topic | Found |
+|---|---|
+| Free quantum fields, Kato-Rellich, uncertainty relations, no-cloning, CHSH/Tsirelson | Already done by others; not repeated here |
+| Turing-completeness and mean-field limits of reaction networks | Done in Ripple (arXiv 2607.13531) |
+| Stability theory of reaction networks (Horn-Jackson, deficiency) | Nothing in Mathlib or Physlib; Ripple's code was not inspected |
+| Master equations, Gibbs variational principle, Ising transfer matrix | Nothing found |
+| Hohenberg-Kohn, Born-Oppenheimer, Hartree-Fock | Nothing found |
+| Stone's theorem, Ising model, Lorentzian or symplectic manifolds in Mathlib | Nothing found |
+
+## Plan
+
+Horizons are set by what blocks the work, not by dates.
+
+**Near: the mathematics exists in Mathlib.** Nine tasks, N1 to N9. Eight are proved.
+Left: the existence half of the deficiency zero theorem (N9).
+
+**Mid: the theorem is classical, the library is missing a piece.**
+
+| Task | Missing piece | Done when |
+|---|---|---|
+| M1 2D Ising phase transition | Contour counting on the square lattice | Magnetisation bounded below, uniformly in volume |
+| M2 Self-adjoint molecular Hamiltonian | Many-particle Coulomb bounds on top of Physlib's Kato-Rellich | Theorem for any finite number of electrons and nuclei |
+| M3 Rayleigh-Ritz convergence | M2, form domains | Upper bound and convergence |
+| M4 Quantum to classical limit | Stone's theorem, operator calculus | Explicit error in hbar |
+| M5 Exact density functional | M2, weak compactness for densities | Levy-Lieb functional attains its minimum |
+| M6 Certified molecular energies | M2, M3, a lower-bound method | Kernel-checked interval for one small molecule |
+
+**Long: the mathematics itself is open** (L1 to L4: global attractor conjecture, Yang-Mills mass gap,
+crystallisation, error bounds for practical density functionals), or the proof is very long (L5).
+Formalisation cannot settle L1 to L4 by itself; the useful work is precise statements and special cases.
+
+Every task, with its dependencies, is in `tasks.json`; the machine-checked state is in `STATUS.md`.
+
+## The loop
+
+1. `crn-loop/run.py` enumerates every statement of a fixed grammar about reaction networks, refutes
+   on 2,661 small networks (exact arithmetic), prunes statements implied by simpler survivors, and
+   tests the rest on 6,000 larger random networks.
+2. A survivor worth having is proved in Lean and becomes a task marked "proved".
+3. `check.py` rebuilds and audits every "proved" task, searches the libraries for news on the open
+   ones, and lists what can start.
+
+Choosing survivors and writing proofs is done by an AI agent, not by these scripts.
+
+    pip install z3-solver
+    (cd crn-loop && python3 run.py)
+    python3 check.py --physlib /path/to/physlib
+
+First run: 3,704 statements, 1,761 refuted, 60 vacuous, 1,749 pruned, 134 survivors, of which 95 hold
+on the larger networks and 39 fail there. So about three in ten survivors of the small universe were false,
+which is why survivors are not called results. Most of the 95 are trivial inequalities. Two were
+worth proving:
+
+* consistent and deficiency zero implies weakly reversible (a classical fact of the field);
+* conservative and no critical siphon implies consistent. This appears to follow from known results
+  of Angeli, De Leenheer and Sontag on persistence; the proof in `Siphon.lean` is direct.
+
+**No new theorem is claimed.** These are formalisations and rediscoveries.
+
+## Limits
+
+* Theorems about trajectories assume a positive solution for all t >= 0; its existence is not proved.
+* The Horn-Jackson result is that free energy does not increase, not convergence (that is L1).
+* N7 proves the limiting free energy is infinitely differentiable, not that it is analytic.
+* N6 treats the kinetic energy formula of one particle, not relativistic dynamics.
+* Statements were written and tested by an AI agent and have not been reviewed by a physicist or chemist.
