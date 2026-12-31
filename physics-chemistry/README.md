@@ -73,7 +73,8 @@ The long-running loop (one cycle a day, unattended) is described in `loop/PROTOC
 
 ## Limits
 
-* Theorems about trajectories assume a positive solution for all t >= 0; its existence is not proved.
+* Existence of positive trajectories for all t >= 0 is proved for conservative networks (N10). For other
+  networks the trajectory theorems still assume it. Convergence to equilibrium is not proved (N11 is local).
 * The Horn-Jackson result is that free energy does not increase, not convergence (that is L1).
 * N7 proves the limiting free energy is infinitely differentiable, not that it is analytic.
 * N6 treats the kinetic energy formula of one particle, not relativistic dynamics.

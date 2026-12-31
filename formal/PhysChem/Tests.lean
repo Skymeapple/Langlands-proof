@@ -4,6 +4,7 @@ import PhysChem.Ising2D
 import PhysChem.Relaxation
 import PhysChem.NewtonLimit
 import PhysChem.Ising1D
+import PhysChem.Trajectories
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -195,5 +196,41 @@ theorem lowTemperature_needed : Peierls.magnetisation 2 0 (1, 1) = 0 := by
     decide +kernel
   rw [Peierls.magnetisation_eq, Peierls.probMinus]
   simp [Peierls.weight, h1, h2]
+
+/-! ## Trajectories -/
+
+theorem iso_conservative (a b : ℝ) (ha hb) : (iso a b ha hb).Conservative :=
+  ⟨fun _ => 1, fun _ => one_pos, fun r => by
+    fin_cases r <;> simp [dot, iso, Fin.sum_univ_two]⟩
+
+/-- So `A ⇌ B` started at `(1, 2)` has a positive trajectory for all time. -/
+example : ∃ x : ℝ → Fin 2 → ℝ, x 0 = ![1, 2] ∧ (iso 1 1 zero_le_one zero_le_one).IsSolution x :=
+  (iso_conservative 1 1 _ _).exists_solution fun s => by fin_cases s <;> simp
+
+/-- `2X → 3X`, i.e. `dX/dt = X²`. -/
+def explosive : Network (Fin 1) (Fin 1) where
+  src := fun _ _ => 2
+  tgt := fun _ _ => 3
+  k := fun _ => 1
+  k_nonneg := fun _ => zero_le_one
+
+/-- Conservativity is needed: `2X → 3X` started at `1` blows up at `t = 1`. -/
+theorem existence_needs_conservative : ¬ ∃ x : ℝ → Fin 1 → ℝ, x 0 = (fun _ => 1) ∧ explosive.IsSolution x := by
+  rintro ⟨x, h0, hx⟩
+  have hd : ∀ t, 0 ≤ t → HasDerivAt (fun τ => (x τ 0)⁻¹ + τ) 0 t := by
+    intro t ht
+    have hp := (hx.pos t ht 0).ne'
+    have h := ((hx.deriv t ht 0).inv hp).add (hasDerivAt_id t)
+    have e : explosive.rhs (x t) 0 = x t 0 ^ 2 := by
+      simp [rhs, flux, mono, explosive]; ring
+    rw [e, neg_div, div_self (pow_ne_zero 2 hp), neg_add_cancel] at h
+    exact h
+  have h := constant_of_has_deriv_right_zero (a := 0) (b := 1)
+    (fun τ hτ => (hd τ hτ.1).continuousAt.continuousWithinAt)
+    (fun τ hτ => (hd τ hτ.1).hasDerivWithinAt) 1 ⟨zero_le_one, le_rfl⟩
+  have hp := inv_pos.mpr (hx.pos 1 zero_le_one 0)
+  simp only [h0] at h
+  norm_num at h
+  exact (hx.pos 1 zero_le_one 0).ne' h
 
 end PhysChem.Tests
