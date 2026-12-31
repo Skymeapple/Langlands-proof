@@ -1,0 +1,22 @@
+name = "Modularity11a"
+defaultTargets = ["Challenge", "Verified", "Tests", "CrossCheck", "Audit"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "Challenge"
+
+[[lean_lib]]
+name = "Tests"
+
+[[lean_lib]]
+name = "Verified"
+
+[[lean_lib]]
+name = "CrossCheck"
+
+[[lean_lib]]
+name = "Audit"

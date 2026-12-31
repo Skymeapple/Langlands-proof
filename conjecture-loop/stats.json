@@ -1,0 +1,24 @@
+{
+ "train_domain": "all 1448 elliptic curves y^2 = x^3 + Ax + B over F_p, p in [5, 7, 11, 13, 17, 19, 23]",
+ "holdout_domain": "all 4714 such curves for p in [29, 31, 37, 41]",
+ "per_round": {
+  "1": {
+   "accepted": 14,
+   "uninteresting": 4,
+   "refuted": 6
+  },
+  "2": {
+   "accepted": 18,
+   "refuted": 4,
+   "uninteresting": 3
+  },
+  "3": {
+   "accepted": 4,
+   "refuted": 5,
+   "uninteresting": 4
+  }
+ },
+ "total": 62,
+ "accepted": 36,
+ "accepted_and_survive_holdout": 35
+}
