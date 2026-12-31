@@ -22,14 +22,14 @@ Searched: Mathlib v4.37.1, and Physlib commit `cd4d4e0`. A text search can miss 
 
 Horizons are set by what blocks the work, not by dates.
 
-**Near: the mathematics exists in Mathlib.** Nine tasks, N1 to N9, all proved.
-The last was the full deficiency zero theorem (Horn, Jackson, Feinberg), existence included.
+**Near: the mathematics exists in Mathlib.** The first nine tasks, N1 to N9, are proved, ending with the
+full deficiency zero theorem (Horn, Jackson, Feinberg). N10 and N11 (trajectories) were added later.
 
 **Mid: the theorem is classical, the library is missing a piece.**
 
 | Task | Missing piece | Done when |
 |---|---|---|
-| M1 2D Ising phase transition | Contour counting on the square lattice | Magnetisation bounded below, uniformly in volume |
+| M1 2D Ising phase transition | Contour counting on the square lattice (M1b); the Peierls inequality (M1a) is proved | Magnetisation bounded below, uniformly in volume |
 | M2 Self-adjoint molecular Hamiltonian | Many-particle Coulomb bounds on top of Physlib's Kato-Rellich | Theorem for any finite number of electrons and nuclei |
 | M3 Rayleigh-Ritz convergence | M2, form domains | Upper bound and convergence |
 | M4 Quantum to classical limit | Stone's theorem, operator calculus | Explicit error in hbar |
@@ -67,6 +67,9 @@ worth proving:
   of Angeli, De Leenheer and Sontag on persistence; the proof in `Siphon.lean` is direct.
 
 **No new theorem is claimed.** These are formalisations and rediscoveries.
+
+The long-running loop (one cycle a day, unattended) is described in `loop/PROTOCOL.md`; its record is
+`loop/cycles.jsonl`.
 
 ## Limits
 

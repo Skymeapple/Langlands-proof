@@ -1,5 +1,6 @@
 import PhysChem.DeficiencyZero
 import PhysChem.Existence
+import PhysChem.Peierls
 import PhysChem.Relaxation
 import PhysChem.NewtonLimit
 import PhysChem.Ising1D
@@ -124,5 +125,32 @@ example (K : ℝ) : Ising.Z K 0 1 = 2 * exp (2 * K) + 2 * exp (-2 * K) := by
 
 /-- A particle at rest has no kinetic energy. -/
 example : kineticEnergy 1 1 0 = 0 := by simp [kineticEnergy, gamma]
+
+/-! ## Peierls: two sites `0 - 1`, with `1` on the boundary -/
+
+section
+open Peierls
+
+/-- With one edge and the far end fixed to `+`, `P(-) = e^{-β} / (e^{β} + e^{-β})`. -/
+example (β : ℝ) : probMinus (V := Fin 2) (fun _ : Fin 1 => 0) (fun _ => 1) β {1} 0 =
+    exp (-β) / (exp β + exp (-β)) := by
+  have h1 : (configs ({1} : Finset (Fin 2))).filter (fun σ => σ 0 = false) = {![false, true]} := by
+    decide
+  have h2 : configs ({1} : Finset (Fin 2)) = {![true, true], ![false, true]} := by decide
+  have h3 : (![true, true] : Fin 2 → Bool) ≠ ![false, true] := by decide
+  rw [probMinus, h1, h2, sum_singleton, sum_pair h3]
+  simp [weight, Peierls.spin]
+
+/-- `{0}` is a contour set there, so the sum in the Peierls inequality is not empty. -/
+example : IsContourSet (V := Fin 2) (fun _ : Fin 1 => 0) (fun _ => 1) {1} 0 {0} where
+  mem := by simp
+  disj := by simp
+  conn := by intro x hx; rw [mem_singleton.mp hx]
+  compl := by
+    intro x hx
+    have : x = 1 := by fin_cases x <;> simp_all
+    exact ⟨1, by simp, by rw [this]⟩
+
+end
 
 end PhysChem.Tests
