@@ -23,11 +23,11 @@ shows `main` depends only on `propext`, `Classical.choice`, `Quot.sound`.
 | File | Lines | Content |
 |---|---|---|
 | `QSeries.lean` | 324 | A finite form of the Jacobi triple product. For `(z − 1) ∏_{k ≤ n} (1 − q^k z)(z − q^k)`, a functional equation under z ↦ qz gives a recursion for the coefficients; evaluating at z = −1 and differentiating at z = 1 gives, modulo q^{n+1}, Gauss's identity `∏ (1 − q^k)(1 + q^k)² ≡ Σ q^{T_m}` and Jacobi's identity `∏ (1 − q^k)³ ≡ Σ (−1)^m (2m+1) q^{T_m}`, with T_m = m(m+1)/2 |
-| `EtaCoeff.lean` | 130 | Hence a(4M+1) = Σ (−1)^m (2m+1) over pairs with T_m + T_m' = M, and a(n) = 0 unless n ≡ 1 mod 4 |
+| `EtaCoeff.lean` | 119 | Hence a(4M+1) = Σ (−1)^m (2m+1) over pairs with T_m + T_m' = M, and a(n) = 0 unless n ≡ 1 mod 4 |
 | `TwoSquares.lean` | 270 | For a prime p = 4M+1 that sum A satisfies A² + B² = 4p and A ≡ 3 − p mod 8 (Fermat's two squares theorem and uniqueness of the representation); these two properties determine A |
 | `Curve.lean` | 387 | #E(F_p) = p + 1 + S with S = Σ_x (x³ − x / p). S = 0 for p ≡ 3 mod 4. For p ≡ 1 mod 4, Jacobsthal's argument gives S² + D² = 4p, and counting orbits of x ↦ −x, x ↦ 1/x gives S ≡ p − 3 mod 8 |
-| `Main.lean` | 45 | Both −S and A satisfy the same two properties, so they are equal |
-| `Tests.lean` | 95 | Truncation independence of a(n), known coefficients (a(5) = −2, a(13) = 6, …), point counts evaluated by the kernel from the definition, and a proof that primality is needed (fails at 9) |
+| `Main.lean` | 41 | Both −S and A satisfy the same two properties, so they are equal |
+| `Tests.lean` | 85 | Truncation independence of a(n), known coefficients (a(5) = −2, a(13) = 6, …), point counts evaluated by the kernel from the definition, and a proof that primality is needed (fails at 9) |
 | `Audit.lean` | 20 | `#print axioms` for the main theorem and each main lemma |
 
 No Jacobi sums, Gaussian integers or analytic modular forms are used. Mathlib supplies Fermat's two
