@@ -34,8 +34,8 @@ theorem integrable_norm_sq (f : L2 E) : Integrable fun x => ‖f x‖ ^ 2 :=
   (Lp.memLp f).integrable_norm_pow two_ne_zero
 
 /-- Dominated convergence in `L²`. -/
-theorem tendsto_L2 {l : Filter ℝ} [l.IsCountablyGenerated] {F : ℝ → L2 E} {f : L2 E}
-    {φ : ℝ → E → ℂ} {G : E → ℝ} (hφ : ∀ t, F t =ᵐ[volume] φ t) (hG : Integrable fun x => G x ^ 2)
+theorem tendsto_L2 {ι : Type*} {l : Filter ι} [l.IsCountablyGenerated] {F : ι → L2 E} {f : L2 E}
+    {φ : ι → E → ℂ} {G : E → ℝ} (hφ : ∀ t, F t =ᵐ[volume] φ t) (hG : Integrable fun x => G x ^ 2)
     (hb : ∀ᶠ t in l, ∀ᵐ x, ‖φ t x - f x‖ ≤ G x)
     (hl : ∀ᵐ x, Tendsto (fun t => φ t x) l (𝓝 (f x))) : Tendsto F l (𝓝 f) := by
   rw [tendsto_iff_norm_sub_tendsto_zero]

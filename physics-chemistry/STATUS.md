@@ -26,7 +26,11 @@
 | M4b Schroedinger equation with a smooth bounded potential: a strong solution for all times with finite position and momentum spread, unique, norm-preserving | mid | proved | `PhysChem.Semiclassical`, 3 theorems, standard axioms only |
 | M4c Mean square distance in phase space between the quantum state and the classical trajectory grows at most by e^((1+L)|t|), L the Lipschitz constant of the force | mid | proved | `PhysChem.Semiclassical`, 1 theorems, standard axioms only |
 | M4 Quantum evolution follows classical evolution up to an explicit O(hbar) error for smooth bounded potentials: a coherent state in dimension d stays within mean square phase space distance hbar d e^((1+L)|t|) of the Newtonian trajectory, for all times | mid | proved | `PhysChem.CoherentState`, 3 theorems, standard axioms only |
-| M5 Hohenberg-Kohn and Levy-Lieb: the exact density functional exists and gives the ground state energy (the framework, not any practical functional) | mid | open | physlib: nothing found |
+| M5a Wave functions with bounded norm, bounded kinetic energy and uniformly small mass far away form a compact subset of L2, in every finite dimension | mid | proved | `PhysChem.Compactness`, 1 theorems, standard axioms only |
+| M5b The Levy-Lieb functional attains its minimum: for every density with a finite value there is an antisymmetric normalised wave function (N particles, q spin states) with that density and minimal kinetic plus repulsion energy | mid | proved | `PhysChem.DensityFunctional`, 1 theorems, standard axioms only |
+| M5c The ground state energy is inf over densities of F(rho) + int v drho for every admissible external potential, and for Coulomb potentials of nuclei it equals the infimum of <psi,H psi> for the self-adjoint Hamiltonian of M2 on antisymmetric wave functions; such states exist | mid | proved | `PhysChem.HohenbergKohn`, 3 theorems, standard axioms only |
+| M5d Hohenberg-Kohn: if ground states for two external potentials have the same density, and one of them vanishes only on a null set (a hypothesis, not proved for general potentials), then the potentials differ by a constant | mid | proved | `PhysChem.HohenbergKohn`, 2 theorems, standard axioms only |
+| M5 The exact density functional exists: one functional F of the density, independent of the nuclei, attained by a wave function wherever it is finite, gives the fermionic ground state energy of every atom and molecule (the framework, not any practical functional) | mid | proved | `PhysChem.FermiState`, 3 theorems, standard axioms only |
 | M6 Certified two-sided energy bounds for small molecules, with the certificate checked by the Lean kernel | mid | open |  |
 | L1 Global attractor conjecture: in N1 every positive trajectory converges to the equilibrium | long | open mathematics |  |
 | L2 Existence of 4D Yang-Mills theory with a mass gap | long | open mathematics |  |
@@ -34,4 +38,4 @@
 | L4 Rigorous a priori error bounds for the approximate density functionals used in practice | long | open mathematics |  |
 | L5 Navier-Stokes from deterministic particle dynamics over long times, formalised in full | long | open | physlib: nothing found |
 
-Ready to start (prerequisites proved): M5, M6, L5
+Ready to start (prerequisites proved): M6, L5

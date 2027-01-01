@@ -7,6 +7,7 @@ import PhysChem.Ising1D
 import PhysChem.Stability
 import PhysChem.RayleighRitz
 import PhysChem.CoherentState
+import PhysChem.FermiState
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -377,6 +378,50 @@ which is positive. -/
 example {ħ : ℝ} (hħ : 0 < ħ) (q p : EuclideanSpace ℝ (Fin 3)) :
     phaseSpread ħ (coherent hħ q p) q p = ENNReal.ofReal (ħ * 3) := by
   rw [coherent_spread]; simp
+
+end
+
+/-! ## Density functional theory -/
+
+section
+open Quantum MeasureTheory
+
+/-- The theorem for two electrons (two spin states) and two protons at distance `1`. -/
+example : (⨅ ψ : {ψ : (Fin 2 → Fin 2) →
+      (molecularHamiltonian 2 (fun _ : Fin 2 => 1) ![0, EuclideanSpace.single 0 1] 1).domain //
+        IsFermi fun s => (ψ s : L2 (Config 2))}, ∑ s, (inner ℂ (ψ.1 s : L2 (Config 2))
+          (molecularHamiltonian 2 (fun _ : Fin 2 => 1) ![0, EuclideanSpace.single 0 1] 1 (ψ.1 s))).re) =
+    ⨅ ρ : {ρ : Measure R3 // levyLieb 2 2 1 ρ ≠ ⊤}, ((levyLieb 2 2 1 ρ.1).toReal +
+      ∫ y, nuclear (fun _ : Fin 2 => 1) ![0, EuclideanSpace.single 0 1] y ∂ρ.1) :=
+  levy_lieb_molecule _ _ zero_le_one
+
+/-- The infimum over densities is not over the empty set. -/
+example : Nonempty {ρ : Measure R3 // levyLieb 2 2 1 ρ ≠ ⊤} :=
+  let ⟨ρ, _, h⟩ := exists_levyLieb_finite 2 two_pos zero_le_one; ⟨⟨ρ, h⟩⟩
+
+/-- A measure of the wrong mass is not the density of any state: the functional is `∞`. -/
+example {N q : ℕ} {g : ℝ} {ρ : Measure R3} (h : ρ Set.univ ≠ N) : levyLieb N q g ρ = ⊤ := by
+  by_contra hne
+  obtain ⟨ψ, h1, h2, -⟩ := levyLieb_attained hne
+  exact h (h2 ▸ dens_univ h1)
+
+/-- "Up to a constant" in Hohenberg-Kohn cannot be removed: adding a constant to the potential keeps
+every ground state. -/
+example {N q : ℕ} {g c : ℝ} {v : R3 → ℝ} (hv : IsPotential N v) {ψ : Wave N q} (h : IsGround g v ψ) :
+    IsGround g (fun y => v y + c) ψ := by
+  have hw : IsPotential N fun y => v y + c :=
+    hv.add (isPotential_of_bounded measurable_const fun _ => le_rfl)
+  have e : ∀ φ : Wave N q, IsFermi φ → internal g φ ≠ ⊤ →
+      totalEnergy g (fun y => v y + c) φ = totalEnergy g v φ + N * c := fun φ hφ hi => by
+    have : IsFiniteMeasure (dens φ) := ⟨by rw [dens_univ hφ]; exact ENNReal.natCast_lt_top N⟩
+    rw [totalEnergy, totalEnergy, integral_add (hv.integrable hφ hi) (integrable_const c),
+      integral_const, measureReal_def, dens_univ hφ]
+    simp [add_assoc]
+  refine ⟨h.fermi, h.finite, le_antisymm ?_ (fermiEnergy_le hw h.fermi h.finite)⟩
+  have : Nonempty {ψ : Wave N q // IsFermi ψ ∧ internal g ψ ≠ ⊤} := ⟨⟨ψ, h.fermi, h.finite⟩⟩
+  refine le_ciInf fun φ => ?_
+  rw [e _ h.fermi h.finite, e _ φ.2.1 φ.2.2, h.energy]
+  exact add_le_add (fermiEnergy_le hv φ.2.1 φ.2.2) le_rfl
 
 end
 

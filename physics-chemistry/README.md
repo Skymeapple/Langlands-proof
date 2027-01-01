@@ -33,7 +33,7 @@ full deficiency zero theorem (Horn, Jackson, Feinberg). N10 and N11 (trajectorie
 | M2 Self-adjoint molecular Hamiltonian | Proved (`PhysChem/Coulomb.lean`) through M2a-M2d, on Mathlib alone; spin and antisymmetry are not included | Theorem for any finite number of electrons and nuclei |
 | M3 Rayleigh-Ritz convergence | Proved (`PhysChem/RayleighRitz.lean`); no convergence rate, and spin and antisymmetry are not included | Upper bound and convergence |
 | M4 Quantum to classical limit | Proved (`PhysChem/CoherentState.lean`) through M4a-M4c, without Stone's theorem. The error is a mean square distance in phase space; Egorov's theorem for general observables in operator norm is not included, and Coulomb potentials are not covered | Explicit error in hbar |
-| M5 Exact density functional | M2, weak compactness for densities | Levy-Lieb functional attains its minimum |
+| M5 Exact density functional | Proved (`PhysChem/DensityFunctional.lean`, `PhysChem/HohenbergKohn.lean`) through M5a-M5d. Hohenberg-Kohn assumes that the ground state vanishes only on a null set, since unique continuation is not proved. Not covered: existence of ground states, which densities are representable, any practical functional | Levy-Lieb functional attains its minimum |
 | M6 Certified molecular energies | M2, M3, a lower-bound method | Kernel-checked interval for one small molecule |
 
 **Long: the mathematics itself is open** (L1 to L4: global attractor conjecture, Yang-Mills mass gap,
