@@ -10,6 +10,7 @@ import PhysChem.CoherentState
 import PhysChem.FermiState
 import PhysChem.CoulombBound
 import PhysChem.Hydrogen
+import PhysChem.Gaussian
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -464,6 +465,28 @@ example : groundEnergy (molecularHamiltonian 1 (fun _ : Fin 1 => -1) (fun _ => 0
     rw [fullPot_eq]
     simp [repulsion, attraction, neg_div]
   norm_num; linarith
+
+end
+
+/-! ### Helium (M6c) -/
+
+section
+open PhysChem.Quantum
+
+/-- The Gaussian bound for hydrogen is weaker than the exact energy, as it must be. -/
+example : (-(1 / 4) : ℝ) ≤ -(2 / (3 * Real.pi)) := by
+  have h := atom_upper (N := 1) one_pos (Z := 1) (g := 0) (by norm_num)
+  have h0 := hydrogen_ground one_pos 0
+  rw [h0] at h
+  norm_num at h ⊢; exact h
+
+/-- Without electron repulsion the lower bound `-2` for helium is the exact value. -/
+example : groundEnergy (molecularHamiltonian 2 (fun _ : Fin 1 => 2) (fun _ => 0) 0) = -2 := by
+  rw [hydrogenic_ground 2 two_pos]; norm_num
+
+/-- The mean inverse distance of two electrons in the same Gaussian is smaller than to the nucleus. -/
+example {α : ℝ} (hα : 0 < α) : mi α / √2 < mi α :=
+  div_lt_self (mi_pos hα) (Real.lt_sqrt_of_sq_lt (by norm_num))
 
 end
 
