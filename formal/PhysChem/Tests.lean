@@ -12,6 +12,7 @@ import PhysChem.CoulombBound
 import PhysChem.Hydrogen
 import PhysChem.Gaussian
 import PhysChem.Helium
+import PhysChem.HydrogenIon
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -509,6 +510,20 @@ example : ¬ ∀ f : L2 (Config 1), kin f ≠ ⊤ → -((1 : ℕ) * (1 : ℝ) ^ 
 example : -(4.5 - 3 / (5 * √2) + 1 / 50) ≤ fermiEnergy 2 2 1 (nuclear (fun _ : Fin 1 => 3) fun _ => 0) := by
   have h := two_electron_lower (q := 2) (Z := 3) (by norm_num)
   norm_num at h ⊢; exact h
+
+end
+
+/-! ### H₂⁺ (M6) -/
+
+section
+open PhysChem.Quantum
+
+/-- There are protons at distance `4`, so the theorem is not empty. -/
+example : ‖(0 : R3) - EuclideanSpace.single 0 4‖ = 4 := by simp
+
+example : h2plus 0 (EuclideanSpace.single 0 4) + 1 / 4 < -1 / 4 := by
+  have h := h2plus_interval (A := 0) (B := EuclideanSpace.single 0 4) (by simp)
+  have := h.2; norm_num at this ⊢; linarith
 
 end
 

@@ -35,11 +35,11 @@
 | M6b Hydrogen-like atoms: the ground state energy of the self-adjoint Hamiltonian -Lap - Z/|x| is exactly -Z^2/4 (for N electrons without repulsion and without the Pauli principle, -N Z^2/4), so the bound of M6a is sharp there; that the infimum is attained is not included | mid | proved | `PhysChem.Hydrogen`, 2 theorems, standard axioms only |
 | M6c Two-electron atoms with spin and Pauli principle: -Z^2/2 <= E <= -(2Z - 1/sqrt 2)^2/(3 pi) for nuclear charge Z >= 1; helium: -2 <= E <= -1.15 in the units of M2 (between -4 and -2.30 Hartree); and an explicit Gaussian upper bound for N electrons without the Pauli principle | mid | proved | `PhysChem.Gaussian`, 3 theorems, standard axioms only |
 | M6d A lower bound for atoms that uses the electron repulsion: two-electron atoms have E >= -(Z^2/2 - Z/(5 sqrt 2) + 1/50) for Z >= 1; helium: -1.738 <= E <= -1.15 in the units of M2 (between -3.476 and -2.30 Hartree) | mid | proved | `PhysChem.Helium`, 3 theorems, standard axioms only |
-| M6 Certified two-sided energy bounds for small molecules, with the certificate checked by the Lean kernel | mid | open |  |
+| M6 Certified two-sided energy bounds for small molecules, with the certificate checked by the Lean kernel: H2+ with fixed protons at distance 4 (2 Bohr radii) has electronic energy between -1 and -0.51 in the units of M2, and together with the repulsion of the protons it lies below a hydrogen atom and a distant proton (the chemical bond); helium as in M6d; the lower bound of M6a for every molecule. Rigorous intervals, not accurate values | mid | proved | `PhysChem.HydrogenIon`, 3 theorems, standard axioms only |
 | L1 Global attractor conjecture: in N1 every positive trajectory converges to the equilibrium | long | open mathematics |  |
 | L2 Existence of 4D Yang-Mills theory with a mass gap | long | open mathematics |  |
 | L3 Crystallisation: derive a crystalline ground state from the many-body Schroedinger equation | long | open mathematics |  |
 | L4 Rigorous a priori error bounds for the approximate density functionals used in practice | long | open mathematics |  |
 | L5 Navier-Stokes from deterministic particle dynamics over long times, formalised in full | long | open | physlib: nothing found |
 
-Ready to start (prerequisites proved): M6, L5
+Ready to start (prerequisites proved): L5
