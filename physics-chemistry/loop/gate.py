@@ -88,6 +88,14 @@ def fresh_holdout(seed):
     return broken, len(claims)
 
 
+def new_proofs(past, ok, proved):
+    """Proofs confirmed by this cycle: counted from the last cycle that passed, and 0 if this one fails."""
+    if not ok:
+        return 0
+    passed = [c["proved"] for c in past if c["gate"] == "pass"]
+    return proved - passed[-1] if passed else None
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--note", required=True)
@@ -110,11 +118,11 @@ def main():
         print("NEWLY REFUTED", s, net)
     tasks = json.loads((PC / "tasks.json").read_text())["tasks"]
     proved = sum(t["status"] == "proved" for t in tasks)
-    prev = past[-1]["proved"] if past else None
     ok = len(results) == 4 and all(results.values())
+    new = new_proofs(past, ok, proved)
     rec = dict(cycle=n, utc=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
                gate="pass" if ok else "fail", checks=results, proved=proved, tasks=len(tasks),
-               new_proofs=None if prev is None else proved - prev, survivors_retested=tested,
+               new_proofs=new, survivors_retested=tested,
                newly_refuted=sorted(broken), note=a.note)
     print(json.dumps(rec))
     if not a.dry:
