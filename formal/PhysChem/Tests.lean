@@ -11,6 +11,7 @@ import PhysChem.FermiState
 import PhysChem.CoulombBound
 import PhysChem.Hydrogen
 import PhysChem.Gaussian
+import PhysChem.Helium
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -487,6 +488,27 @@ example : groundEnergy (molecularHamiltonian 2 (fun _ : Fin 1 => 2) (fun _ => 0)
 /-- The mean inverse distance of two electrons in the same Gaussian is smaller than to the nucleus. -/
 example {α : ℝ} (hα : 0 < α) : mi α / √2 < mi α :=
   div_lt_self (mi_pos hα) (Real.lt_sqrt_of_sq_lt (by norm_num))
+
+end
+
+/-! ### A better lower bound for helium (M6d) -/
+
+section
+open PhysChem.Quantum
+
+/-- The repulsion hypothesis of `atom_form_ge` cannot be dropped: for hydrogen the conclusion would give
+`E ≥ -0.16`, but `E = -1/4`. -/
+example : ¬ ∀ f : L2 (Config 1), kin f ≠ ⊤ → -((1 : ℕ) * (1 : ℝ) ^ 2 / 4 - 1 * (1 / 10) + (1 / 10) ^ 2) * ‖f‖ ^ 2 ≤
+    (kin f).toReal + vint (fullPot 0 (nuclear (fun _ : Fin 1 => (1 : ℝ)) fun _ => 0)) f := by
+  intro h
+  have h1 := groundEnergy_ge_of_form h
+  rw [hydrogen_ground one_pos 0] at h1
+  norm_num at h1
+
+/-- Lithium ion Li⁺. -/
+example : -(4.5 - 3 / (5 * √2) + 1 / 50) ≤ fermiEnergy 2 2 1 (nuclear (fun _ : Fin 1 => 3) fun _ => 0) := by
+  have h := two_electron_lower (q := 2) (Z := 3) (by norm_num)
+  norm_num at h ⊢; exact h
 
 end
 
