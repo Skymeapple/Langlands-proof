@@ -6,6 +6,7 @@ import PhysChem.NewtonLimit
 import PhysChem.Ising1D
 import PhysChem.Stability
 import PhysChem.RayleighRitz
+import PhysChem.CoherentState
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -337,6 +338,45 @@ example {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] {T : H →�
     (hT : BoundedBelow T) {u : T.domain} (hu : u ≠ 0) :
     ritzEnergy T (Submodule.span ℂ {u}) ≤ energy T u :=
   ritzEnergy_le_energy hT (Submodule.mem_span_singleton_self u) hu
+
+end
+
+/-! ## Quantum and classical evolution -/
+
+section
+open Quantum MeasureTheory
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+  [MeasurableSpace E] [BorelSpace E]
+
+/-- A periodic potential `cos ⟨k, x⟩` is smooth and bounded, so the theorem covers a case in which
+classical motion is not free. -/
+theorem cos_smoothBounded (k : E) : SmoothBounded fun x : E => Real.cos (innerSL ℝ k x) := by
+  refine ⟨Real.contDiff_cos.comp (innerSL ℝ k).contDiff, fun n => ⟨‖innerSL ℝ k‖ ^ n, fun x => ?_⟩⟩
+  have h := (innerSL ℝ k).iteratedFDeriv_comp_right (f := Real.cos) (Real.contDiff_cos (n := n)) x
+    (i := n) le_rfl
+  change ‖iteratedFDeriv ℝ n (Real.cos ∘ innerSL ℝ k) x‖ ≤ _
+  rw [h]
+  refine (ContinuousMultilinearMap.norm_compContinuousLinearMap_le _ _).trans ?_
+  rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin,
+    norm_iteratedFDeriv_eq_norm_iteratedDeriv]
+  exact mul_le_of_le_one_left (by positivity) (Real.abs_iteratedDeriv_cos_le_one n _)
+
+/-- All hypotheses can be met at once, with a potential that is not constant. -/
+example {ħ : ℝ} (hħ : 0 < ħ) (k q p : E) : ∃ (L : ℝ) (x y : ℝ → E) (ψ : ℝ → L2 E),
+    IsTrajectory (fun x => Real.cos (innerSL ℝ k x)) x y ∧ IsSolution ħ (cos_smoothBounded k) ψ ∧
+      ∀ t, ‖ψ t‖ = 1 ∧ phaseSpread ħ (ψ t) (x t) (y t) ≤
+        ENNReal.ofReal (ħ * Module.finrank ℝ E * Real.exp ((1 + L) * |t|)) := by
+  obtain ⟨L, hL0, hL⟩ := (cos_smoothBounded k).exists_lipschitz
+  obtain ⟨x, y, ψ, -, -, h1, -, h2, h3⟩ :=
+    coherent_follows_classical hħ hL0 (cos_smoothBounded k) hL q p
+  exact ⟨L, x, y, ψ, h1, h2, h3⟩
+
+/-- The spread is not trivially small: around its own centre a coherent state has spread `ħ d`,
+which is positive. -/
+example {ħ : ℝ} (hħ : 0 < ħ) (q p : EuclideanSpace ℝ (Fin 3)) :
+    phaseSpread ħ (coherent hħ q p) q p = ENNReal.ofReal (ħ * 3) := by
+  rw [coherent_spread]; simp
 
 end
 
