@@ -4,7 +4,8 @@
 
 Runs, in this order: full lake build; no sorry / native_decide / axiom in PhysChem or Modularity32;
 axiom audit of every task marked proved (check.py); no task lost its "proved" status and no proved
-claim or theorem list was altered since the last commit; the reaction-network survivors re-tested
+claim or theorem list was altered since the last commit; no proved statement, nor any definition it uses, differs
+from any earlier commit (fingerprint.py); the reaction-network survivors re-tested
 on a hold-out sample never used before. Appends one line to cycles.jsonl. Exit 0 pass, 1 fail.
 """
 import argparse, datetime, json, pathlib, re, subprocess, sys
@@ -64,6 +65,15 @@ def no_regression():
     return not bad, "; ".join(bad)
 
 
+def statements():
+    sys.path.insert(0, str(HERE))
+    import fingerprint
+    try:
+        return fingerprint.run()
+    except RuntimeError as e:
+        return False, str(e)
+
+
 def fresh_holdout(seed):
     sys.path.insert(0, str(PC / "crn-loop"))
     from networks import holdout, invariants
@@ -106,7 +116,7 @@ def main():
     n = len(past) + 1
     results = {}
     for name, f in (("build", build), ("scan", scan), ("audit", lambda: audit(a.physlib)),
-                    ("no_regression", no_regression)):
+                    ("no_regression", no_regression), ("statements", statements)):
         ok, msg = f()
         results[name] = ok
         print(f"{'PASS' if ok else 'FAIL'} {name}" + (f"\n{msg}" if msg else ""))
@@ -118,7 +128,7 @@ def main():
         print("NEWLY REFUTED", s, net)
     tasks = json.loads((PC / "tasks.json").read_text())["tasks"]
     proved = sum(t["status"] == "proved" for t in tasks)
-    ok = len(results) == 4 and all(results.values())
+    ok = len(results) == 5 and all(results.values())
     new = new_proofs(past, ok, proved)
     rec = dict(cycle=n, utc=datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
                gate="pass" if ok else "fail", checks=results, proved=proved, tasks=len(tasks),
