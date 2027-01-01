@@ -8,6 +8,7 @@ import PhysChem.Stability
 import PhysChem.RayleighRitz
 import PhysChem.CoherentState
 import PhysChem.FermiState
+import PhysChem.CoulombBound
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -422,6 +423,25 @@ example {N q : ℕ} {g c : ℝ} {v : R3 → ℝ} (hv : IsPotential N v) {ψ : Wa
   refine le_ciInf fun φ => ?_
   rw [e _ h.fermi h.finite, e _ φ.2.1 φ.2.2, h.energy]
   exact add_le_add (fermiEnergy_le hv φ.2.1 φ.2.2) le_rfl
+
+end
+
+/-! ### Energy lower bounds (M6a) -/
+
+section
+open PhysChem.Quantum
+
+/-- Helium, as an operator: at least `-2` (that is `-4` Hartree; the measured value is about `-2.90`). -/
+example (u : (molecularHamiltonian 2 (fun _ : Fin 1 => 2) 0 1).domain) :
+    -2 * ‖(u : L2 (Config 2))‖ ^ 2 ≤
+      (inner ℂ (u : L2 (Config 2)) (molecularHamiltonian 2 (fun _ : Fin 1 => 2) 0 1 u)).re := by
+  have h := molecular_ge (fun _ => zero_le_two) 0 zero_le_one u
+  norm_num at h ⊢; exact h
+
+/-- Two electrons and two protons, at any distance. -/
+example (R : Fin 2 → R3) : -2 ≤ fermiEnergy 2 2 1 (nuclear (fun _ : Fin 2 => 1) R) := by
+  have h := fermiEnergy_ge (N := 2) (q := 2) (fun _ : Fin 2 => zero_le_one) R zero_le_one
+  norm_num at h ⊢; exact h
 
 end
 
