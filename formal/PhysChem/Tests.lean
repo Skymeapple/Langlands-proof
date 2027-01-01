@@ -1,4 +1,5 @@
 import PhysChem.DeficiencyZero
+import PhysChem.DeficiencyFormula
 import PhysChem.Existence
 import PhysChem.Ising2D
 import PhysChem.Relaxation
@@ -86,6 +87,20 @@ theorem oneWay_not_weaklyReversible : ¬ oneWay.WeaklyReversible := by
 /-- The "no equilibrium" theorem applies to a concrete network. -/
 example (c : Fin 2 → ℝ) (hc : ∀ s, 0 < c s) : oneWay.rhs c ≠ 0 :=
   oneWay_deficiencyZero.no_equilibrium (fun _ => zero_lt_one) oneWay_not_weaklyReversible c hc
+
+/-- `A → B` and `2A → 2B`: four complexes, two linkage classes, one reaction vector up to scale. -/
+def doubled : Network (Fin 2) (Fin 2) where
+  src r := ![r.val + 1, 0]
+  tgt r := ![0, r.val + 1]
+  k _ := 1
+  k_nonneg _ := zero_le_one
+
+/-- Its textbook deficiency is not zero, and the definition of this repository sees that. -/
+example : doubled.deficiency ≠ 0 ∧ oneWay.deficiency = 0 := by
+  refine ⟨fun h => ?_, oneWay.deficiencyZero_iff.1 oneWay_deficiencyZero⟩
+  have h1 := doubled.deficiencyZero_iff.2 h ![2, -1] (fun s => by
+    fin_cases s <;> simp [doubled] <;> norm_num) ![1, 0]
+  simp [sum_filter, doubled] at h1
 
 /-- `A ⇌ B` is weakly reversible. -/
 theorem iso_weaklyReversible (a b : ℝ) (ha : 0 ≤ a) (hb : 0 ≤ b) :
@@ -951,6 +966,26 @@ example : ∃ T : ℝ, 0 < T ∧ ∃ f : ℝ → ℝ → ℝ → ℝ,
       have : 2 * Real.pi * (x + n • 1) = 2 * Real.pi * x + n * (2 * Real.pi) := by simp; ring
       simp only [this, Real.cos_add_int_mul_two_pi])
   exact ⟨T, hT, f, h1, h2 1 (AddSubgroup.mem_zmultiples 1)⟩
+
+end
+
+/-! ### Checks suggested by the review of the statements -/
+
+section
+open PhysChem.Kinetic PhysChem.Quantum MeasureTheory
+
+/-- The unit sphere in space has area `4π`: the collision operator integrates over the full sphere. -/
+example : (sph (E := R3)) Set.univ = ENNReal.ofReal (4 * Real.pi) := by
+  rw [sph, Measure.toSphere_apply_univ, EuclideanSpace.volume_ball_fin_three,
+    finrank_euclideanSpace_fin, ← ENNReal.ofReal_natCast, ENNReal.ofReal_one, one_pow, one_mul,
+    ← ENNReal.ofReal_mul (by norm_num)]
+  congr 1; push_cast; ring
+
+/-- For every admissible density that is not a Maxwellian the entropy integral is strictly negative. -/
+example {f : R3 → ℝ} (hf : PhysChem.Kinetic.IsState f)
+    (h : ¬ ∃ (ρ β : ℝ) (u : R3), 0 < ρ ∧ 0 < β ∧ f = maxwellian ρ β u) :
+    ∫ v, Q f v * Real.log (f v) < 0 :=
+  lt_of_le_of_ne (h_theorem hf) fun h0 => h (((h_equality (by simp) hf).out 1 3).1 h0)
 
 end
 

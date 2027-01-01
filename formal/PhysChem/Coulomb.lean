@@ -9,7 +9,8 @@ import PhysChem.Hardy
 `H = -Δ - Σ_i Σ_k Z_k / |x_i - R_k| + g Σ_{i<j} 1 / |x_i - x_j|` on `L²(ℝ^{3N})`.
 
 Units: `ħ²/2m = 1`. In atomic units `H` is twice the usual Hamiltonian if `Z` is twice the nuclear
-charge and `g = 2`. The constant repulsion between the nuclei is left out, and so are spin and the
+charge and `g = 2` (length `1` is the Bohr radius). With `Z` the nuclear charge and `g = 1`, as in all later
+files, length `1` is half a Bohr radius and energy `1` is two Hartree. The constant repulsion between the nuclei is left out, and so are spin and the
 antisymmetry of the wave function.
 
 * `hardy_domain`: Hardy's inequality on the whole domain of `-Δ`.

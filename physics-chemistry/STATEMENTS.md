@@ -279,6 +279,30 @@ theorem PhysChem.Peierls.cut_unsplittable {n : ℕ} {o : PhysChem.Peierls.Site n
 ```
 Uses: `PhysChem.Peierls.Adj`, `PhysChem.Peierls.BoxEdge`, `PhysChem.Peierls.Edge`, `PhysChem.Peierls.IsContourSet`, `PhysChem.Peierls.Site`, `PhysChem.Peierls.boxB`, `PhysChem.Peierls.boxU`, `PhysChem.Peierls.boxV`, `PhysChem.Peierls.cut`, `PhysChem.Peierls.cutE`, `PhysChem.Peierls.nb`, `PhysChem.Peierls.plaq`, `PhysChem.Peierls.side`, `PhysChem.Peierls.toEdge`
 
+## N9a
+
+The deficiency zero condition used in N1 to N11 is the textbook one: n - l - s = 0 with n complexes, l linkage classes and s the dimension of the span of the reaction vectors; the deficiency is never negative (known)
+
+Module `PhysChem.DeficiencyFormula`.
+
+```lean
+theorem PhysChem.Network.deficiencyZero_iff.{u_1, u_2} {S : Type u_1} {R : Type u_2} [Fintype S] [Fintype R]
+  (N : PhysChem.Network S R) : N.DeficiencyZero ↔ N.deficiency = 0
+```
+Uses: `PhysChem.Network`, `PhysChem.Network.BalancesComplexes`, `PhysChem.Network.BalancesSpecies`, `PhysChem.Network.Cpx`, `PhysChem.Network.DeficiencyZero`, `PhysChem.Network.Linkage`, `PhysChem.Network.deficiency`, `PhysChem.Network.src`, `PhysChem.Network.srcC`, `PhysChem.Network.stoichDim`, `PhysChem.Network.tgt`, `PhysChem.Network.tgtC`
+
+```lean
+theorem PhysChem.Network.deficiency_nonneg.{u_1, u_2} {S : Type u_1} {R : Type u_2} [Fintype S] [Fintype R]
+  (N : PhysChem.Network S R) : 0 ≤ N.deficiency
+```
+Uses: `PhysChem.Network`, `PhysChem.Network.Cpx`, `PhysChem.Network.Linkage`, `PhysChem.Network.deficiency`, `PhysChem.Network.src`, `PhysChem.Network.srcC`, `PhysChem.Network.stoichDim`, `PhysChem.Network.tgt`, `PhysChem.Network.tgtC`
+
+```lean
+theorem PhysChem.Network.rank_incL.{u_1, u_2} {S : Type u_1} {R : Type u_2} [Fintype R] (N : PhysChem.Network S R) :
+  Module.finrank ℝ ↥N.incL.range + Nat.card N.Linkage = Nat.card N.Cpx
+```
+Uses: `PhysChem.Network`, `PhysChem.Network.Cpx`, `PhysChem.Network.Linkage`, `PhysChem.Network.incL`, `PhysChem.Network.src`, `PhysChem.Network.srcC`, `PhysChem.Network.tgt`, `PhysChem.Network.tgtC`
+
 ## M1
 
 2D Ising model has spontaneous magnetisation at low temperature: for large beta, P(spin at o is -) <= 1/4 with + boundary, uniformly in the box

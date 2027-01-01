@@ -99,3 +99,4 @@ everything on a clean machine, replays all proofs, and checks all proved theorem
 * L5d3 in words omits one hypothesis of the Lean theorem: no exact contact at the end of the step. `STATEMENTS.md`
   lists what Lean has checked, with all hypotheses, next to every claim.
 * Statements were written and tested by an AI agent and have not been reviewed by a physicist or chemist.
+  Material for such a review is in [review/](review/README.md): five results in ordinary notation, with questions.
