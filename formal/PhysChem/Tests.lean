@@ -14,6 +14,7 @@ import PhysChem.Gaussian
 import PhysChem.Helium
 import PhysChem.HydrogenIon
 import PhysChem.Persistence
+import PhysChem.Dissociation
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -570,6 +571,30 @@ example : ∃ x : ℝ → Fin 2 → ℝ, oneWay.IsSolution x ∧ (∀ t, 0 ≤ t
     obtain ⟨t, ht, ht0⟩ := ((h1.eventually_lt_const hm).and (eventually_ge_atTop 0)).exists
     have := h t ht0 0
     simp at this; linarith
+
+end
+
+/-! ### Dissociation of H₂⁺ (M6e) -/
+
+section
+open PhysChem.Quantum
+
+example : -(1 / 2) ≤ h2plus 0 (EuclideanSpace.single 0 16) := by
+  have h : ‖(0 : R3) - EuclideanSpace.single 0 16‖ = 16 := by simp
+  have h1 := h2plus_ge_atom (A := 0) (B := EuclideanSpace.single 0 16) (by rw [h]; norm_num)
+  rw [h] at h1; norm_num at h1 ⊢; linarith
+
+/-- The hypothesis `A ≠ B` is needed: two protons at the same place bind like helium's nucleus, with energy
+`-1`, while the formula would give `-1/4` because Lean reads `4/0` as `0`. -/
+example (A : R3) : h2plus A A = -1 ∧ -(1 / 4) - 4 / ‖A - A‖ = -(1 / 4 : ℝ) := by
+  have e : ∀ x : Config 1, fullPot 0 (nuclear (fun _ : Fin 2 => 1) ![A, A]) x =
+      fullPot 0 (nuclear (fun _ : Fin 1 => 2) fun _ => A) x := fun x => by
+    simp only [fullPot_eq, attraction, repulsion, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Fin.sum_univ_one]
+    ring
+  have h := hydrogen_ground two_pos A
+  refine ⟨(le_antisymm (groundEnergy_mono fun x => (e x).le) (groundEnergy_mono fun x => (e x).ge)).trans
+    (h.trans (by norm_num)), by simp⟩
 
 end
 
