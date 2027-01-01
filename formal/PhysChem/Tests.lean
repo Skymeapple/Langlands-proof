@@ -22,6 +22,7 @@ import PhysChem.Collision
 import PhysChem.HTheorem
 import PhysChem.BoltzmannLocal
 import PhysChem.Scattering
+import PhysChem.CloseContacts
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -804,6 +805,26 @@ example : rods ∈ Hits (pairL ℝ 0 1) 1 ∧ hitTime (pairL ℝ 0 1) 1 rods = 1
 
 /-- Without relative velocity there is no collision. -/
 example : ((rods.1, 0) : Conf ℝ 2 × Conf ℝ 2) ∉ Hits (pairL ℝ 0 1) 1 := by simp [Hits, disc]
+
+end
+
+/-! ### Nearly simultaneous contacts (L5d2) -/
+
+section
+open PhysChem.Kinetic MeasureTheory
+
+/-- Three spheres in space: contacts 0-1 and 1-2 share a sphere and are still independent. -/
+example : ∃ C : ℝ, 0 ≤ C ∧ ∀ δ ∈ Set.Icc (0 : ℝ) 1,
+    volume {x : Conf (EuclideanSpace ℝ (Fin 3)) 3 | ‖x‖ ≤ 10 ∧ ‖x 0 - x 1‖ ∈ Set.Icc 1 (1 + δ) ∧
+      ‖x 1 - x 2‖ ∈ Set.Icc 1 (1 + δ)} ≤ ENNReal.ofReal (C * δ ^ 2) :=
+  close_pairs (by decide) (by decide) (by decide) zero_le_one 10
+
+/-- The pairs must differ: a pair is not independent of itself in reversed order. -/
+example : ¬ Function.Surjective ((pairL ℝ (0 : Fin 2) 1).prod (pairL ℝ 1 0)) := fun h => by
+  obtain ⟨x, hx⟩ := h (1, 1)
+  have h1 : x 0 - x 1 = 1 := congrArg Prod.fst hx
+  have h2 : x 1 - x 0 = 1 := congrArg Prod.snd hx
+  linarith
 
 end
 
