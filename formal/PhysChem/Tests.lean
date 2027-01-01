@@ -17,6 +17,7 @@ import PhysChem.Persistence
 import PhysChem.Dissociation
 import PhysChem.HydrogenState
 import PhysChem.IsingHigh
+import PhysChem.Virial
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -636,6 +637,26 @@ example : Peierls.depth (Peierls.centre 5) = 5 := by decide
 
 /-- The spin of a boundary site is fixed, so depth `0` cannot be improved. -/
 example : Peierls.depth (n := 10) (0, 3) = 0 := by decide
+
+end
+
+/-! ### The virial theorem (M5e) -/
+
+section
+open PhysChem.Quantum
+
+/-- Hydrogen: a ground state exists, and its kinetic energy is `1/4`, its potential energy `-1/2`. -/
+example : ∃ ψ : Wave 1 2, IsGround 0 (nuclear (fun _ : Fin 1 => 1) fun _ => 0) ψ ∧
+    ∑ s, (kin (ψ s)).toReal = 1 / 4 ∧
+    ∑ s, vint (fullPot 0 (nuclear (fun _ : Fin 1 => 1) fun _ => 0)) (ψ s) = -(1 / 2) := by
+  obtain ⟨⟨ψ, h, -⟩, e⟩ := hydrogen_isGround_energy (q := 2) (fun _ => 0) one_pos 0
+  obtain ⟨h1, h2⟩ := atom_virial_fermi le_rfl h
+  rw [e] at h1 h2
+  exact ⟨ψ, h, by rw [h1]; norm_num, by rw [h2]; norm_num⟩
+
+/-- Minimality is needed: `T = 1`, `V = 0` is no minimum under scaling, and `2T + V` is not zero. -/
+example : ¬ ∀ l : ℝ, 0 < l → (1 : ℝ) + 0 ≤ l ^ 2 * 1 + l * 0 := by
+  intro h; have := h (1 / 2) (by norm_num); norm_num at this
 
 end
 

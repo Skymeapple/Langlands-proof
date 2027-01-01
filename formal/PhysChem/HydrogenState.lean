@@ -286,10 +286,9 @@ theorem hydrogenic_eigen (N : ℕ) {Z : ℝ} (hZ : 0 < Z) (R : R3) :
       simp [coulomb, Finset.mul_sum, div_eq_mul_inv]
     rw [e]; ring
 
-/-- **A ground state in the sense of density functional theory** (M5) for one electron with spin: the
-hypotheses of the Hohenberg-Kohn theorem, including that the state vanishes nowhere, hold for hydrogen. -/
-theorem hydrogen_isGround {q : ℕ} (s₀ : Fin 1 → Fin q) {Z : ℝ} (hZ : 0 < Z) (R : R3) :
-    ∃ ψ : Wave 1 q, IsGround 0 (nuclear (fun _ : Fin 1 => Z) fun _ => R) ψ ∧ ∀ᵐ x, ∃ s, ψ s x ≠ 0 := by
+theorem hydrogen_isGround_energy {q : ℕ} (s₀ : Fin 1 → Fin q) {Z : ℝ} (hZ : 0 < Z) (R : R3) :
+    (∃ ψ : Wave 1 q, IsGround 0 (nuclear (fun _ : Fin 1 => Z) fun _ => R) ψ ∧ ∀ᵐ x, ∃ s, ψ s x ≠ 0) ∧
+      fermiEnergy 1 q 0 (nuclear (fun _ : Fin 1 => Z) fun _ => R) = -(Z ^ 2 / 4) := by
   classical
   obtain ⟨u, hu, hu0, hE⟩ := hydrogenic_eigen 1 hZ R
   set f : L2 (Config 1) := (u : L2 (Config 1)) with hf
@@ -329,15 +328,21 @@ theorem hydrogen_isGround {q : ℕ} (s₀ : Fin 1 → Fin q) {Z : ℝ} (hZ : 0 <
       rw [h3]; field_simp
     · have e : ψ s = (0 : ℂ) • f := by simp [ψ, hs]
       rw [e, kin_smul_toReal, vint_smul]; simp
-  refine ⟨ψ, ⟨hψ, hi, ?_⟩, ?_⟩
-  · refine le_antisymm ?_ (fermiEnergy_le hv hψ hi)
-    rw [hen]
+  have hlow : -(Z ^ 2 / 4) ≤ fermiEnergy 1 q 0 (nuclear (fun _ : Fin 1 => Z) fun _ => R) := by
     have := fermiEnergy_ge (N := 1) (q := q) (Z := fun _ : Fin 1 => Z) (fun _ => hZ.le) (fun _ => R) le_rfl
     simpa using this
+  have hup := fermiEnergy_le hv hψ hi
+  refine ⟨⟨ψ, ⟨hψ, hi, le_antisymm (hen.trans_le hlow) hup⟩, ?_⟩, le_antisymm (hup.trans_eq hen) hlow⟩
   · filter_upwards [atomS_coe (N := 1) (half_pos hZ) R, Lp.coeFn_smul c f] with x h1 h2
     refine ⟨s₀, ?_⟩
     simp only [ψ, ite_true]
     rw [h2, Pi.smul_apply, hu, h1]
     exact smul_ne_zero hc0 (atomF_ne _ _ _)
+
+/-- **A ground state in the sense of density functional theory** (M5) for one electron with spin: the
+hypotheses of the Hohenberg-Kohn theorem, including that the state vanishes nowhere, hold for hydrogen. -/
+theorem hydrogen_isGround {q : ℕ} (s₀ : Fin 1 → Fin q) {Z : ℝ} (hZ : 0 < Z) (R : R3) :
+    ∃ ψ : Wave 1 q, IsGround 0 (nuclear (fun _ : Fin 1 => Z) fun _ => R) ψ ∧ ∀ᵐ x, ∃ s, ψ s x ≠ 0 :=
+  (hydrogen_isGround_energy s₀ hZ R).1
 
 end PhysChem.Quantum
