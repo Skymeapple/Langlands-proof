@@ -17,7 +17,7 @@ def sh(*a, **k):
     return subprocess.run(a, cwd=FORMAL, **k)
 
 
-def replay(batch=8):
+def replay(batch=1):  # leanchecker works on its modules in parallel, each with its own copy of Mathlib in memory
     ok = True
     for i in range(0, len(MODULES), batch):
         ms = MODULES[i:i + batch]
