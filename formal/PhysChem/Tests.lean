@@ -5,7 +5,7 @@ import PhysChem.Relaxation
 import PhysChem.NewtonLimit
 import PhysChem.Ising1D
 import PhysChem.Stability
-import PhysChem.Coulomb
+import PhysChem.RayleighRitz
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -305,6 +305,38 @@ example (Z : ℝ) (u : (molecularHamiltonian 1 (fun _ : Fin 1 => Z) (fun _ => 0)
     -|Z| ^ 2 * ‖(u : L2 (Config 1))‖ ^ 2 ≤
       (inner ℂ (u : L2 (Config 1)) (molecularHamiltonian 1 (fun _ : Fin 1 => Z) (fun _ => 0) 0 u)).re := by
   simpa using molecular_bounded_below (fun _ : Fin 1 => Z) (fun _ => 0) 0 u
+
+end
+
+/-! ## Rayleigh–Ritz -/
+
+section
+open Quantum MeasureTheory Filter Topology
+open scoped SchwartzMap
+
+/-- The convergence theorem is not vacuous: every atom and molecule has a sequence of Schwartz
+functions whose Ritz energies converge to the ground state energy. -/
+theorem exists_convergent_basis {N M : ℕ} (Z : Fin M → ℝ) (R : Fin M → EuclideanSpace ℝ (Fin 3))
+    (g : ℝ) : ∃ φ : ℕ → (freeHamiltonian (Config N)).domain,
+      (∀ k, ∃ f : 𝓢(Config N, ℂ), (φ k : L2 (Config N)) = toL2 f) ∧
+      Tendsto (fun n => ritzEnergy (molecularHamiltonian N Z R g) (basisSpan φ n)) atTop
+        (𝓝 (groundEnergy (molecularHamiltonian N Z R g))) := by
+  obtain ⟨l, hl, φ, h1, h2⟩ := exists_complete_schwartz (Config N)
+  exact ⟨φ, h1, molecular_ritz_tendsto Z R g hl φ h2⟩
+
+/-- The upper bound needs a nonzero trial function: on the zero space the infimum is `0` by
+convention, which is no bound for a negative energy. -/
+example {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] (T : H →ₗ.[ℂ] H) :
+    ritzEnergy T ⊥ = 0 := by
+  have : IsEmpty {u : (⊥ : Submodule ℂ T.domain) // u ≠ 0} :=
+    ⟨fun u => u.2 (Subsingleton.elim _ _)⟩
+  exact Real.iInf_of_isEmpty _
+
+/-- One trial function gives its own energy expectation. -/
+example {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] {T : H →ₗ.[ℂ] H}
+    (hT : BoundedBelow T) {u : T.domain} (hu : u ≠ 0) :
+    ritzEnergy T (Submodule.span ℂ {u}) ≤ energy T u :=
+  ritzEnergy_le_energy hT (Submodule.mem_span_singleton_self u) hu
 
 end
 

@@ -21,7 +21,7 @@
 | M2c -Laplacian on {f in L2 : Lap f in L2} (distributional) is self-adjoint and non-negative, in every finite dimension | mid | proved | `PhysChem.FreeHamiltonian`, 2 theorems, standard axioms only |
 | M2d The Hardy inequality holds on the whole domain of -Laplacian | mid | proved | `PhysChem.Coulomb`, 1 theorems, standard axioms only |
 | M2 Kato: the Coulomb Hamiltonian of an atom or molecule is self-adjoint and bounded below | mid | proved | `PhysChem.Coulomb`, 2 theorems, standard axioms only |
-| M3 Rayleigh-Ritz: for Hamiltonians bounded below, finite-basis energies are upper bounds and converge to the ground state energy | mid | open | mathlib: nothing found; physlib: LOOK AT PhyslibAlpha/Mathematics/TauCeti/Analysis/InnerProductSpace/CourantFischer.lean |
+| M3 Rayleigh-Ritz: for Hamiltonians bounded below, finite-basis energies are upper bounds and converge to the ground state energy | mid | proved | `PhysChem.RayleighRitz`, 4 theorems, standard axioms only |
 | M4 Ehrenfest/Egorov: quantum evolution follows classical evolution up to an explicit O(hbar) error for smooth bounded potentials | mid | open | mathlib: nothing found; physlib: nothing found |
 | M5 Hohenberg-Kohn and Levy-Lieb: the exact density functional exists and gives the ground state energy (the framework, not any practical functional) | mid | open | physlib: nothing found |
 | M6 Certified two-sided energy bounds for small molecules, with the certificate checked by the Lean kernel | mid | open |  |
@@ -31,4 +31,4 @@
 | L4 Rigorous a priori error bounds for the approximate density functionals used in practice | long | open mathematics |  |
 | L5 Navier-Stokes from deterministic particle dynamics over long times, formalised in full | long | open | physlib: nothing found |
 
-Ready to start (prerequisites proved): M3, M4, M5, L5
+Ready to start (prerequisites proved): M4, M5, M6, L5

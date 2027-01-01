@@ -239,24 +239,28 @@ theorem IsCoulombSum.memLp_and_bound (h : IsCoulombSum W κ v a) (u : (freeHamil
     rw [← ofReal_norm, Complex.norm_real, Real.norm_eq_abs]
   exact ⟨(memLp_iff_eLpNorm_of_ne_zero two_ne_zero).mpr (hb.trans_lt ENNReal.ofReal_lt_top), hb⟩
 
+theorem IsCoulombSum.norm_mulOp_sq_le (h : IsCoulombSum W κ v a) (u : (freeHamiltonian E).domain) :
+    ‖mulOp W (fun u => (h.memLp_and_bound u).1) u‖ ^ 2 ≤
+      4 * (∑ i, |κ i|) ^ 2 * (⟪(u : L2 E), freeHamiltonian E u⟫_ℂ).re := by
+  have hk := freeHamiltonian_nonneg u
+  set k := (⟪(u : L2 E), freeHamiltonian E u⟫_ℂ).re
+  have hK : 0 ≤ ∑ i, |κ i| := sum_nonneg fun _ _ => abs_nonneg _
+  have h1 : ‖mulOp W (fun u => (h.memLp_and_bound u).1) u‖ ≤ (∑ i, |κ i|) * (2 * √k) := by
+    change ‖MemLp.toLp _ (h.memLp_and_bound u).1‖ ≤ _
+    rw [Lp.norm_toLp]
+    exact ENNReal.toReal_le_of_le_ofReal (by positivity) (h.memLp_and_bound u).2
+  calc _ ≤ ((∑ i, |κ i|) * (2 * √k)) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
+    _ = 4 * (∑ i, |κ i|) ^ 2 * k := by rw [mul_pow, mul_pow, Real.sq_sqrt hk]; ring
+
 /-- **Kato's theorem** for a finite sum of Coulomb terms. -/
 theorem IsCoulombSum.main (h : IsCoulombSum W κ v a) :
     IsSelfAdjoint (schrodinger W fun u => (h.memLp_and_bound u).1) ∧
       ∀ u : (freeHamiltonian E).domain, -(∑ i, |κ i|) ^ 2 * ‖(u : L2 E)‖ ^ 2 ≤
         (⟪(u : L2 E), schrodinger W (fun u => (h.memLp_and_bound u).1) u⟫_ℂ).re := by
   set K := ∑ i, |κ i|
-  have hK : 0 ≤ K := sum_nonneg fun _ _ => abs_nonneg _
   have key := isSelfAdjoint_and_bound (freeHamiltonian_isSelfAdjoint (E := E))
     freeHamiltonian_nonneg (mulOp W fun u => (h.memLp_and_bound u).1) mulOp_symm
-    (C := 4 * K ^ 2) (by positivity) fun u => by
-      have hk := freeHamiltonian_nonneg u
-      set k := (⟪(u : L2 E), freeHamiltonian E u⟫_ℂ).re
-      have h1 : ‖mulOp W (fun u => (h.memLp_and_bound u).1) u‖ ≤ K * (2 * √k) := by
-        change ‖MemLp.toLp _ (h.memLp_and_bound u).1‖ ≤ _
-        rw [Lp.norm_toLp]
-        exact ENNReal.toReal_le_of_le_ofReal (by positivity) (h.memLp_and_bound u).2
-      calc _ ≤ (K * (2 * √k)) ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h1 2
-        _ = 4 * K ^ 2 * k := by rw [mul_pow, mul_pow, Real.sq_sqrt hk]; ring
+    (C := 4 * K ^ 2) (by positivity) h.norm_mulOp_sq_le
   refine ⟨key.1, fun u => ?_⟩
   have := key.2 u
   calc _ = -(4 * K ^ 2 / 4) * ‖(u : L2 E)‖ ^ 2 := by ring
