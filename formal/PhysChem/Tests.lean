@@ -16,6 +16,7 @@ import PhysChem.HydrogenIon
 import PhysChem.Persistence
 import PhysChem.Dissociation
 import PhysChem.HydrogenState
+import PhysChem.IsingHigh
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -616,6 +617,25 @@ example {w : R3 → ℝ} (hw : IsPotential 1 w) : ∃ ψ : Wave 1 2, IsGround 0 
 example : atomF (N := 1) (1 / 2) 0 0 = 1 := by
   have h : pos (0 : Config 1) 0 = 0 := rfl
   simp [atomF, h]
+
+end
+
+/-! ### The Ising model at high temperature (M1c) -/
+
+section
+open Peierls Filter Topology
+
+/-- `β` small is needed for the magnetisation to vanish: at `β = log 512 / 2` it does not. -/
+example : ¬ Tendsto (fun n => Peierls.magnetisation (2 * n) (Real.log 512 / 2) (Peierls.centre n)) atTop (𝓝 0) := by
+  intro h
+  have := ge_of_tendsto h (Eventually.of_forall fun n => Peierls.ising_phase_transition.1 _ le_rfl n)
+  norm_num at this
+
+/-- The centre of the box `{0,…,10}²` is at distance `5` from the outer sites. -/
+example : Peierls.depth (Peierls.centre 5) = 5 := by decide
+
+/-- The spin of a boundary site is fixed, so depth `0` cannot be improved. -/
+example : Peierls.depth (n := 10) (0, 3) = 0 := by decide
 
 end
 

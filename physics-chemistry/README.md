@@ -29,7 +29,7 @@ full deficiency zero theorem (Horn, Jackson, Feinberg). N10 and N11 (trajectorie
 
 | Task | Missing piece | Done when |
 |---|---|---|
-| M1 2D Ising phase transition | Proved (`PhysChem/Ising2D.lean`), through the Peierls inequality (M1a) and contour counting (M1b) | Magnetisation bounded below, uniformly in volume |
+| M1 2D Ising phase transition | Proved (`PhysChem/Ising2D.lean`), through the Peierls inequality (M1a) and contour counting (M1b). The high-temperature side, magnetisation tending to 0 for β < 1/4, is in `PhysChem/IsingHigh.lean` (M1c); the critical value is not proved | Magnetisation bounded below, uniformly in volume |
 | M2 Self-adjoint molecular Hamiltonian | Proved (`PhysChem/Coulomb.lean`) through M2a-M2d, on Mathlib alone; spin and antisymmetry are not included | Theorem for any finite number of electrons and nuclei |
 | M3 Rayleigh-Ritz convergence | Proved (`PhysChem/RayleighRitz.lean`); no convergence rate, and spin and antisymmetry are not included | Upper bound and convergence |
 | M4 Quantum to classical limit | Proved (`PhysChem/CoherentState.lean`) through M4a-M4c, without Stone's theorem. The error is a mean square distance in phase space; Egorov's theorem for general observables in operator norm is not included, and Coulomb potentials are not covered | Explicit error in hbar |
