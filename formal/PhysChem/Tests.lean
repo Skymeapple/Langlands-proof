@@ -21,6 +21,7 @@ import PhysChem.Virial
 import PhysChem.Collision
 import PhysChem.HTheorem
 import PhysChem.BoltzmannLocal
+import PhysChem.Scattering
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -772,6 +773,37 @@ example : ∃ T : ℝ, 0 < T ∧ ∃ f : ℝ → EuclideanSpace ℝ (Fin 3) → 
     rw [abs_of_pos (by positivity)]
     exact mul_le_mul_of_nonneg_right (Real.exp_le_one_iff.mpr (by simp)) (Real.exp_pos _).le
   exact ⟨T, hT, f, hf, mild_nonneg hf fun x v => by positivity⟩
+
+end
+
+/-! ### One collision in phase space (L5d1) -/
+
+section
+open PhysChem.Kinetic MeasureTheory
+
+/-- Spheres 0 and 1 among five in space: their collision preserves the volume of the 30-dimensional phase space. -/
+example : MeasurePreserving (scatter (pairL (EuclideanSpace ℝ (Fin 3)) (0 : Fin 5) 1) 1)
+    (volume.restrict (Hits (pairL (EuclideanSpace ℝ (Fin 3)) (0 : Fin 5) 1) 1))
+    (volume.restrict (Hits (pairL (EuclideanSpace ℝ (Fin 3)) (0 : Fin 5) 1) 1)) :=
+  scatter_measurePreserving (pairL_pairL_adjoint (by decide)) one_pos
+
+/-- Rods of length 1 on a line, at 0 and 2; the left one moves right with speed 1. -/
+def rods : Conf ℝ 2 × Conf ℝ 2 := (WithLp.toLp 2 ![0, 2], WithLp.toLp 2 ![1, 0])
+
+theorem rods_data : pairL ℝ 0 1 rods.1 = -2 ∧ pairL ℝ 0 1 rods.2 = 1 := by
+  constructor <;> simp [pairL_apply, rods]
+
+/-- They meet at time 1. -/
+example : rods ∈ Hits (pairL ℝ 0 1) 1 ∧ hitTime (pairL ℝ 0 1) 1 rods = 1 := by
+  have h : disc 1 (-2 : ℝ) 1 = 1 := by simp [disc]
+  constructor
+  · have h1 : 0 < disc 1 (pairL ℝ 0 1 rods.1) (pairL ℝ 0 1 rods.2) := by
+      rw [rods_data.1, rods_data.2, h]; exact one_pos
+    exact h1
+  · rw [hitTime, rods_data.1, rods_data.2, h]; simp; norm_num
+
+/-- Without relative velocity there is no collision. -/
+example : ((rods.1, 0) : Conf ℝ 2 × Conf ℝ 2) ∉ Hits (pairL ℝ 0 1) 1 := by simp [Hits, disc]
 
 end
 
