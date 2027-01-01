@@ -19,6 +19,7 @@ import PhysChem.HydrogenState
 import PhysChem.IsingHigh
 import PhysChem.Virial
 import PhysChem.Collision
+import PhysChem.HTheorem
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -690,6 +691,61 @@ example : ¬ IsInvariant fun v : EuclideanSpace ℝ (Fin 2) => ‖v‖ ^ 4 := by
 
 /-- On the line every function is conserved: dimension two is needed. -/
 example : IsInvariant fun v : ℝ => v ^ 4 := invariant_dim_one _
+
+end
+
+/-! ### The H-theorem (L5b) -/
+
+section
+open PhysChem.Kinetic MeasureTheory
+
+/-- A gas with two temperatures is not in equilibrium: its entropy production is strictly positive. -/
+example : ∫ v : EuclideanSpace ℝ (Fin 3), Q (fun v => maxwellian 1 1 0 v + maxwellian 1 2 0 v) v *
+    Real.log (maxwellian 1 1 0 v + maxwellian 1 2 0 v) < 0 := by
+  have hs : IsState fun v : EuclideanSpace ℝ (Fin 3) => maxwellian 1 1 0 v + maxwellian 1 2 0 v :=
+    (maxwellian_isState one_pos one_pos 0).add (maxwellian_isState one_pos two_pos 0)
+  refine lt_of_le_of_ne (h_theorem hs) fun h => ?_
+  obtain ⟨ρ, β, u, hρ, -, hf⟩ := ((h_equality (by simp) hs).out 1 3).mp h
+  have key : ∀ s : ℝ, 0 ≤ s → Real.exp (-s) + Real.exp (-s) ^ 2 = 2 * Real.exp (-β * s) := fun s hs0 => by
+    let x : EuclideanSpace ℝ (Fin 3) := EuclideanSpace.single 0 (√s)
+    have hx : ‖x‖ ^ 2 = s := by simp [x, Real.sq_sqrt hs0]
+    have h0 := congrFun hf 0
+    have h1 := congrFun hf x
+    have h2 := congrFun hf (-x)
+    simp only [maxwellian, sub_zero, norm_neg, norm_zero, zero_sub, hx, one_mul] at h0 h1 h2
+    have e2 : Real.exp (-2 * s) = Real.exp (-s) ^ 2 := by rw [sq, ← Real.exp_add]; ring_nf
+    rw [e2] at h1 h2
+    have e0 : ρ * Real.exp (-β * ‖u‖ ^ 2) = 2 := by rw [← h0]; norm_num
+    have e3 : (ρ * Real.exp (-β * ‖x - u‖ ^ 2)) * (ρ * Real.exp (-β * ‖-x - u‖ ^ 2)) =
+        (ρ * Real.exp (-β * ‖u‖ ^ 2) * Real.exp (-β * s)) ^ 2 := by
+      have : ‖-x - u‖ ^ 2 = 2 * (s + ‖u‖ ^ 2) - ‖x - u‖ ^ 2 := by
+        rw [← neg_add', norm_neg, norm_add_sq_real, norm_sub_sq_real, hx]; ring
+      rw [this, mul_pow, mul_pow, sq (Real.exp _), sq (Real.exp _), ← Real.exp_add, mul_mul_mul_comm, ← Real.exp_add,
+        ← Real.exp_add, ← sq, mul_assoc, ← Real.exp_add]
+      congr 2; ring
+    rw [← h1, ← h2, e0, ← sq, neg_one_mul] at e3
+    exact (pow_left_inj₀ (by positivity) (by positivity) two_ne_zero).mp e3
+  have k1 := key 1 zero_le_one
+  have k2 := key 2 zero_le_two
+  have a1 : Real.exp (-2) = Real.exp (-1) ^ 2 := by rw [sq, ← Real.exp_add]; norm_num
+  have a2 : Real.exp (-β * 2) = Real.exp (-β * 1) ^ 2 := by rw [sq, ← Real.exp_add]; ring_nf
+  rw [a1, a2] at k2
+  have hlt : Real.exp (-1) < 1 := by rw [Real.exp_lt_one_iff]; norm_num
+  have hpos := Real.exp_pos (-1)
+  have h5 : (Real.exp (-1) * (1 - Real.exp (-1))) ^ 2 = 0 := by
+    linear_combination 2 * k2 - (Real.exp (-1) + Real.exp (-1) ^ 2 + 2 * Real.exp (-β * 1)) * k1
+  have h6 := mul_pos hpos (sub_pos.mpr hlt)
+  exact h6.ne' (pow_eq_zero_iff two_ne_zero |>.mp h5)
+
+/-- On the line collisions do nothing, so every state has `Q(f) = 0`: dimension two is needed. -/
+example {f : ℝ → ℝ} (hf : IsState f) (v : ℝ) : Q f v = 0 := by
+  have h : ∀ q : Sph ℝ × ℝ × ℝ, J f q = 0 := fun q => by
+    have h1 := invariant_dim_one (fun v => Real.log (f v)) q.1 (sph_norm q.1) q.2
+    rw [← Real.log_mul (hf.pos _).ne' (hf.pos _).ne', ← Real.log_mul (hf.pos _).ne' (hf.pos _).ne'] at h1
+    have h2 : f (collide (q.1 : ℝ) q.2).1 * f (collide (q.1 : ℝ) q.2).2 = f q.2.1 * f q.2.2 :=
+      Real.log_injOn_pos (mul_pos (hf.pos _) (hf.pos _)) (mul_pos (hf.pos _) (hf.pos _)) h1
+    rw [J, h2, sub_self, mul_zero]
+  simp [Q, h]
 
 end
 

@@ -39,7 +39,8 @@ full deficiency zero theorem (Horn, Jackson, Feinberg). N10 and N11 (trajectorie
 **Long: the mathematics itself is open** (L1 to L4: global attractor conjecture, Yang-Mills mass gap,
 crystallisation, error bounds for practical density functionals), or the proof is very long (L5).
 L5 is split into L5a-L5h, and L5 itself is their assembly in an iterated limit: the collision law (L5a, proved,
-`PhysChem/Collision.lean`), the collision operator and H-theorem (L5b), local solutions of the Boltzmann equation
+`PhysChem/Collision.lean`), the collision operator and H-theorem (L5b, proved,
+`PhysChem/HTheorem.lean`), local solutions of the Boltzmann equation
 (L5c), hard sphere dynamics (L5d), the hierarchy of marginals (L5e), Lanford's short-time theorem (L5f), its long-time
 extension (L5g) and the Navier-Stokes limit (L5h). L5a-L5f and L5h are classical; L5g follows preprints of Deng, Hani
 and Ma (arXiv 2408.07818, 2503.01800). L5g is by far the largest piece, and no date is given for it.
