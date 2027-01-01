@@ -9,6 +9,7 @@ import PhysChem.RayleighRitz
 import PhysChem.CoherentState
 import PhysChem.FermiState
 import PhysChem.CoulombBound
+import PhysChem.Hydrogen
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -442,6 +443,27 @@ example (u : (molecularHamiltonian 2 (fun _ : Fin 1 => 2) 0 1).domain) :
 example (R : Fin 2 → R3) : -2 ≤ fermiEnergy 2 2 1 (nuclear (fun _ : Fin 2 => 1) R) := by
   have h := fermiEnergy_ge (N := 2) (q := 2) (fun _ : Fin 2 => zero_le_one) R zero_le_one
   norm_num at h ⊢; exact h
+
+end
+
+/-! ### Hydrogen (M6b) -/
+
+section
+open PhysChem.Quantum
+
+/-- Hydrogen: `-1/4` here is `-1/2` Hartree. -/
+example : groundEnergy (molecularHamiltonian 1 (fun _ : Fin 1 => 1) 0 0) = -1 / 4 := by
+  refine (hydrogen_ground one_pos 0).trans ?_; norm_num
+
+/-- `Z > 0` is needed: a negative nucleus binds nothing, although `-Z²/4 < 0`. -/
+example : groundEnergy (molecularHamiltonian 1 (fun _ : Fin 1 => -1) (fun _ => 0) 0) ≠ -((-1) ^ 2 / 4) := by
+  have h : 0 ≤ groundEnergy (molecularHamiltonian 1 (fun _ : Fin 1 => -1) (fun _ => 0) 0) := by
+    refine le_groundEnergy fun u => ?_
+    rw [operator_energy, zero_mul]
+    refine add_nonneg ENNReal.toReal_nonneg (vint_nonneg (fun x => ?_) _)
+    rw [fullPot_eq]
+    simp [repulsion, attraction, neg_div]
+  norm_num; linarith
 
 end
 
