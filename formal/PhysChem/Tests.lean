@@ -23,6 +23,7 @@ import PhysChem.HTheorem
 import PhysChem.BoltzmannLocal
 import PhysChem.Scattering
 import PhysChem.CloseContacts
+import PhysChem.ShortStep
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -825,6 +826,42 @@ example : ¬ Function.Surjective ((pairL ℝ (0 : Fin 2) 1).prod (pairL ℝ 1 0)
   have h1 : x 0 - x 1 = 1 := congrArg Prod.fst hx
   have h2 : x 1 - x 0 = 1 := congrArg Prod.snd hx
   linarith
+
+end
+
+/-! ### The motion on a short time step (L5d3) -/
+
+section
+open PhysChem.Kinetic
+
+/-- The rods of L5d1 collide at time 1, so on `[0, 3/2]` the motion has a collision; it exists and is unique. -/
+example : (∃ a, rods ∈ HitsIn (pairs ℝ 2) 1 (3 / 2) a) ∧
+    ∃ ζ, IsMotion (pairs ℝ 2) 1 (3 / 2) ζ ∧ ζ 0 = rods ∧
+      ∀ ξ, IsMotion (pairs ℝ 2) 1 (3 / 2) ξ → ξ 0 = rods → ∀ t ∈ Set.Icc (0 : ℝ) (3 / 2), ξ t = ζ t := by
+  let p : Pair 2 := ⟨(0, 1), by decide⟩
+  have hp : ∀ a : Pair 2, a = p := by decide
+  have h : disc 1 (-2 : ℝ) 1 = 1 := by simp [disc]
+  have h1 : rods ∈ Hits (pairL ℝ 0 1) 1 := by
+    have h1 : 0 < disc 1 (pairL ℝ 0 1 rods.1) (pairL ℝ 0 1 rods.2) := by
+      rw [rods_data.1, rods_data.2, h]; exact one_pos
+    exact h1
+  have h2 : hitTime (pairL ℝ 0 1) 1 rods = 1 := by rw [hitTime, rods_data.1, rods_data.2, h]; simp; norm_num
+  have h3 : rods ∈ HitsIn (pairs ℝ 2) 1 (3 / 2) p := by
+    refine ⟨h1, ?_⟩
+    change hitTime (pairL ℝ 0 1) 1 rods ∈ _
+    rw [h2]; norm_num
+  have h4 : rods ∈ Good (pairs ℝ 2) 1 1 (3 / 2) := by
+    refine ⟨?_, fun a => ?_, fun a b hab => absurd ((hp a).trans (hp b).symm) hab⟩
+    · rw [EuclideanSpace.norm_eq]; simp [rods]
+    · rw [hp a]; change 1 < ‖pairL ℝ 0 1 rods.1‖; rw [rods_data.1]; norm_num
+  have h5 := path_motion pairs_adjoint one_pos h4 h3
+  have h6 : path (pairs ℝ 2) 1 p rods 0 = rods := by rw [path, ite_eq_left h3.2.1, free_zero]
+  exact ⟨⟨p, h3⟩, _, h5, h6, fun ξ hξ h0 => motion_unique hξ h5 (h0.trans h6.symm)⟩
+
+/-- Overlapping spheres have no motion. -/
+example {ζ : ℝ → Conf ℝ 2 × Conf ℝ 2} (h0 : ζ 0 = 0) : ¬ IsMotion (pairs ℝ 2) 1 1 ζ := fun h => by
+  have := h.outside 0 (by simp) ⟨(0, 1), by decide⟩
+  rw [h0] at this; simp at this; linarith
 
 end
 

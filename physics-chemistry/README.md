@@ -43,7 +43,8 @@ L5 is split into L5a-L5h, and L5 itself is their assembly in an iterated limit: 
 `PhysChem/HTheorem.lean`), local solutions of the Boltzmann equation
 (L5c, proved, `PhysChem/BoltzmannLocal.lean`), hard sphere dynamics (L5d, split into L5d1-L5d3 and their
 assembly; a single collision, L5d1, is proved in `PhysChem/Scattering.lean`; that two
-nearly simultaneous contacts are rare, L5d2, in `PhysChem/CloseContacts.lean`), the hierarchy of marginals (L5e), Lanford's short-time theorem (L5f), its long-time
+nearly simultaneous contacts are rare, L5d2, in `PhysChem/CloseContacts.lean`;
+the motion on a short time step, L5d3, in `PhysChem/ShortStep.lean`; the assembly is open), the hierarchy of marginals (L5e), Lanford's short-time theorem (L5f), its long-time
 extension (L5g) and the Navier-Stokes limit (L5h). L5a-L5f and L5h are classical; L5g follows preprints of Deng, Hani
 and Ma (arXiv 2408.07818, 2503.01800). L5g is by far the largest piece, and no date is given for it.
 Formalisation cannot settle L1 to L4 by itself; the useful work is precise statements and special cases.
