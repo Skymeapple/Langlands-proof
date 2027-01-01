@@ -41,7 +41,7 @@ crystallisation, error bounds for practical density functionals), or the proof i
 L5 is split into L5a-L5h, and L5 itself is their assembly in an iterated limit: the collision law (L5a, proved,
 `PhysChem/Collision.lean`), the collision operator and H-theorem (L5b, proved,
 `PhysChem/HTheorem.lean`), local solutions of the Boltzmann equation
-(L5c), hard sphere dynamics (L5d), the hierarchy of marginals (L5e), Lanford's short-time theorem (L5f), its long-time
+(L5c, proved, `PhysChem/BoltzmannLocal.lean`), hard sphere dynamics (L5d), the hierarchy of marginals (L5e), Lanford's short-time theorem (L5f), its long-time
 extension (L5g) and the Navier-Stokes limit (L5h). L5a-L5f and L5h are classical; L5g follows preprints of Deng, Hani
 and Ma (arXiv 2408.07818, 2503.01800). L5g is by far the largest piece, and no date is given for it.
 Formalisation cannot settle L1 to L4 by itself; the useful work is precise statements and special cases.

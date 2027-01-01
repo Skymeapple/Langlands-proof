@@ -20,6 +20,7 @@ import PhysChem.IsingHigh
 import PhysChem.Virial
 import PhysChem.Collision
 import PhysChem.HTheorem
+import PhysChem.BoltzmannLocal
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -746,6 +747,31 @@ example {f : ℝ → ℝ} (hf : IsState f) (v : ℝ) : Q f v = 0 := by
       Real.log_injOn_pos (mul_pos (hf.pos _) (hf.pos _)) (mul_pos (hf.pos _) (hf.pos _)) h1
     rw [J, h2, sub_self, mul_zero]
   simp [Q, h]
+
+end
+
+/-! ### Local solutions of the Boltzmann equation (L5c) -/
+
+section
+open PhysChem.Kinetic
+
+/-- A Maxwellian is a solution for all times, and the only one with these data. -/
+example {T : ℝ} {f : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ}
+    (hf : IsMild T (fun _ => maxwellian 1 1 0) f) : ∀ t ∈ Set.Icc 0 T, ∀ x v, f t x v = maxwellian 1 1 0 v := by
+  refine mild_unique hf (g := fun _ _ => maxwellian 1 1 0) ⟨?_, ⟨1, 1, one_pos, fun t _ x v => ?_⟩, fun t _ x v => ?_⟩
+  · unfold maxwellian; fun_prop
+  · rw [maxwellian, sub_zero, abs_of_pos (by positivity)]
+  · simp [Q_maxwellian]
+
+/-- A gas concentrated near the origin has a nonnegative solution for a positive time. -/
+example : ∃ T : ℝ, 0 < T ∧ ∃ f : ℝ → EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) → ℝ,
+    IsMild T (fun x v => Real.exp (-‖x‖ ^ 2) * Real.exp (-1 * ‖v‖ ^ 2)) f ∧
+      ∀ t ∈ Set.Icc 0 T, ∀ x v, 0 ≤ f t x v := by
+  obtain ⟨T, hT, h⟩ := exists_mild (E := EuclideanSpace ℝ (Fin 3)) 1 one_pos
+  obtain ⟨f, hf, -⟩ := h (fun x v => Real.exp (-‖x‖ ^ 2) * Real.exp (-1 * ‖v‖ ^ 2)) (by fun_prop) fun x v => by
+    rw [abs_of_pos (by positivity)]
+    exact mul_le_mul_of_nonneg_right (Real.exp_le_one_iff.mpr (by simp)) (Real.exp_pos _).le
+  exact ⟨T, hT, f, hf, mild_nonneg hf fun x v => by positivity⟩
 
 end
 
