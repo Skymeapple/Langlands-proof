@@ -59,7 +59,8 @@ Choosing survivors and writing proofs is done by an AI agent, not by these scrip
 
 First run: 3,704 statements, 1,761 refuted, 60 vacuous, 1,749 pruned, 134 survivors, of which 95 hold
 on the larger networks and 39 fail there. So about three in ten survivors of the small universe were false,
-which is why survivors are not called results. Most of the 95 are trivial inequalities. Two were
+which is why survivors are not called results. Re-tests by the daily loop have since refuted 4 of the 95
+(see `newly_refuted` in `loop/cycles.jsonl`). Most of the 95 are trivial inequalities. Two were
 worth proving:
 
 * consistent and deficiency zero implies weakly reversible (a classical fact of the field);
@@ -76,7 +77,8 @@ The long-running loop (one cycle a day, unattended) is described in `loop/PROTOC
 * Existence of positive trajectories for all t >= 0 is proved for conservative networks (N10) and for networks
   with a complex-balanced equilibrium (N11). For other networks the trajectory theorems still assume it.
 * Convergence to a complex-balanced equilibrium is proved for trajectories that start near it, or that stay
-  away from zero concentrations (N11). For all positive trajectories it is the open problem L1.
+  away from zero concentrations (N11), and for all positive trajectories if there is no critical siphon (L1a,
+  `PhysChem/Persistence.lean`; known). With critical siphons it is the open problem L1.
 * The Horn-Jackson result is that free energy does not increase, not convergence (that is L1).
 * N7 proves the limiting free energy is infinitely differentiable, not that it is analytic.
 * N6 treats the kinetic energy formula of one particle, not relativistic dynamics.

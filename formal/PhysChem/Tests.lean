@@ -13,6 +13,7 @@ import PhysChem.Hydrogen
 import PhysChem.Gaussian
 import PhysChem.Helium
 import PhysChem.HydrogenIon
+import PhysChem.Persistence
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -524,6 +525,51 @@ example : ‖(0 : R3) - EuclideanSpace.single 0 4‖ = 4 := by simp
 example : h2plus 0 (EuclideanSpace.single 0 4) + 1 / 4 < -1 / 4 := by
   have h := h2plus_interval (A := 0) (B := EuclideanSpace.single 0 4) (by simp)
   have := h.2; norm_num at this ⊢; linarith
+
+end
+
+/-! ### Global attraction without critical siphons (L1a) -/
+
+section
+open Filter Topology
+
+theorem iso_noCriticalSiphon (a b : ℝ) (ha hb) : (iso a b ha hb).NoCriticalSiphon := by
+  rintro P ⟨s, hs⟩ hP
+  have h0 := hP 0
+  have h1 := hP 1
+  simp [iso, Fin.exists_fin_two] at h0 h1
+  refine ⟨fun _ => 1, fun r => ?_, fun _ => zero_le_one, ⟨0, one_pos⟩, fun s' hs' => absurd ?_ hs'⟩
+  · fin_cases r <;> simp [dot, iso, Fin.sum_univ_two]
+  · fin_cases s <;> fin_cases s' <;> simp_all
+
+/-- Every trajectory of `A ⇌ B` with rates `3`, `5` converges to a positive equilibrium. -/
+example (x : ℝ → Fin 2 → ℝ) (hx : (iso 3 5 (by norm_num) (by norm_num)).IsSolution x) :
+    ∃ c : Fin 2 → ℝ, (∀ s, 0 < c s) ∧ (iso 3 5 (by norm_num) (by norm_num)).rhs c = 0 ∧ Tendsto x atTop (𝓝 c) :=
+  (iso_deficiencyZero _ _ _ _).globally_attractive (iso_weaklyReversible _ _ _ _)
+    (fun r => by fin_cases r <;> simp [iso]) (iso_noCriticalSiphon _ _ _ _) hx
+
+/-- The siphon hypothesis of `exists_lower_bound` is needed: in `A → B` the trajectory
+`(e^(-t), 2 - e^(-t))` is positive and bounded, but `A` tends to zero. -/
+example : ∃ x : ℝ → Fin 2 → ℝ, oneWay.IsSolution x ∧ (∀ t, 0 ≤ t → ∀ s, x t s ≤ 2) ∧
+    ¬ ∃ m > 0, ∀ t, 0 ≤ t → ∀ s, m ≤ x t s := by
+  have hle : ∀ t : ℝ, 0 ≤ t → exp (-t) ≤ 1 := fun t ht => exp_le_one_iff.mpr (by linarith)
+  have hd : ∀ t : ℝ, HasDerivAt (fun t : ℝ => exp (-t)) (-exp (-t)) t := fun t => by
+    simpa using (hasDerivAt_neg t).exp
+  refine ⟨fun t => ![exp (-t), 2 - exp (-t)], ⟨fun t ht s => ?_, fun t ht s => ?_⟩, fun t ht s => ?_, ?_⟩
+  · fin_cases s
+    · exact exp_pos _
+    · have := hle t ht; simp; linarith
+  · fin_cases s
+    · simpa [rhs, flux, mono, oneWay, Fin.prod_univ_two] using hd t
+    · simpa [rhs, flux, mono, oneWay, Fin.prod_univ_two] using (hd t).const_sub 2
+  · fin_cases s
+    · have := hle t ht; simp; linarith
+    · have := exp_pos (-t); simp; linarith
+  · rintro ⟨m, hm, h⟩
+    have h1 : Tendsto (fun t : ℝ => exp (-t)) atTop (𝓝 0) := tendsto_exp_neg_atTop_nhds_zero
+    obtain ⟨t, ht, ht0⟩ := ((h1.eventually_lt_const hm).and (eventually_ge_atTop 0)).exists
+    have := h t ht0 0
+    simp at this; linarith
 
 end
 
