@@ -18,6 +18,7 @@ import PhysChem.Dissociation
 import PhysChem.HydrogenState
 import PhysChem.IsingHigh
 import PhysChem.Virial
+import PhysChem.Collision
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -657,6 +658,38 @@ example : ∃ ψ : Wave 1 2, IsGround 0 (nuclear (fun _ : Fin 1 => 1) fun _ => 0
 /-- Minimality is needed: `T = 1`, `V = 0` is no minimum under scaling, and `2T + V` is not zero. -/
 example : ¬ ∀ l : ℝ, 0 < l → (1 : ℝ) + 0 ≤ l ^ 2 * 1 + l * 0 := by
   intro h; have := h (1 / 2) (by norm_num); norm_num at this
+
+end
+
+/-! ### Collisions of hard spheres (L5a) -/
+
+section
+open PhysChem.Kinetic
+
+/-- A head-on collision exchanges the velocities. -/
+example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {ω : E} (h : ‖ω‖ = 1) :
+    collide ω (ω, -ω) = (-ω, ω) := by
+  have e : inner ℝ (ω - -ω) ω = 2 := by
+    rw [sub_neg_eq_add, inner_add_left, real_inner_self_eq_norm_sq, h]; norm_num
+  simp only [collide, e, two_smul]
+  ext1 <;> simp
+
+/-- In the plane `|v|⁴` is not conserved, so the classification is not about all functions. -/
+example : ¬ IsInvariant fun v : EuclideanSpace ℝ (Fin 2) => ‖v‖ ^ 4 := by
+  intro h
+  let x : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 1
+  let y : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 1 1
+  have hx : ‖x‖ = 1 := by simp [x]
+  have hy : ‖y‖ = 1 := by simp [y]
+  have hxy : inner ℝ x y = 0 := by simp [x, y, PiLp.inner_apply]
+  have h1 := h.orth hxy
+  have h2 : ‖x + y‖ ^ 2 = 2 := by rw [norm_add_sq_real, hx, hy, hxy]; norm_num
+  have h3 : ‖x + y‖ ^ 4 = 4 := by rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul, h2]; norm_num
+  simp only [h3, hx, hy] at h1
+  norm_num at h1
+
+/-- On the line every function is conserved: dimension two is needed. -/
+example : IsInvariant fun v : ℝ => v ^ 4 := invariant_dim_one _
 
 end
 

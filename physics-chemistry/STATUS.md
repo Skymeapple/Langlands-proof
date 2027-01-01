@@ -45,6 +45,14 @@
 | L2 Existence of 4D Yang-Mills theory with a mass gap | long | open mathematics |  |
 | L3 Crystallisation: derive a crystalline ground state from the many-body Schroedinger equation | long | open mathematics |  |
 | L4 Rigorous a priori error bounds for the approximate density functionals used in practice | long | open mathematics |  |
+| L5a Elastic collision of two equal hard spheres: the collision law follows from conservation of momentum and energy, is an involution, reverses the approach speed and preserves velocity volume; in dimension at least two every continuous collision invariant is a + <b,v> + c|v|^2, and in dimension one this fails (known: Boltzmann, Gronwall) | long | proved | `PhysChem.Collision`, 5 theorems, standard axioms only |
+| L5b Hard sphere collision operator of the Boltzmann equation: conservation of mass, momentum and energy, H-theorem, and equality exactly for Maxwellians, for velocity densities with explicit Gaussian bounds (known) | long | open |  |
+| L5c Local existence and uniqueness of mild solutions of the Boltzmann equation for hard spheres in Gaussian-weighted bounded functions (known: Kaniel, Shinbrot; Lanford) | long | open |  |
+| L5d Dynamics of N hard spheres: defined for all times for almost every initial state, measure preserving, energy conserving (known: Alexander) | long | open |  |
+| L5e Hierarchy for the marginals of N hard spheres (BBGKY) in mild form, with bounds uniform in N on a short time (known: Lanford; Cercignani, Illner, Pulvirenti) | long | open |  |
+| L5f Lanford theorem: in the Boltzmann-Grad limit the one-particle marginal converges to the solution of the Boltzmann equation on a short time (known) | long | open |  |
+| L5g Long-time derivation of the Boltzmann equation from hard spheres, as long as its solution exists (Deng, Hani, Ma, arXiv 2408.07818, preprint) | long | open |  |
+| L5h Incompressible Navier-Stokes-Fourier limit of the Boltzmann equation for smooth solutions near a global Maxwellian, with the viscosity given by the linearised collision operator (known: Bardos, Ukai; Guo) | long | open |  |
 | L5 Navier-Stokes from deterministic particle dynamics over long times, formalised in full | long | open | physlib: nothing found |
 
-Ready to start (prerequisites proved): L5
+Ready to start (prerequisites proved): L5b, L5d
