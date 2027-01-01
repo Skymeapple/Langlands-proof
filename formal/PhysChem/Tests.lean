@@ -24,6 +24,8 @@ import PhysChem.BoltzmannLocal
 import PhysChem.Scattering
 import PhysChem.CloseContacts
 import PhysChem.ShortStep
+import PhysChem.TorusFlow
+import PhysChem.BoltzmannTorus
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -862,6 +864,93 @@ example : (∃ a, rods ∈ HitsIn (pairs ℝ 2) 1 (3 / 2) a) ∧
 example {ζ : ℝ → Conf ℝ 2 × Conf ℝ 2} (h0 : ζ 0 = 0) : ¬ IsMotion (pairs ℝ 2) 1 1 ζ := fun h => by
   have := h.outside 0 (by simp) ⟨(0, 1), by decide⟩
   rw [h0] at this; simp at this; linarith
+
+end
+
+/-! ### Hard spheres on a torus (L5d4, L5d), periodic Boltzmann solutions (L5c1) -/
+
+section
+open PhysChem.Kinetic PhysChem.Kinetic.Torus MeasureTheory
+
+/-- Three spheres on the three-dimensional torus. -/
+example : ∀ᵐ ω ∂(volume.restrict (TOutside 3 3 (1 / 4))), ∃ γ : ℝ → TState 3 3, γ 0 = ω ∧ TorusMotion (1 / 4) γ := by
+  filter_upwards [torus_exists (N := 3) (d := 3) (ε := 1 / 4) (by norm_num) (by norm_num)] with ω h
+  exact ⟨_, h.1, h.2.1⟩
+
+/-- The theorem is not about a null set: two spheres on the circle avoid each other on a set of positive volume. -/
+example : 0 < volume (TOutside 2 1 (1 / 4)) := by
+  let U : Set (Conf (R 1) 2 × Conf (R 1) 2) :=
+    {z | 0 < z.1 0 0 ∧ z.1 0 0 < 1 / 8 ∧ 1 / 2 < z.1 1 0 ∧ z.1 1 0 < 5 / 8}
+  have hU : IsOpen U := by
+    have c0 : Continuous fun z : Conf (R 1) 2 × Conf (R 1) 2 => z.1 0 0 := by fun_prop
+    have c1 : Continuous fun z : Conf (R 1) 2 × Conf (R 1) 2 => z.1 1 0 := by fun_prop
+    have h := (isOpen_lt (continuous_const (y := (0 : ℝ))) c0).inter ((isOpen_lt c0 (continuous_const (y := (1 / 8 : ℝ)))).inter
+      ((isOpen_lt (continuous_const (y := (1 / 2 : ℝ))) c1).inter (isOpen_lt c1 (continuous_const (y := (5 / 8 : ℝ))))))
+    exact h
+  have hne : U.Nonempty := ⟨(WithLp.toLp 2 ![WithLp.toLp 2 ![1 / 16], WithLp.toLp 2 ![9 / 16]], 0), by
+    simp only [U, Set.mem_ofPred_eq]; norm_num⟩
+  rw [tOutside_eq, lift_measurePreserving.measure_preimage outside_measurable.nullMeasurableSet,
+    Measure.restrict_apply outside_measurable]
+  refine (hU.measure_pos volume hne).trans_le (measure_mono ?_)
+  rintro z ⟨h1, h2, h3, h4⟩
+  refine ⟨?_, ?_, trivial⟩
+  · rintro ⟨⟨⟨i, j⟩, hij⟩, k⟩
+    have hi : i = 0 ∧ j = 1 := by revert hij; revert i j; decide
+    obtain ⟨rfl, rfl⟩ := hi
+    rw [gapT_apply]
+    refine le_trans ?_ (PiLp.norm_apply_le _ 0)
+    change (1 : ℝ) / 4 ≤ |z.1 0 0 - z.1 1 0 - (k 0 : ℝ)|
+    rcases le_or_gt (k 0) (-1) with h | h
+    · have : (k 0 : ℝ) ≤ -1 := by exact_mod_cast h
+      exact le_trans (by linarith) (le_abs_self _)
+    · have : (0 : ℝ) ≤ k 0 := by exact_mod_cast (by omega : 0 ≤ k 0)
+      exact le_trans (by linarith) (neg_le_abs _)
+  · intro i _ k _
+    have hk : k = 0 := Subsingleton.elim _ _
+    subst hk
+    fin_cases i
+    · exact ⟨h1, by change z.1 0 0 ≤ 1; linarith⟩
+    · exact ⟨by change 0 < z.1 1 0; linarith, by change z.1 1 0 ≤ 1; linarith⟩
+
+/-- Spheres at 1/4 and 17/20 on the circle, the first moving to the left. -/
+noncomputable def around : Conf (R 1) 2 × Conf (R 1) 2 :=
+  (WithLp.toLp 2 ![WithLp.toLp 2 ![1 / 4], WithLp.toLp 2 ![17 / 20]], WithLp.toLp 2 ![WithLp.toLp 2 ![-1], 0])
+
+/-- They collide through the boundary: seen from the period `-1` their distance is 2/5, and for diameter 1/4 contact is
+at time 3/20. -/
+example : let a : Index 2 1 := (⟨(0, 1), by decide⟩, fun _ => -1)
+    around ∈ Torus.Hits (LT 2 1 a) (κT 2 1 a) (1 / 4) ∧ Torus.hitTime (LT 2 1 a) (κT 2 1 a) (1 / 4) around = 3 / 20 := by
+  intro a
+  have h1 : LT 2 1 a (sh (LT 2 1 a) (κT 2 1 a) around).1 = WithLp.toLp 2 ![2 / 5] := by
+    refine (L_sh (LT_adjoint a) _).trans ?_
+    rw [gapT_apply]; ext i; fin_cases i; simp [a, around, vec]; norm_num
+  have h2 : LT 2 1 a (sh (LT 2 1 a) (κT 2 1 a) around).2 = WithLp.toLp 2 ![-1] := by
+    change around.2 0 - around.2 1 = _
+    ext i; fin_cases i; simp [around]
+  have h3 : disc (1 / 4) (WithLp.toLp 2 ![2 / 5] : R 1) (WithLp.toLp 2 ![-1]) = (1 / 4) ^ 2 := by
+    simp [disc, EuclideanSpace.norm_eq, PiLp.inner_apply]; norm_num
+  constructor
+  · change 0 < disc (1 / 4) (LT 2 1 a (sh (LT 2 1 a) (κT 2 1 a) around).1) (LT 2 1 a (sh (LT 2 1 a) (κT 2 1 a) around).2)
+    rw [h1, h2, h3]; norm_num
+  · rw [Torus.hitTime, PhysChem.Kinetic.hitTime, h1, h2, h3, Real.sqrt_sq (by norm_num)]
+    simp [EuclideanSpace.norm_eq, PiLp.inner_apply]; norm_num
+
+/-- Periodic data for the Boltzmann equation: a density wave times a Gaussian, on the line with period 1. -/
+example : ∃ T : ℝ, 0 < T ∧ ∃ f : ℝ → ℝ → ℝ → ℝ,
+    IsMild T (fun x v => (2 + Real.cos (2 * Real.pi * x)) * Real.exp (-1 * ‖v‖ ^ 2)) f ∧
+      ∀ t ∈ Set.Icc 0 T, ∀ x v, f t (x + 1) v = f t x v := by
+  obtain ⟨T, hT, h⟩ := exists_mild_torus (E := ℝ) (AddSubgroup.zmultiples 1) 3 one_pos
+  obtain ⟨f, h1, h2, _⟩ := h (fun x v => (2 + Real.cos (2 * Real.pi * x)) * Real.exp (-1 * ‖v‖ ^ 2)) (by fun_prop)
+    (fun x v => by
+      have a1 := Real.neg_one_le_cos (2 * Real.pi * x)
+      have a2 := Real.cos_le_one (2 * Real.pi * x)
+      rw [abs_mul, Real.abs_exp, abs_of_nonneg (by linarith)]
+      exact mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le)
+    (fun s hs x v => by
+      obtain ⟨n, rfl⟩ := AddSubgroup.mem_zmultiples_iff.mp hs
+      have : 2 * Real.pi * (x + n • 1) = 2 * Real.pi * x + n * (2 * Real.pi) := by simp; ring
+      simp only [this, Real.cos_add_int_mul_two_pi])
+  exact ⟨T, hT, f, h1, h2 1 (AddSubgroup.mem_zmultiples 1)⟩
 
 end
 

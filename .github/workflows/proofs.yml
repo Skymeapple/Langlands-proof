@@ -3,8 +3,7 @@ name: proofs
 on:
   push:
     paths: ["formal/**", "physics-chemistry/**", ".github/workflows/proofs.yml"]
-  pull_request:
-    paths: ["formal/**", "physics-chemistry/**", ".github/workflows/proofs.yml"]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:

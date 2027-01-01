@@ -41,12 +41,15 @@ crystallisation, error bounds for practical density functionals), or the proof i
 L5 is split into L5a-L5h, and L5 itself is their assembly in an iterated limit: the collision law (L5a, proved,
 `PhysChem/Collision.lean`), the collision operator and H-theorem (L5b, proved,
 `PhysChem/HTheorem.lean`), local solutions of the Boltzmann equation
-(L5c, proved, `PhysChem/BoltzmannLocal.lean`), hard sphere dynamics (L5d, split into L5d1-L5d3 and their
+(L5c, proved, `PhysChem/BoltzmannLocal.lean`, and for periodic functions L5c1, `PhysChem/BoltzmannTorus.lean`), hard sphere dynamics (L5d, split into L5d1-L5d3 and their
 assembly; a single collision, L5d1, is proved in `PhysChem/Scattering.lean`; that two
 nearly simultaneous contacts are rare, L5d2, in `PhysChem/CloseContacts.lean`;
-the motion on a short time step, L5d3, in `PhysChem/ShortStep.lean`; the assembly is open), the hierarchy of marginals (L5e), Lanford's short-time theorem (L5f), its long-time
+the motion on a short time step, L5d3, in `PhysChem/ShortStep.lean`; Alexander's theorem on the torus, L5d, in
+`PhysChem/TorusFlow.lean` through L5d4 and L5d5), the hierarchy of marginals (L5e), Lanford's short-time theorem (L5f), its long-time
 extension (L5g) and the Navier-Stokes limit (L5h). L5a-L5f and L5h are classical; L5g follows preprints of Deng, Hani
 and Ma (arXiv 2408.07818, 2503.01800). L5g is by far the largest piece, and no date is given for it.
+From L5d on everything is on the torus (R/Z)^d, as in arXiv 2503.01800: a global Maxwellian has infinite mass in
+whole space. L5a and L5b contain no space variable. Not covered by L5d: diameter at least 1/2 and times t < 0.
 Formalisation cannot settle L1 to L4 by itself; the useful work is precise statements and special cases.
 
 Every task, with its dependencies, is in `tasks.json`; the machine-checked state is in `STATUS.md`.
@@ -79,7 +82,9 @@ worth proving:
 **No new theorem is claimed.** These are formalisations and rediscoveries.
 
 The long-running loop (one cycle a day, unattended) is described in `loop/PROTOCOL.md`; its record is
-`loop/cycles.jsonl`.
+`loop/cycles.jsonl`. Every cycle has to pass `loop/gate.py`, which also compares the fingerprint of every proved
+statement, with all definitions it uses, with all earlier commits. The workflow `.github/workflows/proofs.yml` rebuilds
+everything on a clean machine, replays all proofs, and checks all proved theorems with a second kernel (nanoda).
 
 ## Limits
 
@@ -91,4 +96,6 @@ The long-running loop (one cycle a day, unattended) is described in `loop/PROTOC
 * The Horn-Jackson result is that free energy does not increase, not convergence (that is L1).
 * N7 proves the limiting free energy is infinitely differentiable, not that it is analytic.
 * N6 treats the kinetic energy formula of one particle, not relativistic dynamics.
+* L5d3 in words omits one hypothesis of the Lean theorem: no exact contact at the end of the step. `STATEMENTS.md`
+  lists what Lean has checked, with all hypotheses, next to every claim.
 * Statements were written and tested by an AI agent and have not been reviewed by a physicist or chemist.

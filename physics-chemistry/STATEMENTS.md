@@ -1299,6 +1299,38 @@ theorem PhysChem.Kinetic.mild_deriv.{u_1} {E : Type u_1} [NormedAddCommGroup E] 
 ```
 Uses: `PhysChem.Kinetic.IsMild`, `PhysChem.Kinetic.J`, `PhysChem.Kinetic.Q`, `PhysChem.Kinetic.Sph`, `PhysChem.Kinetic.collide`, `PhysChem.Kinetic.sph`
 
+## L5c1
+
+Boltzmann equation on a torus: periodic initial data under any lattice, continuous with a Gaussian velocity bound, have a mild solution on a short time; it is periodic and unique (known)
+
+Module `PhysChem.BoltzmannTorus`.
+
+```lean
+theorem PhysChem.Kinetic.mild_periodic.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {T : ℝ} {f₀ : E → E → ℝ} {f : ℝ → E → E → ℝ}
+  (h : PhysChem.Kinetic.IsMild T f₀ f) {s : E} (hs : ∀ (x v : E), f₀ (x + s) v = f₀ x v) (t : ℝ) :
+  t ∈ Set.Icc 0 T → ∀ (x v : E), f t (x + s) v = f t x v
+```
+Uses: `PhysChem.Kinetic.IsMild`, `PhysChem.Kinetic.J`, `PhysChem.Kinetic.Q`, `PhysChem.Kinetic.Sph`, `PhysChem.Kinetic.collide`, `PhysChem.Kinetic.sph`
+
+```lean
+theorem PhysChem.Kinetic.exists_mild_torus.{u_1} {E : Type u_1} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E] (Λ : AddSubgroup E) (M : ℝ)
+  {β : ℝ} (hβ : 0 < β) :
+  ∃ (T : ℝ),
+    0 < T ∧
+      ∀ (f₀ : E → E → ℝ),
+        (Continuous fun (q : E × E) => f₀ q.1 q.2) →
+          (∀ (x v : E), |f₀ x v| ≤ M * Real.exp (-β * ‖v‖ ^ 2)) →
+            (∀ s ∈ Λ, ∀ (x v : E), f₀ (x + s) v = f₀ x v) →
+              ∃ (f : ℝ → E → E → ℝ),
+                PhysChem.Kinetic.IsMild T f₀ f ∧
+                  (∀ s ∈ Λ, ∀ t ∈ Set.Icc 0 T, ∀ (x v : E), f t (x + s) v = f t x v) ∧
+                    ∀ (g : ℝ → E → E → ℝ),
+                      PhysChem.Kinetic.IsMild T f₀ g → ∀ t ∈ Set.Icc 0 T, ∀ (x v : E), g t x v = f t x v
+```
+Uses: `PhysChem.Kinetic.IsMild`, `PhysChem.Kinetic.J`, `PhysChem.Kinetic.Q`, `PhysChem.Kinetic.Sph`, `PhysChem.Kinetic.collide`, `PhysChem.Kinetic.sph`
+
 ## L5d1
 
 One collision of two spheres among N, as a map from incoming to outgoing free trajectories of all N: the spheres stay apart before and after, energy is conserved, velocity reversal undoes it, the velocities change by the collision law of L5a, and the volume of phase space is preserved (known)
@@ -1534,3 +1566,190 @@ theorem PhysChem.Kinetic.pairs_adjoint.{u_2} {E : Type u_2} [NormedAddCommGroup 
   (PhysChem.Kinetic.pairs E N a) ((ContinuousLinearMap.adjoint (PhysChem.Kinetic.pairs E N a)) p) = 2 • p
 ```
 Uses: `PhysChem.Kinetic.Conf`, `PhysChem.Kinetic.Pair`, `PhysChem.Kinetic.pairL`, `PhysChem.Kinetic.pairs`
+
+## L5d4
+
+The short time step of L5d3 for periodic spheres: one obstacle for every pair and every period. From states with speed at most V, no contact and at most one pair within 2 V delta of contact there is a motion on [0, delta] with at most one collision, provided the state at time delta is not exactly in contact; the step is injective and preserves volume; a motion is determined by its initial state on every interval (known)
+
+Module `PhysChem.PeriodicStep`.
+
+```lean
+theorem PhysChem.Kinetic.Torus.motion_unique.{u_1, u_2, u_3} {H : Type u_1} {E : Type u_2} {ι : Type u_3}
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H] [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {L : ι → H →L[ℝ] E} {κ : ι → E} {ε T : ℝ} {ζ ξ : ℝ → H × H}
+  (hζ : PhysChem.Kinetic.Torus.IsMotion L κ ε T ζ) (hξ : PhysChem.Kinetic.Torus.IsMotion L κ ε T ξ)
+  (h0 : ζ 0 = ξ 0) (t : ℝ) : t ∈ Set.Icc 0 T → ζ t = ξ t
+```
+Uses: `PhysChem.Kinetic.Torus.IsMotion`, `PhysChem.Kinetic.Torus.gap`, `PhysChem.Kinetic.Torus.refl`, `PhysChem.Kinetic.free`
+
+```lean
+theorem PhysChem.Kinetic.Torus.step_motion.{u_1, u_2, u_3} {H : Type u_1} {E : Type u_2} {ι : Type u_3}
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H] [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {L : ι → H →L[ℝ] E} {κ : ι → E} {ε V δ : ℝ} {z : H × H}
+  (hL : ∀ (a : ι) (p : E), (L a) ((ContinuousLinearMap.adjoint (L a)) p) = 2 • p) (hε : 0 < ε) (hδ : 0 < δ)
+  (hz : z ∈ PhysChem.Kinetic.Torus.Good L κ ε V δ)
+  (hend :
+    ∀ (a : ι), ε < ‖PhysChem.Kinetic.Torus.gap (L a) (κ a) (PhysChem.Kinetic.Torus.stepMap L κ ε δ z).1‖) :
+  ∃ (ζ : ℝ → H × H),
+    PhysChem.Kinetic.Torus.IsMotion L κ ε δ ζ ∧ ζ 0 = z ∧ ζ δ = PhysChem.Kinetic.Torus.stepMap L κ ε δ z
+```
+Uses: `PhysChem.Kinetic.Hits`, `PhysChem.Kinetic.Torus.Good`, `PhysChem.Kinetic.Torus.Hits`, `PhysChem.Kinetic.Torus.HitsIn`, `PhysChem.Kinetic.Torus.IsMotion`, `PhysChem.Kinetic.Torus.gap`, `PhysChem.Kinetic.Torus.hitTime`, `PhysChem.Kinetic.Torus.refl`, `PhysChem.Kinetic.Torus.scatter`, `PhysChem.Kinetic.Torus.sh`, `PhysChem.Kinetic.Torus.stepMap`, `PhysChem.Kinetic.Torus.unsh`, `PhysChem.Kinetic.disc`, `PhysChem.Kinetic.free`, `PhysChem.Kinetic.hitDir`, `PhysChem.Kinetic.hitTime`, `PhysChem.Kinetic.scatter`
+
+```lean
+theorem PhysChem.Kinetic.Torus.step_bounds.{u_1, u_2, u_3} {H : Type u_1} {E : Type u_2} {ι : Type u_3}
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H] [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {L : ι → H →L[ℝ] E} {κ : ι → E} {ε V δ : ℝ} {z : H × H}
+  (hL : ∀ (a : ι) (p : E), (L a) ((ContinuousLinearMap.adjoint (L a)) p) = 2 • p) (hε : 0 < ε) (hδ : 0 ≤ δ)
+  (hz : z ∈ PhysChem.Kinetic.Torus.Good L κ ε V δ) :
+  ‖(PhysChem.Kinetic.Torus.stepMap L κ ε δ z).2‖ = ‖z.2‖ ∧
+    ‖(PhysChem.Kinetic.Torus.stepMap L κ ε δ z).1‖ ≤ ‖z.1‖ + V * δ
+```
+Uses: `PhysChem.Kinetic.Hits`, `PhysChem.Kinetic.Torus.Good`, `PhysChem.Kinetic.Torus.Hits`, `PhysChem.Kinetic.Torus.HitsIn`, `PhysChem.Kinetic.Torus.gap`, `PhysChem.Kinetic.Torus.hitTime`, `PhysChem.Kinetic.Torus.scatter`, `PhysChem.Kinetic.Torus.sh`, `PhysChem.Kinetic.Torus.stepMap`, `PhysChem.Kinetic.Torus.unsh`, `PhysChem.Kinetic.disc`, `PhysChem.Kinetic.free`, `PhysChem.Kinetic.hitDir`, `PhysChem.Kinetic.hitTime`, `PhysChem.Kinetic.scatter`
+
+```lean
+theorem PhysChem.Kinetic.Torus.step_injOn.{u_1, u_2, u_3} {H : Type u_1} {E : Type u_2} {ι : Type u_3}
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H] [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {L : ι → H →L[ℝ] E} {κ : ι → E} {ε V δ : ℝ}
+  (hL : ∀ (a : ι) (p : E), (L a) ((ContinuousLinearMap.adjoint (L a)) p) = 2 • p) (hε : 0 < ε) :
+  Set.InjOn (PhysChem.Kinetic.Torus.stepMap L κ ε δ) (PhysChem.Kinetic.Torus.Good L κ ε V δ)
+```
+Uses: `PhysChem.Kinetic.Hits`, `PhysChem.Kinetic.Torus.Good`, `PhysChem.Kinetic.Torus.Hits`, `PhysChem.Kinetic.Torus.HitsIn`, `PhysChem.Kinetic.Torus.gap`, `PhysChem.Kinetic.Torus.hitTime`, `PhysChem.Kinetic.Torus.scatter`, `PhysChem.Kinetic.Torus.sh`, `PhysChem.Kinetic.Torus.stepMap`, `PhysChem.Kinetic.Torus.unsh`, `PhysChem.Kinetic.disc`, `PhysChem.Kinetic.free`, `PhysChem.Kinetic.hitDir`, `PhysChem.Kinetic.hitTime`, `PhysChem.Kinetic.scatter`
+
+```lean
+theorem PhysChem.Kinetic.Torus.step_image_volume.{u_1, u_2, u_3} {H : Type u_1} {E : Type u_2} {ι : Type u_3}
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H] [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {L : ι → H →L[ℝ] E} {κ : ι → E} {ε V δ : ℝ}
+  (hL : ∀ (a : ι) (p : E), (L a) ((ContinuousLinearMap.adjoint (L a)) p) = 2 • p) [MeasurableSpace H]
+  [BorelSpace H] [Countable ι] (hε : 0 < ε) {G : Set (H × H)} (hGm : MeasurableSet G)
+  (hGG : G ⊆ PhysChem.Kinetic.Torus.Good L κ ε V δ) :
+  MeasurableSet (PhysChem.Kinetic.Torus.stepMap L κ ε δ '' G) ∧
+    MeasureTheory.volume (PhysChem.Kinetic.Torus.stepMap L κ ε δ '' G) = MeasureTheory.volume G
+```
+Uses: `PhysChem.Kinetic.Hits`, `PhysChem.Kinetic.Torus.Good`, `PhysChem.Kinetic.Torus.Hits`, `PhysChem.Kinetic.Torus.HitsIn`, `PhysChem.Kinetic.Torus.gap`, `PhysChem.Kinetic.Torus.hitTime`, `PhysChem.Kinetic.Torus.scatter`, `PhysChem.Kinetic.Torus.sh`, `PhysChem.Kinetic.Torus.stepMap`, `PhysChem.Kinetic.Torus.unsh`, `PhysChem.Kinetic.disc`, `PhysChem.Kinetic.free`, `PhysChem.Kinetic.hitDir`, `PhysChem.Kinetic.hitTime`, `PhysChem.Kinetic.scatter`
+
+```lean
+theorem PhysChem.Kinetic.Torus.step_volume.{u_1, u_2, u_3} {H : Type u_1} {E : Type u_2} {ι : Type u_3}
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H] [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {L : ι → H →L[ℝ] E} {κ : ι → E} {ε V δ : ℝ}
+  (hL : ∀ (a : ι) (p : E), (L a) ((ContinuousLinearMap.adjoint (L a)) p) = 2 • p) [MeasurableSpace H]
+  [BorelSpace H] [Countable ι] (hε : 0 < ε) {B : Set (H × H)} (hB : MeasurableSet B) :
+  MeasureTheory.volume
+      (PhysChem.Kinetic.Torus.Good L κ ε V δ ∩ PhysChem.Kinetic.Torus.stepMap L κ ε δ ⁻¹' B) ≤
+    MeasureTheory.volume B
+```
+Uses: `PhysChem.Kinetic.Hits`, `PhysChem.Kinetic.Torus.Good`, `PhysChem.Kinetic.Torus.Hits`, `PhysChem.Kinetic.Torus.HitsIn`, `PhysChem.Kinetic.Torus.gap`, `PhysChem.Kinetic.Torus.hitTime`, `PhysChem.Kinetic.Torus.scatter`, `PhysChem.Kinetic.Torus.sh`, `PhysChem.Kinetic.Torus.stepMap`, `PhysChem.Kinetic.Torus.unsh`, `PhysChem.Kinetic.disc`, `PhysChem.Kinetic.free`, `PhysChem.Kinetic.hitDir`, `PhysChem.Kinetic.hitTime`, `PhysChem.Kinetic.scatter`
+
+## L5d5
+
+For a countable family of obstacles for which exact contact has volume zero and two contacts within r have volume O(r^2) locally (hypotheses, proved for periodic spheres in L5d): almost every state without overlap has a motion on every interval [0, T], and the flow does not shrink volume (known)
+
+Module `PhysChem.Alexander`.
+
+```lean
+theorem PhysChem.Kinetic.Torus.ae_motion.{u_1, u_2, u_3} {H : Type u_1} {E : Type u_2} {ι : Type u_3}
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H] [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {L : ι → H →L[ℝ] E} {κ : ι → E} {ε : ℝ} [MeasurableSpace H]
+  [BorelSpace H] [Countable ι] (hL : ∀ (a : ι) (p : E), (L a) ((ContinuousLinearMap.adjoint (L a)) p) = 2 • p)
+  (hC : ∀ (a : ι), MeasureTheory.volume {x : H | ‖PhysChem.Kinetic.Torus.gap (L a) (κ a) x‖ = ε} = 0)
+  (hN :
+    ∀ (R : ℝ),
+      ∃ (C : ℝ),
+        0 ≤ C ∧
+          ∃ r₀ > 0,
+            ∀ r ∈ Set.Icc 0 r₀,
+              MeasureTheory.volume (PhysChem.Kinetic.Torus.Near L κ ε R r) ≤ ENNReal.ofReal (C * r ^ 2))
+  (hε : 0 < ε) :
+  ∀ᵐ (z : H × H),
+    z ∈ PhysChem.Kinetic.Torus.Outside L κ ε → ∀ (T : ℝ), 0 ≤ T → z ∈ PhysChem.Kinetic.Torus.HasMotion L κ ε T
+```
+Uses: `PhysChem.Kinetic.Torus.HasMotion`, `PhysChem.Kinetic.Torus.IsMotion`, `PhysChem.Kinetic.Torus.Near`, `PhysChem.Kinetic.Torus.Outside`, `PhysChem.Kinetic.Torus.gap`, `PhysChem.Kinetic.Torus.refl`, `PhysChem.Kinetic.free`
+
+```lean
+theorem PhysChem.Kinetic.Torus.fail_le.{u_1, u_2, u_3} {H : Type u_1} {E : Type u_2} {ι : Type u_3}
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H] [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {L : ι → H →L[ℝ] E} {κ : ι → E} {ε V T : ℝ}
+  [MeasurableSpace H] [BorelSpace H] [Countable ι]
+  (hL : ∀ (a : ι) (p : E), (L a) ((ContinuousLinearMap.adjoint (L a)) p) = 2 • p)
+  (hC : ∀ (a : ι), MeasureTheory.volume {x : H | ‖PhysChem.Kinetic.Torus.gap (L a) (κ a) x‖ = ε} = 0)
+  (hN :
+    ∀ (R : ℝ),
+      ∃ (C : ℝ),
+        0 ≤ C ∧
+          ∃ r₀ > 0,
+            ∀ r ∈ Set.Icc 0 r₀,
+              MeasureTheory.volume (PhysChem.Kinetic.Torus.Near L κ ε R r) ≤ ENNReal.ofReal (C * r ^ 2))
+  (hε : 0 < ε) (hT : 0 ≤ T) (hV : 0 ≤ V) (R : ℝ) :
+  ∃ (K : ℝ),
+    0 ≤ K ∧
+      ∀ᶠ (n : ℕ) in Filter.atTop,
+        MeasureTheory.volume
+            ((PhysChem.Kinetic.Torus.Region H R V ∩ PhysChem.Kinetic.Torus.Clear L κ ε) \
+              PhysChem.Kinetic.Torus.Succeeds L κ ε V (T / ↑n) n) ≤
+          ENNReal.ofReal (K * ((↑n + 1) / ↑n ^ 2))
+```
+Uses: `PhysChem.Kinetic.Hits`, `PhysChem.Kinetic.Torus.Chain`, `PhysChem.Kinetic.Torus.Clear`, `PhysChem.Kinetic.Torus.Good`, `PhysChem.Kinetic.Torus.Hits`, `PhysChem.Kinetic.Torus.HitsIn`, `PhysChem.Kinetic.Torus.Near`, `PhysChem.Kinetic.Torus.Region`, `PhysChem.Kinetic.Torus.Succeeds`, `PhysChem.Kinetic.Torus.gap`, `PhysChem.Kinetic.Torus.hitTime`, `PhysChem.Kinetic.Torus.scatter`, `PhysChem.Kinetic.Torus.sh`, `PhysChem.Kinetic.Torus.stepMap`, `PhysChem.Kinetic.Torus.unsh`, `PhysChem.Kinetic.disc`, `PhysChem.Kinetic.free`, `PhysChem.Kinetic.hitDir`, `PhysChem.Kinetic.hitTime`, `PhysChem.Kinetic.scatter`
+
+```lean
+theorem PhysChem.Kinetic.Torus.flow_volume.{u_1, u_2, u_3} {H : Type u_1} {E : Type u_2} {ι : Type u_3}
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDimensional ℝ H] [NormedAddCommGroup E]
+  [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {L : ι → H →L[ℝ] E} {κ : ι → E} {ε T : ℝ}
+  [MeasurableSpace H] [BorelSpace H] [Countable ι]
+  (hL : ∀ (a : ι) (p : E), (L a) ((ContinuousLinearMap.adjoint (L a)) p) = 2 • p)
+  (hC : ∀ (a : ι), MeasureTheory.volume {x : H | ‖PhysChem.Kinetic.Torus.gap (L a) (κ a) x‖ = ε} = 0)
+  (hN :
+    ∀ (R : ℝ),
+      ∃ (C : ℝ),
+        0 ≤ C ∧
+          ∃ r₀ > 0,
+            ∀ r ∈ Set.Icc 0 r₀,
+              MeasureTheory.volume (PhysChem.Kinetic.Torus.Near L κ ε R r) ≤ ENNReal.ofReal (C * r ^ 2))
+  (hε : 0 < ε) (hT : 0 < T) {B : Set (H × H)} (hB : MeasurableSet B) :
+  MeasureTheory.NullMeasurableSet
+      (PhysChem.Kinetic.Torus.Outside L κ ε ∩ PhysChem.Kinetic.Torus.flow L κ ε T ⁻¹' B)
+      MeasureTheory.volume ∧
+    MeasureTheory.volume (PhysChem.Kinetic.Torus.Outside L κ ε ∩ PhysChem.Kinetic.Torus.flow L κ ε T ⁻¹' B) ≤
+      MeasureTheory.volume B
+```
+Uses: `PhysChem.Kinetic.Torus.HasMotion`, `PhysChem.Kinetic.Torus.IsMotion`, `PhysChem.Kinetic.Torus.Near`, `PhysChem.Kinetic.Torus.Outside`, `PhysChem.Kinetic.Torus.flow`, `PhysChem.Kinetic.Torus.gap`, `PhysChem.Kinetic.Torus.refl`, `PhysChem.Kinetic.free`
+
+## L5d
+
+Alexander theorem on the torus (R/Z)^d, d >= 1, for N hard spheres of diameter eps < 1/2: for almost every state without overlap there is exactly one motion for all times t >= 0, without simultaneous collisions and without accumulation of collisions; the flow preserves volume, and energy is constant along every motion (known: Alexander)
+
+Module `PhysChem.TorusFlow`.
+
+```lean
+theorem PhysChem.Kinetic.Torus.torus_exists {N d : ℕ} [NeZero d] {ε : ℝ} (hε : 0 < ε) (hε2 : ε < 1 / 2) :
+  ∀ᵐ (ω :
+    PhysChem.Kinetic.Torus.TState N d) ∂MeasureTheory.volume.restrict (PhysChem.Kinetic.Torus.TOutside N d ε),
+    PhysChem.Kinetic.Torus.torusFlow N d ε 0 ω = ω ∧
+      (PhysChem.Kinetic.Torus.TorusMotion ε fun (t : ℝ) => PhysChem.Kinetic.Torus.torusFlow N d ε t ω) ∧
+        ∀ (ω' : ℝ → PhysChem.Kinetic.Torus.TState N d),
+          PhysChem.Kinetic.Torus.TorusMotion ε ω' →
+            ω' 0 = ω → ∀ (t : ℝ), 0 ≤ t → ω' t = PhysChem.Kinetic.Torus.torusFlow N d ε t ω
+```
+Uses: `PhysChem.Kinetic.Conf`, `PhysChem.Kinetic.Pair`, `PhysChem.Kinetic.Torus.HasMotion`, `PhysChem.Kinetic.Torus.Index`, `PhysChem.Kinetic.Torus.IsMotion`, `PhysChem.Kinetic.Torus.LT`, `PhysChem.Kinetic.Torus.R`, `PhysChem.Kinetic.Torus.TOutside`, `PhysChem.Kinetic.Torus.TState`, `PhysChem.Kinetic.Torus.TorusMotion`, `PhysChem.Kinetic.Torus.flow`, `PhysChem.Kinetic.Torus.gap`, `PhysChem.Kinetic.Torus.lift`, `PhysChem.Kinetic.Torus.proj`, `PhysChem.Kinetic.Torus.refl`, `PhysChem.Kinetic.Torus.torusFlow`, `PhysChem.Kinetic.Torus.vec`, `PhysChem.Kinetic.Torus.κT`, `PhysChem.Kinetic.free`, `PhysChem.Kinetic.pairL`, `PhysChem.Kinetic.pairs`
+
+```lean
+theorem PhysChem.Kinetic.Torus.torus_unique {N d : ℕ} {ε : ℝ} {ω ω' : ℝ → PhysChem.Kinetic.Torus.TState N d}
+  (h : PhysChem.Kinetic.Torus.TorusMotion ε ω) (h' : PhysChem.Kinetic.Torus.TorusMotion ε ω')
+  (h0 : ω 0 = ω' 0) (t : ℝ) : 0 ≤ t → ω t = ω' t
+```
+Uses: `PhysChem.Kinetic.Conf`, `PhysChem.Kinetic.Pair`, `PhysChem.Kinetic.Torus.Index`, `PhysChem.Kinetic.Torus.IsMotion`, `PhysChem.Kinetic.Torus.LT`, `PhysChem.Kinetic.Torus.R`, `PhysChem.Kinetic.Torus.TState`, `PhysChem.Kinetic.Torus.TorusMotion`, `PhysChem.Kinetic.Torus.gap`, `PhysChem.Kinetic.Torus.proj`, `PhysChem.Kinetic.Torus.refl`, `PhysChem.Kinetic.Torus.vec`, `PhysChem.Kinetic.Torus.κT`, `PhysChem.Kinetic.free`, `PhysChem.Kinetic.pairL`, `PhysChem.Kinetic.pairs`
+
+```lean
+theorem PhysChem.Kinetic.Torus.torus_measurePreserving {N d : ℕ} [NeZero d] {ε t : ℝ} (hε : 0 < ε) (hε2 : ε < 1 / 2)
+  (ht : 0 ≤ t) :
+  AEMeasurable (PhysChem.Kinetic.Torus.torusFlow N d ε t)
+      (MeasureTheory.volume.restrict (PhysChem.Kinetic.Torus.TOutside N d ε)) ∧
+    MeasureTheory.Measure.map (PhysChem.Kinetic.Torus.torusFlow N d ε t)
+        (MeasureTheory.volume.restrict (PhysChem.Kinetic.Torus.TOutside N d ε)) =
+      MeasureTheory.volume.restrict (PhysChem.Kinetic.Torus.TOutside N d ε)
+```
+Uses: `PhysChem.Kinetic.Conf`, `PhysChem.Kinetic.Pair`, `PhysChem.Kinetic.Torus.HasMotion`, `PhysChem.Kinetic.Torus.Index`, `PhysChem.Kinetic.Torus.IsMotion`, `PhysChem.Kinetic.Torus.LT`, `PhysChem.Kinetic.Torus.R`, `PhysChem.Kinetic.Torus.TOutside`, `PhysChem.Kinetic.Torus.TState`, `PhysChem.Kinetic.Torus.flow`, `PhysChem.Kinetic.Torus.gap`, `PhysChem.Kinetic.Torus.lift`, `PhysChem.Kinetic.Torus.proj`, `PhysChem.Kinetic.Torus.refl`, `PhysChem.Kinetic.Torus.torusFlow`, `PhysChem.Kinetic.Torus.vec`, `PhysChem.Kinetic.Torus.κT`, `PhysChem.Kinetic.free`, `PhysChem.Kinetic.pairL`, `PhysChem.Kinetic.pairs`
+
+```lean
+theorem PhysChem.Kinetic.Torus.torus_energy {N d : ℕ} {ε : ℝ} (hε : 0 < ε) {ω : ℝ → PhysChem.Kinetic.Torus.TState N d}
+  (h : PhysChem.Kinetic.Torus.TorusMotion ε ω) {t : ℝ} (ht : 0 ≤ t) : ‖(ω t).2‖ = ‖(ω 0).2‖
+```
+Uses: `PhysChem.Kinetic.Conf`, `PhysChem.Kinetic.Pair`, `PhysChem.Kinetic.Torus.Index`, `PhysChem.Kinetic.Torus.IsMotion`, `PhysChem.Kinetic.Torus.LT`, `PhysChem.Kinetic.Torus.R`, `PhysChem.Kinetic.Torus.TState`, `PhysChem.Kinetic.Torus.TorusMotion`, `PhysChem.Kinetic.Torus.gap`, `PhysChem.Kinetic.Torus.proj`, `PhysChem.Kinetic.Torus.refl`, `PhysChem.Kinetic.Torus.vec`, `PhysChem.Kinetic.Torus.κT`, `PhysChem.Kinetic.free`, `PhysChem.Kinetic.pairL`, `PhysChem.Kinetic.pairs`
