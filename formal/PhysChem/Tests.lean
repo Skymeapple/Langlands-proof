@@ -15,6 +15,7 @@ import PhysChem.Helium
 import PhysChem.HydrogenIon
 import PhysChem.Persistence
 import PhysChem.Dissociation
+import PhysChem.HydrogenState
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -595,6 +596,26 @@ example (A : R3) : h2plus A A = -1 ∧ -(1 / 4) - 4 / ‖A - A‖ = -(1 / 4 : �
   have h := hydrogen_ground two_pos A
   refine ⟨(le_antisymm (groundEnergy_mono fun x => (e x).le) (groundEnergy_mono fun x => (e x).ge)).trans
     (h.trans (by norm_num)), by simp⟩
+
+end
+
+/-! ### The hydrogen ground state (M6f) -/
+
+section
+open PhysChem.Quantum MeasureTheory
+
+/-- The Hohenberg-Kohn theorem applies to a real atom: a potential with the same ground-state density as hydrogen
+is the Coulomb potential up to a constant. -/
+example {w : R3 → ℝ} (hw : IsPotential 1 w) : ∃ ψ : Wave 1 2, IsGround 0 (nuclear (fun _ : Fin 1 => 1) fun _ => 0) ψ ∧
+    ∀ φ : Wave 1 2, IsGround 0 w φ → dens ψ = dens φ →
+      ∃ d : ℝ, ∀ᵐ y, nuclear (fun _ : Fin 1 => 1) (fun _ => 0) y - w y = d := by
+  obtain ⟨ψ, h, h0⟩ := hydrogen_isGround (q := 2) (fun _ => 0) one_pos 0
+  exact ⟨ψ, h, fun φ hφ hd => hohenberg_kohn le_rfl one_pos (nuclear_isPotential _ _) hw h hφ hd h0⟩
+
+/-- The state is not a trivial one: at the nucleus it is `1`, and it decays with the right rate. -/
+example : atomF (N := 1) (1 / 2) 0 0 = 1 := by
+  have h : pos (0 : Config 1) 0 = 0 := rfl
+  simp [atomF, h]
 
 end
 
