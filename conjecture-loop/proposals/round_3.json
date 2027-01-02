@@ -1,0 +1,15 @@
+[
+ {"lhs": "abs(t - 2)", "op": "<=", "rhs": "e2", "why": "round 2 accepted |t| <= e2 + 2 with equality only seen for t > 0; since t = 2 mod e1, the centred form may be the real statement"},
+ {"lhs": "abs(t - 2)*e1", "op": "<=", "rhs": "N - e1", "why": "exploratory sharpening of the previous one: is equality |t - 2| = e2 ever attained?"},
+ {"when": "eq(abs(t), e2 + 2)", "lhs": "t", "op": ">=", "rhs": "1", "why": "exploratory: the extreme case of round 2 should only happen for positive trace"},
+ {"when": "eq(t, 0)*eq(p % 4, 3)", "lhs": "e1", "op": "==", "rhs": "1 + eq(n2, 3)", "why": "round 2 refuted e1 = 2; the witness p=7 A=1 B=0 has one root, so e1 should follow the 2-torsion"},
+ {"lhs": "(e1 - 1)**2", "op": "<=", "rhs": "p - 1", "why": "round 2's e1 <= 4 failed on the hold-out; a bound that scales with p instead"},
+ {"lhs": "e1*e1", "op": "<=", "rhs": "p + 1 + abs(t)", "why": "exploratory scaling bound on the non-cyclic part"},
+ {"when": "eq(n2, 3)*eq(p % 4, 3)", "lhs": "N % 8", "op": "==", "rhs": "0", "why": "exploratory: full 2-torsion with p = 3 mod 4 might force 8 | N"},
+ {"when": "eq(n2, 3)", "lhs": "(N*Nt) % 32", "op": "==", "rhs": "0", "why": "N and Nt are both multiples of 4 and sum to 2p + 2"},
+ {"when": "eq(n2, 3)*eq(p % 4, 1)", "lhs": "(N - Nt) % 8", "op": "==", "rhs": "4", "why": "N + Nt = 2p + 2 = 4 mod 8 with both divisible by 4"},
+ {"when": "eq(j, 1728 % p)*eq(p % 4, 1)*eq(n2, 1)", "lhs": "t % 4", "op": "==", "rhs": "0", "why": "no point of order 4 above (0,0) when -1 is a square and A is not"},
+ {"when": "eq(j, 1728 % p)*eq(p % 4, 1)*eq(n2, 3)", "lhs": "t % 4", "op": "==", "rhs": "2", "why": "4 divides N = p + 1 - t"},
+ {"when": "lt(1, e1)", "lhs": "abs(t)", "op": "<=", "rhs": "e2", "why": "exploratory: with a non-cyclic group, does the round 1 bound hold after all?"},
+ {"when": "eq(e1, 1)", "lhs": "abs(t)", "op": "<=", "rhs": "e2 - 2", "why": "exploratory: cyclic case, where e2 = N"}
+]

@@ -1,0 +1,40 @@
+# Builds and checks all proofs on a clean machine, independently of the container they were written in.
+name: proofs
+on:
+  push:
+    paths: ["formal/**", "physics-chemistry/**", ".github/workflows/proofs.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: proofs-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the statement check compares with every earlier commit
+      - name: Install Lean
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Mathlib (prebuilt)
+        working-directory: formal
+        run: lake exe cache get
+      - name: Build all proofs of this repository from source
+        working-directory: formal
+        run: lake build
+      - name: No sorry, no extra axioms in the sources
+        run: python3 -c "import sys; sys.path.insert(0, 'physics-chemistry/loop'); import gate; ok, m = gate.scan(); print(m); sys.exit(not ok)"
+      - name: Proved tasks exist and use only the standard axioms
+        run: |
+          python3 physics-chemistry/check.py > /dev/null
+      - name: No proved statement has changed
+        run: python3 physics-chemistry/loop/fingerprint.py --check
+      - name: Replay every proof in a fresh Lean kernel
+        run: python3 physics-chemistry/loop/recheck.py replay
+      - name: Check every proved theorem in a second, independent kernel
+        run: python3 physics-chemistry/loop/recheck.py kernel2
