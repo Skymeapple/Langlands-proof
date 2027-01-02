@@ -1,0 +1,14 @@
+import Iut.MainTheorem
+import Iut.Multiradial.PrimeStrip.ArcLattice
+import Iut.Wall.EtaAlg
+import Iut.Multiradial.Thm311
+-- (Pilot H proof of latticeUniformization pasted here; see PilotH/LatticeUniformization.lean)
+theorem PilotH.discharge_LANA : Iut.Multiradial.PrimeStrip.LatticeUniformization :=
+  PilotH.latticeUniformization
+
+#print axioms PilotH.discharge_LANA
+#print axioms Iut.classicalABC_of_variant
+#print axioms Iut.Wall.classicalABC_of_wall
+#print axioms Iut.InitialThetaData.tate_nondegenerate
+#print axioms Iut.Multiradial.thm311
+#check @Iut.Multiradial.thm311
