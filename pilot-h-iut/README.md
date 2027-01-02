@@ -78,9 +78,21 @@ being closed); then scale `c` to match `(a, b)`.
   would be vacuous. LANA reports that a no-hull reading is numerically false on Szpiro-record
   curves (`Iut/Wall/Ind3.lean`); the hull reading was not checked here.
 
-## 4. Blocked
+## 4. Local audit of LANA's build (2027-01-02, Liam approved running their scripts)
 
-- Building and axiom-auditing LANA's repository locally: running its build/cache scripts was
-  refused by this environment's permission policy. An independent build needs that permission
-  (and roughly many hours on a 4-core, 15 GB machine).
+LANA `main` at 01fd09b, Lean 4.32.0, their published build cache (`lake build --no-build`: all
+10221 jobs up to date).
+
+- `#print axioms`: `Iut.classicalABC_of_variant`, `Iut.Wall.classicalABC_of_wall`,
+  `Iut.Multiradial.thm311` use only `propext`, `Classical.choice`, `Quot.sound`.
+- Kernel replay with Lean's bundled `leanchecker`, module by module, of the 184 `Iut` modules in the
+  import closure of `Iut.MainTheorem`: **184 of 184 pass** (`audit/leanchecker-maintheorem-closure.log`).
+  Not replayed: the ~15 `lana-agents` dependency repositories and Mathlib (trusted as compiled), and
+  the other ~900 `Iut` modules (about 25 s each; 100 modules per run exhausts the 15 GB machine).
+- In LANA's environment, `theorem PilotH.discharge_LANA : Iut.Multiradial.PrimeStrip.LatticeUniformization
+  := PilotH.latticeUniformization` type-checks with standard axioms (`audit/LanaAudit.lean.txt`): the
+  Pilot H proof removes that named hypothesis.
+
+## 5. Open
 - Corollary 3.12 itself: open mathematics (compatibility (9-1)). No formal proof exists.
+- LANA's other named hypotheses (their `scripts/debts.txt`), see §2.
