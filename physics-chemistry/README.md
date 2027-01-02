@@ -45,7 +45,7 @@ L5 is split into L5a-L5h, and L5 itself is their assembly in an iterated limit: 
 assembly; a single collision, L5d1, is proved in `PhysChem/Scattering.lean`; that two
 nearly simultaneous contacts are rare, L5d2, in `PhysChem/CloseContacts.lean`;
 the motion on a short time step, L5d3, in `PhysChem/ShortStep.lean`; Alexander's theorem on the torus, L5d, in
-`PhysChem/TorusFlow.lean` through L5d4 and L5d5), the hierarchy of marginals (L5e), Lanford's short-time theorem (L5f), its long-time
+`PhysChem/TorusFlow.lean` through L5d4 and L5d5), the hierarchy of marginals (L5e, split into\nL5e1-L5e5; the bounds for chaotic initial data that are uniform in the number of spheres, L5e1, are proved in\n`PhysChem/ChaoticData.lean`, the other four are open), Lanford's short-time theorem (L5f), its long-time
 extension (L5g) and the Navier-Stokes limit (L5h). L5a-L5f and L5h are classical; L5g follows preprints of Deng, Hani
 and Ma (arXiv 2408.07818, 2503.01800). L5g is by far the largest piece, and no date is given for it.
 From L5d on everything is on the torus (R/Z)^d, as in arXiv 2503.01800: a global Maxwellian has infinite mass in

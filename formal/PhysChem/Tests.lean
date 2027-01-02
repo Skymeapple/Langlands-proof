@@ -27,6 +27,7 @@ import PhysChem.CloseContacts
 import PhysChem.ShortStep
 import PhysChem.TorusFlow
 import PhysChem.BoltzmannTorus
+import PhysChem.ChaoticData
 
 /-! # Checks that the definitions mean what they say, and that hypotheses are needed -/
 
@@ -986,6 +987,63 @@ example {f : R3 → ℝ} (hf : PhysChem.Kinetic.IsState f)
     (h : ¬ ∃ (ρ β : ℝ) (u : R3), 0 < ρ ∧ 0 < β ∧ f = maxwellian ρ β u) :
     ∫ v, Q f v * Real.log (f v) < 0 :=
   lt_of_le_of_ne (h_theorem hf) fun h0 => h (((h_equality (by simp) hf).out 1 3).1 h0)
+
+end
+
+/-! ### Chaotic initial data -/
+
+section
+open PhysChem.Kinetic.Torus Filter Topology MeasureTheory PhysChem.Kinetic
+open scoped ENNReal
+
+/-- Uniform position, velocity uniform in the unit ball. -/
+noncomputable def ballData (d : ℕ) (z : Part d) : ℝ≥0∞ :=
+  (Metric.ball (0 : R d) 1).indicator (fun _ => (volume (Metric.ball (0 : R d) 1))⁻¹) z.2
+
+theorem ballData_isData (d : ℕ) : IsData 1 (ballData d) := by
+  have h0 : volume (Metric.ball (0 : R d) 1) ≠ 0 := (Metric.measure_ball_pos _ _ one_pos).ne'
+  have h1 : ∫⁻ v : R d, (Metric.ball (0 : R d) 1).indicator (fun _ => (volume (Metric.ball (0 : R d) 1))⁻¹) v = 1 := by
+    rw [lintegral_indicator_const measurableSet_ball, ENNReal.inv_mul_cancel h0 measure_ball_lt_top.ne]
+  have hm : Measurable (ballData d) := (measurable_const.indicator measurableSet_ball).comp measurable_snd
+  refine ⟨hm, ?_, fun _ => h1.le⟩
+  rw [Measure.volume_eq_prod, lintegral_prod _ hm.aemeasurable]
+  change ∫⁻ _, (∫⁻ v : R d, (Metric.ball (0 : R d) 1).indicator _ v) = 1
+  simp [h1, volume_pi, Measure.pi_univ]
+
+/-- A hundred spheres of diameter `1/100` in space: every single sphere is at most `1.01` times as likely to be in any
+region of phase space as an independent particle. -/
+example (A : Set (Fin 1 → Part 3)) :
+    marginal 1 99 (chaotic (ballData 3) (1 + 99) (1 / 100)) A ≤
+      (1 - 100 * ENNReal.ofReal (2 * (1 / 100)) ^ 3)⁻¹ *
+        ((volume : Measure (Fin 1 → Part 3)).withDensity fun x => ∏ i, ballData 3 (x i)) A := by
+  have h : ((1 + 99 : ℕ) : ℝ≥0∞) * (1 * ENNReal.ofReal (2 * (1 / 100)) ^ 3) < 1 := by
+    rw [one_mul, ← ENNReal.ofReal_pow (by norm_num), ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (by norm_num),
+      ENNReal.ofReal_lt_one]
+    norm_num
+  have := chaotic_marginal_le (ballData_isData 3) h A
+  rw [smul_apply, smul_eq_mul, pow_one, one_mul] at this
+  norm_num at this ⊢
+  exact this
+
+/-- The smallness condition is needed: two spheres of diameter `2` do not fit on a circle of length `1`, and the
+"initial law" is the zero measure. -/
+example : ¬ IsProbabilityMeasure (chaotic (ballData 1) 2 2) := by
+  have h : TOutside 2 1 2 = ∅ := by
+    refine Set.eq_empty_of_forall_notMem fun ω hω => ?_
+    have h1 := hω (lift ω) (proj_lift ω) 0 1 (by decide)
+    have h2 : ∀ i : Fin 2, (lift ω).1 i 0 ∈ Set.Ioc (0 : ℝ) 1 := fun i => by
+      have := (AddCircle.equivIoc (1 : ℝ) 0 (ω.1 i 0)).2
+      exact ⟨this.1, this.2.trans_eq (zero_add 1)⟩
+    have h3 : ‖(lift ω).1 0 - (lift ω).1 1‖ = |(lift ω).1 0 0 - (lift ω).1 1 0| := by
+      rw [EuclideanSpace.norm_eq]; simp [Real.sqrt_sq_eq_abs]
+    have a := h2 0
+    have b := h2 1
+    rw [h3] at h1
+    have : |(lift ω).1 0 0 - (lift ω).1 1 0| < 2 := by rw [abs_lt]; constructor <;> linarith [a.1, a.2, b.1, b.2]
+    linarith
+  intro hp
+  have := hp.measure_univ
+  simp [chaotic, h] at this
 
 end
 

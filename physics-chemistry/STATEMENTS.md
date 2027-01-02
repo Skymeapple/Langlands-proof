@@ -1777,3 +1777,82 @@ theorem PhysChem.Kinetic.Torus.torus_energy {N d : ℕ} {ε : ℝ} (hε : 0 < ε
   (h : PhysChem.Kinetic.Torus.TorusMotion ε ω) {t : ℝ} (ht : 0 ≤ t) : ‖(ω t).2‖ = ‖(ω 0).2‖
 ```
 Uses: `PhysChem.Kinetic.Conf`, `PhysChem.Kinetic.Pair`, `PhysChem.Kinetic.Torus.Index`, `PhysChem.Kinetic.Torus.IsMotion`, `PhysChem.Kinetic.Torus.LT`, `PhysChem.Kinetic.Torus.R`, `PhysChem.Kinetic.Torus.TState`, `PhysChem.Kinetic.Torus.TorusMotion`, `PhysChem.Kinetic.Torus.gap`, `PhysChem.Kinetic.Torus.proj`, `PhysChem.Kinetic.Torus.refl`, `PhysChem.Kinetic.Torus.vec`, `PhysChem.Kinetic.Torus.κT`, `PhysChem.Kinetic.free`, `PhysChem.Kinetic.pairL`, `PhysChem.Kinetic.pairs`
+
+## L5e1
+
+Chaotic initial data for N hard spheres of diameter eps on the torus: density proportional to the product of f(x_i, v_i) on the states without overlap, for a probability density f with spatial density at most M. If N M (2 eps)^d < 1 this is a probability measure and the law of the first s spheres is at most (1 - N M (2 eps)^d)^(-s) times that of independent particles; if eps tends to 0 with N eps^(d-1) bounded, it converges to independent particles uniformly over all events. Only at time 0; the convergence is in total variation, not pointwise (known: Lanford)
+
+Module `PhysChem.ChaoticData`.
+
+```lean
+theorem PhysChem.Kinetic.Torus.chaotic_prob {N d : ℕ} {M : ENNReal} {f : PhysChem.Kinetic.Torus.Part d → ENNReal}
+  (hf : PhysChem.Kinetic.Torus.IsData M f) {ε : ℝ} (hN : ↑N * (M * ENNReal.ofReal (2 * ε) ^ d) < 1) :
+  MeasureTheory.IsProbabilityMeasure (PhysChem.Kinetic.Torus.chaotic f N ε)
+```
+Uses: `PhysChem.Kinetic.Conf`, `PhysChem.Kinetic.Torus.IsData`, `PhysChem.Kinetic.Torus.Part`, `PhysChem.Kinetic.Torus.R`, `PhysChem.Kinetic.Torus.TOutside`, `PhysChem.Kinetic.Torus.TState`, `PhysChem.Kinetic.Torus.chaotic`, `PhysChem.Kinetic.Torus.particles`, `PhysChem.Kinetic.Torus.prodDens`, `PhysChem.Kinetic.Torus.proj`
+
+```lean
+theorem PhysChem.Kinetic.Torus.chaotic_particles {N d : ℕ} {M : ENNReal} {f : PhysChem.Kinetic.Torus.Part d → ENNReal}
+  (hf : PhysChem.Kinetic.Torus.IsData M f) (ε : ℝ) :
+  MeasureTheory.Measure.map PhysChem.Kinetic.Torus.particles (PhysChem.Kinetic.Torus.chaotic f N ε) =
+    PhysChem.Kinetic.Exclusion.excl (PhysChem.Kinetic.Torus.law f) (PhysChem.Kinetic.Torus.Over ε) N
+```
+Uses: `PhysChem.Kinetic.Conf`, `PhysChem.Kinetic.Exclusion.Ok`, `PhysChem.Kinetic.Exclusion.excl`, `PhysChem.Kinetic.Exclusion.indep`, `PhysChem.Kinetic.Exclusion.part`, `PhysChem.Kinetic.Torus.Close`, `PhysChem.Kinetic.Torus.IsData`, `PhysChem.Kinetic.Torus.Over`, `PhysChem.Kinetic.Torus.Part`, `PhysChem.Kinetic.Torus.R`, `PhysChem.Kinetic.Torus.TOutside`, `PhysChem.Kinetic.Torus.TState`, `PhysChem.Kinetic.Torus.chaotic`, `PhysChem.Kinetic.Torus.law`, `PhysChem.Kinetic.Torus.particles`, `PhysChem.Kinetic.Torus.prodDens`, `PhysChem.Kinetic.Torus.proj`
+
+```lean
+theorem PhysChem.Kinetic.Torus.chaotic_marginal_le {d : ℕ} {M : ENNReal} {f : PhysChem.Kinetic.Torus.Part d → ENNReal}
+  (hf : PhysChem.Kinetic.Torus.IsData M f) {ε : ℝ} {s m : ℕ}
+  (hN : ↑(s + m) * (M * ENNReal.ofReal (2 * ε) ^ d) < 1) :
+  PhysChem.Kinetic.Torus.marginal s m (PhysChem.Kinetic.Torus.chaotic f (s + m) ε) ≤
+    ((1 - ↑(s + m) * (M * ENNReal.ofReal (2 * ε) ^ d)) ^ s)⁻¹ •
+      MeasureTheory.volume.withDensity fun (x : Fin s → PhysChem.Kinetic.Torus.Part d) => ∏ i : Fin s, f (x i)
+```
+Uses: `PhysChem.Kinetic.Conf`, `PhysChem.Kinetic.Exclusion.first`, `PhysChem.Kinetic.Torus.IsData`, `PhysChem.Kinetic.Torus.Part`, `PhysChem.Kinetic.Torus.R`, `PhysChem.Kinetic.Torus.TOutside`, `PhysChem.Kinetic.Torus.TState`, `PhysChem.Kinetic.Torus.chaotic`, `PhysChem.Kinetic.Torus.marginal`, `PhysChem.Kinetic.Torus.particles`, `PhysChem.Kinetic.Torus.prodDens`, `PhysChem.Kinetic.Torus.proj`
+
+```lean
+theorem PhysChem.Kinetic.Torus.chaotic_limit {d : ℕ} [NeZero d] {M : ENNReal} (hM : M ≠ ⊤)
+  {f : PhysChem.Kinetic.Torus.Part d → ENNReal} (hf : PhysChem.Kinetic.Torus.IsData M f) (s : ℕ) {m : ℕ → ℕ}
+  {ε : ℕ → ℝ} {C : ℝ} (hε : ∀ (n : ℕ), 0 < ε n) (hε0 : Filter.Tendsto ε Filter.atTop (nhds 0))
+  (hC : ∀ (n : ℕ), ↑(s + m n) * ε n ^ (d - 1) ≤ C) {η : ℝ} (hη : 0 < η) :
+  ∀ᶠ (n : ℕ) in Filter.atTop,
+    ∀ (A : Set (Fin s → PhysChem.Kinetic.Torus.Part d)),
+      MeasurableSet A →
+        |(PhysChem.Kinetic.Torus.marginal s (m n) (PhysChem.Kinetic.Torus.chaotic f (s + m n) (ε n))).real A -
+              (MeasureTheory.volume.withDensity fun (x : Fin s → PhysChem.Kinetic.Torus.Part d) =>
+                    ∏ i : Fin s, f (x i)).real
+                A| ≤
+          η
+```
+Uses: `PhysChem.Kinetic.Conf`, `PhysChem.Kinetic.Exclusion.first`, `PhysChem.Kinetic.Torus.IsData`, `PhysChem.Kinetic.Torus.Part`, `PhysChem.Kinetic.Torus.R`, `PhysChem.Kinetic.Torus.TOutside`, `PhysChem.Kinetic.Torus.TState`, `PhysChem.Kinetic.Torus.chaotic`, `PhysChem.Kinetic.Torus.marginal`, `PhysChem.Kinetic.Torus.particles`, `PhysChem.Kinetic.Torus.prodDens`, `PhysChem.Kinetic.Torus.proj`
+
+```lean
+theorem PhysChem.Kinetic.Exclusion.part_le.{u_1} {X : Type u_1} [MeasurableSpace X] {P : MeasureTheory.Measure X}
+  [MeasureTheory.IsProbabilityMeasure P] {B : X → X → Prop} {δ : ENNReal}
+  (hB : MeasurableSet {p : X × X | B p.1 p.2}) (hδ : ∀ (y : X), P {x : X | B x y} ≤ δ) (s m : ℕ) :
+  (1 - ↑(s + m) * δ) ^ s * PhysChem.Kinetic.Exclusion.part P B m ≤ PhysChem.Kinetic.Exclusion.part P B (s + m)
+```
+Uses: `PhysChem.Kinetic.Exclusion.Ok`, `PhysChem.Kinetic.Exclusion.indep`, `PhysChem.Kinetic.Exclusion.part`
+
+```lean
+theorem PhysChem.Kinetic.Exclusion.marginal_le.{u_1} {X : Type u_1} [MeasurableSpace X] {P : MeasureTheory.Measure X}
+  [MeasureTheory.IsProbabilityMeasure P] {B : X → X → Prop} {δ : ENNReal}
+  (hB : MeasurableSet {p : X × X | B p.1 p.2}) (hδ : ∀ (y : X), P {x : X | B x y} ≤ δ) {s m : ℕ}
+  (hN : ↑(s + m) * δ < 1) :
+  MeasureTheory.Measure.map (PhysChem.Kinetic.Exclusion.first s m)
+      (PhysChem.Kinetic.Exclusion.excl P B (s + m)) ≤
+    ((1 - ↑(s + m) * δ) ^ s)⁻¹ • PhysChem.Kinetic.Exclusion.indep P s
+```
+Uses: `PhysChem.Kinetic.Exclusion.Ok`, `PhysChem.Kinetic.Exclusion.excl`, `PhysChem.Kinetic.Exclusion.first`, `PhysChem.Kinetic.Exclusion.indep`, `PhysChem.Kinetic.Exclusion.part`
+
+```lean
+theorem PhysChem.Kinetic.Exclusion.marginal_close.{u_1} {X : Type u_1} [MeasurableSpace X]
+  {P : MeasureTheory.Measure X} [MeasureTheory.IsProbabilityMeasure P] {B : X → X → Prop} {δ : ENNReal}
+  (hB : MeasurableSet {p : X × X | B p.1 p.2}) (hδ : ∀ (y : X), P {x : X | B x y} ≤ δ) {s m : ℕ}
+  (hN : ↑(s + m) * δ < 1) {A : Set (Fin s → X)} (hA : MeasurableSet A) :
+  |(MeasureTheory.Measure.map (PhysChem.Kinetic.Exclusion.first s m)
+              (PhysChem.Kinetic.Exclusion.excl P B (s + m))).real
+          A -
+        (PhysChem.Kinetic.Exclusion.indep P s).real A| ≤
+    ((1 - ↑(s + m) * δ) ^ s)⁻¹.toReal - 1
+```
+Uses: `PhysChem.Kinetic.Exclusion.Ok`, `PhysChem.Kinetic.Exclusion.excl`, `PhysChem.Kinetic.Exclusion.first`, `PhysChem.Kinetic.Exclusion.indep`, `PhysChem.Kinetic.Exclusion.part`
