@@ -1,0 +1,58 @@
+# Pilot H: IUT (Mochizuki) formal verification — scope, audit, and a Lean cross-check
+
+**Status (2027-01-02): IUT is not verified here, and no one has verified it.** The step
+IUT III, Theorem 3.11 ⇒ Corollary 3.12 has no known formal proof. This pilot records what is
+verified, what is assumed, and what is open.
+
+## 1. State of the field (checked 2027-01-02)
+
+| Effort | What exists | Corollary 3.12 |
+| --- | --- | --- |
+| LANA project ([lana-agents/iut](https://github.com/lana-agents/iut), Lean 4.32, ~1100 files, ~334k lines, active) | IUT IV §1; initial Θ-data (IUT I Def 3.1) about genuine étale/tempered π₁; partial Theorem 3.11; `Iut.classicalABC_of_variant : Cor312VariantHolds → ClassicalABC` (standard axioms) | stated as a `Prop`, **not proved**, out of scope |
+| LANA interim report (July 2026) | locates the gap at compatibility (9-1) | "we do not have a proof of (9-1)" |
+| Mochizuki et al., *Formalization of IUT* (2026-04) | skeletal Lean code for 3.11.5 ⇒ 3.12, not released | stages 2–5 (3.11, IUT I–II, prerequisites) not started |
+| Geiger, Zenodo 24985036 (Dec 2026) | toy-model Lean obstructions to the 3.12 numerical bridge | no claim |
+
+## 2. What this pilot proves (Lean, Mathlib v4.32.0, standard axioms only)
+
+`PilotH/ThetaLinkStep.lean` is an independent, Mathlib-only model of the 3.11 ⇒ 3.12 step
+that keeps only log-volumes: q-pilot `−a` (`a = |log q| > 0`), Θ-pilot `−s·a` with
+`s = (ℓ*+1)(2ℓ*+1)/6`, indeterminacy bound `C ≥ 0`, and a mono-analytic transport
+`x ↦ x + d` between Hodge theaters.
+
+- `sFactor_eq_sum`, `one_lt_sFactor`: `s = (∑ j²)/ℓ*`, and `s > 1` for `ℓ* ≥ 2`.
+- `cor312_of_compat`: (9-1)-type compatibility + zero distortion ⇒ `(s−1)·a ≤ C` (Cor 3.12 shape).
+- `hexagon`, `noDistortion_link_iff`: the transport induced by the Θ-link has distortion
+  `(s−1)·a`, so it is distortion-free iff `s = 1` (the Scholze–Stix point).
+- `compat_of_linkTransport`: with that transport, compatibility holds for all parameters and
+  yields only `−a ≤ −a + C`.
+- `exists_compat_noDistortion_iff`: "some transport is compatible and distortion-free" is
+  *equivalent* to the conclusion (circularity, cf. LANA §10.3).
+- `not_derivable`: explicit parameters (`ℓ* = 2`, `a = 1`, `C = 0`) with compatibility true
+  and Cor 3.12 false.
+
+This is a cross-check of the *logical shape* that LANA formalizes in its concrete setting
+(`Wall.hexagon_commutes_iff`, `Wall.numericalWall_iff`). It models no anabelian object and
+proves nothing about IUT itself. `PilotH/AxiomCheck.lean` pins the axioms with `#guard_msgs`.
+
+Build: `lake update && lake build` (Lean 4.32.0; Mathlib cache is fetched by `lake update`).
+
+## 3. Static audit of LANA's headline theorem (source reading; not built here)
+
+- `Iut.Corollary312Variant X := X.qPilot.lhs ≤ X.rhsData.rhs` (`Iut/Cor312/Statement.lean`):
+  a direct numerical inequality `−|log q| ≤ log-vol(hull(Θ-pilot region))`. The Θ-pilot region
+  is an input, not the output of the multiradial algorithm. So the hypothesis of the main
+  theorem is a Szpiro-strength inequality, and the proved part is the undisputed IUT IV
+  direction (3.12 ⇒ ABC).
+- The comparator challenge targets the verbatim `ABC.abc` of google-deepmind/formal-conjectures,
+  and the trusted closure excludes the proof modules. This is a sound setup.
+- Open audit question: if `Cor312VariantHolds` were false for some Θ-data, the main theorem
+  would be vacuous. LANA reports that a no-hull reading is numerically false on Szpiro-record
+  curves (`Iut/Wall/Ind3.lean`); the hull reading was not checked here.
+
+## 4. Blocked
+
+- Building and axiom-auditing LANA's repository locally: running its build/cache scripts was
+  refused by this environment's permission policy. An independent build needs that permission
+  (and roughly many hours on a 4-core, 15 GB machine).
+- Corollary 3.12 itself: open mathematics (compatibility (9-1)). No formal proof exists.
