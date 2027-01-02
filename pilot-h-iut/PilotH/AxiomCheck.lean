@@ -1,4 +1,5 @@
 import PilotH.ThetaLinkStep
+import PilotH.LatticeUniformization
 
 /-! Axiom audit: every result uses only `propext`, `Classical.choice`, `Quot.sound`. -/
 
@@ -16,3 +17,9 @@ import PilotH.ThetaLinkStep
 #guard_msgs in #print axioms PilotH.sFactor_eq_sum
 /-- info: 'PilotH.cor312_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs in #print axioms PilotH.cor312_bound
+/-- info: 'PilotH.latticeUniformization' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms PilotH.latticeUniformization
+/-- info: 'PilotH.lanaLatticeUniformization_holds' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms PilotH.lanaLatticeUniformization_holds
+/-- info: 'PilotH.Uniformization.J_surjective' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs in #print axioms PilotH.Uniformization.J_surjective

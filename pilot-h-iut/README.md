@@ -31,11 +31,39 @@ that keeps only log-volumes: q-pilot `−a` (`a = |log q| > 0`), Θ-pilot `−s�
 - `not_derivable`: explicit parameters (`ℓ* = 2`, `a = 1`, `C = 0`) with compatibility true
   and Cor 3.12 false.
 
-This is a cross-check of the *logical shape* that LANA formalizes in its concrete setting
+**Scope:** the equivalence and the countermodel are statements about this log-volume-only model,
+not about IUT. This is a cross-check of the *logical shape* that LANA formalizes in its concrete setting
 (`Wall.hexagon_commutes_iff`, `Wall.numericalWall_iff`). It models no anabelian object and
 proves nothing about IUT itself. `PilotH/AxiomCheck.lean` pins the axioms with `#guard_msgs`.
 
 Build: `lake update && lake build` (Lean 4.32.0; Mathlib cache is fetched by `lake update`).
+
+### LANA dependency discharged: `LatticeUniformization`
+
+`PilotH/LatticeUniformization.lean` proves `PilotH.latticeUniformization`:
+
+```lean
+∀ a b : ℂ, a ^ 3 - 27 * b ^ 2 ≠ 0 → ∃ L : PeriodPair, L.g₂ = a ∧ L.g₃ = b
+```
+
+the uniformization theorem for lattices (Silverman, AEC VI Thm 5.1). This is verbatim LANA's named
+classical hypothesis `Iut.Multiradial.PrimeStrip.LatticeUniformization` (debt line
+`LatticeUniformization` in their `scripts/debts.txt`), at the same Mathlib revision (v4.32.0), so it
+can replace that hypothesis directly. Standard axioms only. Proof: lattice sums of `(c, cτ)` equal
+`c⁻ᵏ·2ζ(k)·E_k(τ)`; `ζ(6) = π⁶/945` (via `bernoulli' 6 = 1/42`); `J = E₄³/Δ` is surjective on `ℍ`
+(open mapping theorem for the image being open; a compact piece of the fundamental domain for it
+being closed); then scale `c` to match `(a, b)`.
+
+### Other LANA dependencies screened for a Mathlib-only proof
+
+| Debt | Why not done here |
+| --- | --- |
+| `WeierstrassAnalyticIso` | stated with LANA's own `Ell.punct`, `AffPts`, `AutHol` objects, not Mathlib-only; needs zero counting for elliptic functions (no contour integrals over parallelograms in Mathlib) |
+| `ConstNoDivV` | stated with LANA's objects; its `p`-adic core (`⋂_N (L^×)^N = 1`) needs finite extensions of `ℚ_p` with their unit group structure, thin in Mathlib |
+| `SteinFactorisationAffine`, `PointBlowUpHProj`, `ElimIndetBlowUp`, `ModelRegularModel`, `ModelResolveIndet` | need coherent cohomology of proper morphisms, relative Proj or blow-ups, absent from Mathlib |
+| `NikolovSegalLCSClosed` | Nikolov–Segal theorem (uses CFSG) |
+| `CompletionAbsGaloisTFG`, `GkHomRankPadic`, `SmoothCurvePi1TFG` | local class field theory / Tate duality / SGA1 comparison, far beyond Mathlib |
+| all anabelian and IUT-internal debts (`hDGC`, `FieldLift*`, `TempAutExtends`, `EtThThm16`, …) | need LANA's own objects; cannot be built here |
 
 ## 3. Static audit of LANA's headline theorem (source reading; not built here)
 
